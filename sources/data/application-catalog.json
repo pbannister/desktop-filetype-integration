@@ -1,0 +1,6670 @@
+{
+  "schema": 1,
+  "updated": "2026-12-20",
+  "note": "Curated suggestions for applications that may not be installed. Installed applications are discovered from the desktop itself.",
+  "scales": {
+    "maturity": [
+      "mature",
+      "stable",
+      "beta",
+      "experimental",
+      "legacy"
+    ],
+    "usefulness": [
+      "primary",
+      "general",
+      "specialized",
+      "companion",
+      "fallback"
+    ],
+    "roles": [
+      "view",
+      "edit",
+      "play",
+      "present",
+      "manage",
+      "run",
+      "convert",
+      "inspect",
+      "extract",
+      "process",
+      "compile",
+      "library"
+    ],
+    "popularity": "0-100, an editorial estimate of how widely the application is used"
+  },
+  "applications": [
+    {
+      "id": "org.gnome.Nautilus",
+      "name": "Files",
+      "purpose": "Browse folders, preview files, and manage the desktop.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "inode/directory"
+        ],
+        "categories": [
+          "directory"
+        ]
+      },
+      "install": {
+        "apt": "nautilus",
+        "flatpak": "org.gnome.Nautilus"
+      },
+      "desktop_ids": [
+        "org.gnome.Nautilus.desktop"
+      ],
+      "binary": "nautilus",
+      "homepage": "https://apps.gnome.org/Nautilus/"
+    },
+    {
+      "id": "org.kde.dolphin",
+      "name": "Dolphin",
+      "purpose": "KDE file manager with split views and a terminal panel.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "inode/directory"
+        ],
+        "categories": [
+          "directory"
+        ]
+      },
+      "install": {
+        "apt": "dolphin",
+        "flatpak": "org.kde.dolphin"
+      },
+      "desktop_ids": [
+        "org.kde.dolphin.desktop"
+      ],
+      "binary": "dolphin",
+      "homepage": "https://apps.kde.org/dolphin"
+    },
+    {
+      "id": "org.gnome.TextEditor",
+      "name": "Text Editor",
+      "purpose": "Simple GNOME editor for plain text and source files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "gnome-text-editor",
+        "flatpak": "org.gnome.TextEditor"
+      },
+      "desktop_ids": [
+        "org.gnome.TextEditor.desktop"
+      ],
+      "binary": "gnome-text-editor",
+      "homepage": "https://apps.gnome.org/TextEditor/"
+    },
+    {
+      "id": "org.gnome.gedit",
+      "name": "gedit",
+      "purpose": "Classic GNOME text editor with plugins and syntax highlighting.",
+      "kind": "gui",
+      "maturity": "legacy",
+      "popularity": 70,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "gedit",
+        "flatpak": "org.gnome.gedit"
+      },
+      "desktop_ids": [
+        "gedit_gedit.desktop",
+        "org.gnome.gedit.desktop"
+      ],
+      "binary": "gedit",
+      "homepage": "https://gedit-text-editor.org/"
+    },
+    {
+      "id": "org.kde.kate",
+      "name": "Kate",
+      "purpose": "Advanced KDE editor with sessions, terminal, and language servers.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "kate",
+        "flatpak": "org.kde.kate"
+      },
+      "desktop_ids": [
+        "org.kde.kate.desktop"
+      ],
+      "binary": "kate",
+      "homepage": "https://kate-editor.org/"
+    },
+    {
+      "id": "com.visualstudio.code",
+      "name": "Visual Studio Code",
+      "purpose": "Extensible code editor with debugging and language support.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/json",
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "snap": "code",
+        "url": "https://code.visualstudio.com/"
+      },
+      "desktop_ids": [
+        "code.desktop"
+      ],
+      "binary": "code",
+      "homepage": "https://code.visualstudio.com/",
+      "about": [
+        "https://en.wikipedia.org/wiki/Visual_Studio_Code",
+        "https://github.com/microsoft/vscode"
+      ]
+    },
+    {
+      "id": "com.vscodium.codium",
+      "name": "VSCodium",
+      "purpose": "Telemetry-free build of Visual Studio Code.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/json",
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "flatpak": "com.vscodium.codium"
+      },
+      "desktop_ids": [
+        "codium.desktop"
+      ],
+      "binary": "codium",
+      "homepage": "https://vscodium.com/",
+      "about": [
+        "https://github.com/VSCodium/vscodium"
+      ]
+    },
+    {
+      "id": "org.vim.Vim",
+      "name": "Vim",
+      "purpose": "Terminal editor with modal editing and a large plugin ecosystem.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "vim",
+        "flatpak": "org.vim.Vim"
+      },
+      "binary": "vim",
+      "homepage": "https://www.vim.org/",
+      "about": [
+        "https://en.wikipedia.org/wiki/Vim_(text_editor)",
+        "https://github.com/vim/vim"
+      ],
+      "desktop_ids": [
+        "vim.desktop",
+        "gvim.desktop"
+      ]
+    },
+    {
+      "id": "io.neovim.nvim",
+      "name": "Neovim",
+      "purpose": "Modern Vim fork with Lua configuration and built-in LSP.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "neovim",
+        "flatpak": "io.neovim.nvim"
+      },
+      "binary": "nvim",
+      "homepage": "https://neovim.io/"
+    },
+    {
+      "id": "org.gnu.emacs",
+      "name": "GNU Emacs",
+      "purpose": "Self-documenting editor and computing environment.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "emacs",
+        "flatpak": "org.gnu.emacs"
+      },
+      "desktop_ids": [
+        "emacs.desktop"
+      ],
+      "binary": "emacs",
+      "homepage": "https://www.gnu.org/software/emacs"
+    },
+    {
+      "id": "com.github.helix",
+      "name": "Helix",
+      "purpose": "Modal editor with multiple selections and built-in language servers.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "hx"
+      },
+      "binary": "hx",
+      "homepage": "https://helix-editor.com/",
+      "about": [
+        "https://github.com/helix-editor/helix",
+        "https://docs.helix-editor.com/",
+        "https://www.reddit.com/r/HelixEditor/"
+      ]
+    },
+    {
+      "id": "org.geany.Geany",
+      "name": "Geany",
+      "purpose": "Lightweight IDE with build commands and many language modes.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "categories": [
+          "code",
+          "text"
+        ],
+        "clues": [
+          "filename:makefile",
+          "filename:dockerfile",
+          "filename:cmake",
+          "filename:build",
+          "filename:documentation",
+          "filename:shell-config",
+          "filename:git",
+          "filename:environment",
+          "shebang:python",
+          "shebang:shell",
+          "shebang:perl",
+          "shebang:ruby",
+          "shebang:javascript",
+          "shebang:php",
+          "shebang:lua",
+          "shebang:awk"
+        ]
+      },
+      "install": {
+        "apt": "geany",
+        "flatpak": "org.geany.Geany"
+      },
+      "desktop_ids": [
+        "geany.desktop"
+      ],
+      "binary": "geany",
+      "homepage": "https://geany.org/"
+    },
+    {
+      "id": "org.gnome.Meld",
+      "name": "Meld",
+      "purpose": "Visual diff and merge for files, directories, and version control.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "text/plain"
+        ],
+        "extensions": [
+          "diff",
+          "patch"
+        ],
+        "categories": [
+          "code",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "meld",
+        "flatpak": "org.gnome.Meld"
+      },
+      "desktop_ids": [
+        "org.gnome.Meld.desktop"
+      ],
+      "binary": "meld",
+      "homepage": "https://meld.app"
+    },
+    {
+      "id": "com.obsidian.Obsidian",
+      "name": "Obsidian",
+      "purpose": "Markdown knowledge base with links, graph view, and plugins.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "markdown",
+          "md"
+        ],
+        "categories": [
+          "document",
+          "text"
+        ]
+      },
+      "install": {
+        "flatpak": "md.obsidian.Obsidian",
+        "url": "https://obsidian.md/"
+      },
+      "binary": "obsidian",
+      "homepage": "https://obsidian.md/",
+      "about": [
+        "https://help.obsidian.md/"
+      ]
+    },
+    {
+      "id": "net.cozic.joplin_desktop",
+      "name": "Joplin",
+      "purpose": "Encrypted note-taking with Markdown and sync.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "markdown",
+          "md"
+        ],
+        "categories": [
+          "document",
+          "text"
+        ]
+      },
+      "install": {
+        "flatpak": "net.cozic.joplin_desktop"
+      },
+      "desktop_ids": [
+        "joplin.desktop"
+      ],
+      "binary": "joplin",
+      "homepage": "https://joplinapp.org/",
+      "about": [
+        "https://github.com/laurent22/joplin"
+      ]
+    },
+    {
+      "id": "com.zettlr.Zettlr",
+      "name": "Zettlr",
+      "purpose": "Markdown editor for academic writing with citations.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "markdown",
+          "md"
+        ],
+        "categories": [
+          "document",
+          "text"
+        ]
+      },
+      "install": {
+        "url": "https://www.zettlr.com/"
+      },
+      "binary": "zettlr",
+      "homepage": "https://www.zettlr.com/",
+      "about": [
+        "https://github.com/Zettlr/Zettlr"
+      ]
+    },
+    {
+      "id": "org.gnome.CherryTree",
+      "name": "CherryTree",
+      "purpose": "Hierarchical notes with rich text and code blocks.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "ctb",
+          "ctd"
+        ],
+        "categories": [
+          "data",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "cherrytree"
+      },
+      "binary": "cherrytree",
+      "homepage": "https://www.giuspen.net/cherrytree/"
+    },
+    {
+      "id": "org.zim.Zim",
+      "name": "Zim",
+      "purpose": "Desktop wiki with a plain-text notebook format.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "zim"
+        ],
+        "categories": [
+          "data",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "zim"
+      },
+      "binary": "zim",
+      "homepage": "https://zim-wiki.org"
+    },
+    {
+      "id": "org.libreoffice.LibreOffice",
+      "name": "LibreOffice",
+      "purpose": "Full office suite for documents, spreadsheets, presentations, drawings, and databases.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/msword",
+          "application/pdf",
+          "application/rtf",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.ms-powerpoint.addin.macroenabled.12",
+          "application/vnd.ms-powerpoint.presentation.macroenabled.12",
+          "application/vnd.ms-powerpoint.slide.macroenabled.12",
+          "application/vnd.ms-powerpoint.slideshow.macroenabled.12",
+          "application/vnd.ms-powerpoint.template.macroenabled.12",
+          "application/vnd.oasis.opendocument.graphics",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.oasis.opendocument.presentation-flat-xml",
+          "application/vnd.oasis.opendocument.presentation-template",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.openxmlformats-officedocument.presentationml.slide",
+          "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+          "application/vnd.openxmlformats-officedocument.presentationml.template"
+        ],
+        "extensions": [
+          "pot",
+          "potm",
+          "potx",
+          "ppam",
+          "pps",
+          "ppsm",
+          "ppsx",
+          "ppt",
+          "pptm",
+          "pptx",
+          "ppz",
+          "sldm",
+          "sldx"
+        ],
+        "categories": [
+          "database",
+          "document",
+          "drawing",
+          "presentation",
+          "spreadsheet"
+        ]
+      },
+      "install": {
+        "apt": "libreoffice",
+        "flatpak": "org.libreoffice.LibreOffice"
+      },
+      "desktop_ids": [
+        "libreoffice-writer.desktop",
+        "libreoffice-calc.desktop",
+        "libreoffice-impress.desktop",
+        "libreoffice-draw.desktop",
+        "libreoffice-base.desktop"
+      ],
+      "binary": "libreoffice",
+      "homepage": "https://www.libreoffice.org/"
+    },
+    {
+      "id": "org.onlyoffice.desktopeditors",
+      "name": "ONLYOFFICE Desktop Editors",
+      "purpose": "Office suite with high-fidelity Microsoft format compatibility.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/msword",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.ms-powerpoint.presentation.macroenabled.12",
+          "application/vnd.ms-powerpoint.slideshow.macroenabled.12",
+          "application/vnd.ms-powerpoint.template.macroenabled.12",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+          "application/vnd.openxmlformats-officedocument.presentationml.template"
+        ],
+        "extensions": [
+          "pot",
+          "potm",
+          "potx",
+          "pps",
+          "ppsm",
+          "ppsx",
+          "ppt",
+          "pptm",
+          "pptx"
+        ],
+        "categories": [
+          "document",
+          "presentation",
+          "spreadsheet"
+        ]
+      },
+      "install": {
+        "flatpak": "org.onlyoffice.desktopeditors"
+      },
+      "desktop_ids": [
+        "onlyoffice-desktopeditors.desktop"
+      ],
+      "binary": "onlyoffice-desktopeditors",
+      "homepage": "https://www.onlyoffice.com/"
+    },
+    {
+      "id": "abiword",
+      "name": "AbiWord",
+      "purpose": "Lightweight word processor for common document formats.",
+      "kind": "gui",
+      "maturity": "legacy",
+      "popularity": 40,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/msword",
+          "application/rtf",
+          "application/vnd.oasis.opendocument.text"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "abiword"
+      },
+      "desktop_ids": [
+        "abiword.desktop"
+      ],
+      "binary": "abiword",
+      "homepage": "https://gitlab.gnome.org/World/AbiWord"
+    },
+    {
+      "id": "gnumeric",
+      "name": "Gnumeric",
+      "purpose": "Precise spreadsheet application with strong statistical functions.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.oasis.opendocument.spreadsheet"
+        ],
+        "extensions": [
+          "gnm",
+          "gnumeric"
+        ],
+        "categories": [
+          "spreadsheet"
+        ]
+      },
+      "install": {
+        "apt": "gnumeric"
+      },
+      "desktop_ids": [
+        "gnumeric.desktop"
+      ],
+      "binary": "gnumeric",
+      "homepage": "http://www.gnumeric.org/"
+    },
+    {
+      "id": "org.gnome.Papers",
+      "name": "Papers",
+      "purpose": "GNOME document viewer for PDF and comic book archives.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 75,
+      "usefulness": "primary",
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/postscript"
+        ],
+        "extensions": [
+          "cbr",
+          "cbz"
+        ],
+        "categories": [
+          "document",
+          "ebook"
+        ]
+      },
+      "install": {
+        "apt": "papers",
+        "flatpak": "org.gnome.Papers"
+      },
+      "desktop_ids": [
+        "org.gnome.Papers.desktop"
+      ],
+      "binary": "papers",
+      "homepage": "https://apps.gnome.org/Papers/",
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "org.gnome.Evince",
+      "name": "Document Viewer",
+      "purpose": "Long-standing GNOME PDF and PostScript viewer.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "general",
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/postscript"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "evince",
+        "flatpak": "org.gnome.Evince"
+      },
+      "desktop_ids": [
+        "org.gnome.Evince.desktop"
+      ],
+      "binary": "evince",
+      "homepage": "https://wiki.gnome.org/Apps/Evince",
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "org.kde.okular",
+      "name": "Okular",
+      "purpose": "KDE document viewer with annotations and many formats.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "general",
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/postscript"
+        ],
+        "categories": [
+          "document",
+          "ebook"
+        ]
+      },
+      "install": {
+        "apt": "okular",
+        "flatpak": "org.kde.okular"
+      },
+      "desktop_ids": [
+        "org.kde.okular.desktop"
+      ],
+      "binary": "okular",
+      "homepage": "https://okular.kde.org/",
+      "roles": [
+        "view",
+        "edit"
+      ]
+    },
+    {
+      "id": "zathura",
+      "name": "Zathura",
+      "purpose": "Keyboard-driven PDF and DjVu viewer.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "extensions": [
+          "djvu"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "zathura"
+      },
+      "desktop_ids": [
+        "org.pwmt.zathura.desktop"
+      ],
+      "binary": "zathura",
+      "homepage": "https://pwmt.org/projects/zathura",
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "com.github.xournalpp.xournalpp",
+      "name": "Xournal++",
+      "purpose": "Handwritten notes, PDF annotation, and sketching.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "extensions": [
+          "xopp"
+        ],
+        "categories": [
+          "document",
+          "drawing"
+        ]
+      },
+      "install": {
+        "apt": "xournalpp",
+        "flatpak": "com.github.xournalpp.xournalpp"
+      },
+      "desktop_ids": [
+        "com.github.xournalpp.xournalpp.desktop"
+      ],
+      "binary": "xournalpp",
+      "homepage": "https://xournalpp.github.io/"
+    },
+    {
+      "id": "pdfarranger",
+      "name": "PDF Arranger",
+      "purpose": "Reorder, rotate, split, and merge PDF pages.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "pdfarranger",
+        "flatpak": "com.github.jeromerobert.pdfarranger"
+      },
+      "desktop_ids": [
+        "pdfarranger.desktop"
+      ],
+      "binary": "pdfarranger",
+      "homepage": "https://github.com/pdfarranger/pdfarranger"
+    },
+    {
+      "id": "pandoc",
+      "name": "Pandoc",
+      "purpose": "Convert documents between dozens of markup and document formats.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "extensions": [
+          "docx",
+          "epub",
+          "markdown",
+          "md",
+          "odt",
+          "org",
+          "rst",
+          "tex"
+        ],
+        "categories": [
+          "document",
+          "ebook",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "pandoc"
+      },
+      "binary": "pandoc",
+      "homepage": "https://pandoc.org/"
+    },
+    {
+      "id": "texlive",
+      "name": "TeX Live",
+      "purpose": "Typesetting system for LaTeX and friends.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "compile"
+      ],
+      "handles": {
+        "extensions": [
+          "bib",
+          "latex",
+          "ltx",
+          "tex"
+        ],
+        "categories": [
+          "document",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "texlive-latex-recommended"
+      },
+      "binary": "pdflatex",
+      "homepage": "http://www.tug.org/texlive/"
+    },
+    {
+      "id": "typst",
+      "name": "Typst",
+      "purpose": "Modern markup-based typesetting system.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "compile"
+      ],
+      "handles": {
+        "extensions": [
+          "typ"
+        ],
+        "categories": [
+          "document",
+          "text"
+        ]
+      },
+      "install": {
+        "apt": "typst"
+      },
+      "binary": "typst",
+      "homepage": "https://typst.app/"
+    },
+    {
+      "id": "ghostscript",
+      "name": "Ghostscript",
+      "purpose": "Render and convert PDF and PostScript files.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/postscript"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "ghostscript"
+      },
+      "binary": "gs",
+      "homepage": "https://www.ghostscript.com/"
+    },
+    {
+      "id": "poppler-utils",
+      "name": "Poppler utilities",
+      "purpose": "Extract text, images, and metadata from PDF files.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "convert",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "poppler-utils"
+      },
+      "binary": "pdftotext",
+      "homepage": "https://poppler.freedesktop.org/"
+    },
+    {
+      "id": "qpdf",
+      "name": "QPDF",
+      "purpose": "Repair, encrypt, decrypt, and linearize PDF files.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "convert",
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "qpdf"
+      },
+      "binary": "qpdf",
+      "homepage": "https://qpdf.sourceforge.io"
+    },
+    {
+      "id": "ocrmypdf",
+      "name": "OCRmyPDF",
+      "purpose": "Add a searchable text layer to scanned PDFs.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "ocrmypdf"
+      },
+      "binary": "ocrmypdf",
+      "homepage": "https://github.com/jbarlow83/OCRmyPDF"
+    },
+    {
+      "id": "tesseract-ocr",
+      "name": "Tesseract OCR",
+      "purpose": "Optical character recognition engine with many languages.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "categories": [
+          "document",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "tesseract-ocr"
+      },
+      "binary": "tesseract",
+      "homepage": "https://github.com/tesseract-ocr/"
+    },
+    {
+      "id": "com.calibre_ebook.calibre",
+      "name": "Calibre",
+      "purpose": "Ebook library manager, converter, and editor.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "primary",
+      "handles": {
+        "mime": [
+          "application/epub+zip",
+          "application/x-mobipocket-ebook"
+        ],
+        "extensions": [
+          "azw",
+          "azw3",
+          "cbr",
+          "cbz",
+          "epub",
+          "fb2",
+          "lit",
+          "mobi",
+          "pdb"
+        ],
+        "categories": [
+          "ebook"
+        ]
+      },
+      "install": {
+        "apt": "calibre",
+        "flatpak": "com.calibre_ebook.calibre"
+      },
+      "desktop_ids": [
+        "calibre.desktop"
+      ],
+      "binary": "calibre",
+      "homepage": "https://calibre-ebook.com/",
+      "roles": [
+        "view",
+        "edit",
+        "manage",
+        "convert"
+      ]
+    },
+    {
+      "id": "com.github.johnfactotum.Foliate",
+      "name": "Foliate",
+      "purpose": "Clean GNOME ebook reader for EPUB and Kindle formats.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "primary",
+      "handles": {
+        "mime": [
+          "application/epub+zip"
+        ],
+        "extensions": [
+          "azw3",
+          "epub",
+          "fb2",
+          "mobi"
+        ],
+        "categories": [
+          "ebook"
+        ]
+      },
+      "install": {
+        "apt": "foliate",
+        "flatpak": "com.github.johnfactotum.Foliate"
+      },
+      "desktop_ids": [
+        "com.github.johnfactotum.Foliate.desktop"
+      ],
+      "binary": "foliate",
+      "homepage": "https://johnfactotum.github.io/foliate/",
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "com.sigil_ebook.Sigil",
+      "name": "Sigil",
+      "purpose": "EPUB editor for structure, metadata, and styles.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/epub+zip"
+        ],
+        "extensions": [
+          "epub"
+        ],
+        "categories": [
+          "ebook"
+        ]
+      },
+      "install": {
+        "apt": "sigil",
+        "flatpak": "com.sigil_ebook.Sigil"
+      },
+      "desktop_ids": [
+        "sigil.desktop"
+      ],
+      "binary": "sigil",
+      "homepage": "https://sigil-ebook.com"
+    },
+    {
+      "id": "io.github.koodo-reader.Koodo-Reader",
+      "name": "Koodo Reader",
+      "purpose": "Cross-platform ebook reader with sync and translation.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "general",
+      "handles": {
+        "extensions": [
+          "azw3",
+          "epub",
+          "mobi",
+          "pdf"
+        ],
+        "categories": [
+          "ebook"
+        ]
+      },
+      "install": {
+        "url": "https://koodoreader.com/"
+      },
+      "binary": "koodo-reader",
+      "homepage": "https://koodoreader.com/",
+      "about": [
+        "https://github.com/koodo-reader/koodo-reader"
+      ],
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "org.gnome.Loupe",
+      "name": "Image Viewer",
+      "purpose": "Fast GNOME image viewer with zoom and metadata.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 80,
+      "usefulness": "primary",
+      "handles": {
+        "mime": [
+          "image/avif",
+          "image/bmp",
+          "image/gif",
+          "image/jpeg",
+          "image/png",
+          "image/svg+xml",
+          "image/tiff",
+          "image/webp"
+        ],
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "loupe",
+        "flatpak": "org.gnome.Loupe"
+      },
+      "desktop_ids": [
+        "org.gnome.Loupe.desktop"
+      ],
+      "binary": "loupe",
+      "homepage": "https://apps.gnome.org/Loupe/",
+      "roles": [
+        "view"
+      ]
+    },
+    {
+      "id": "org.gnome.gThumb",
+      "name": "gThumb",
+      "purpose": "Image viewer and organizer with editing and export.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "general",
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "gthumb",
+        "flatpak": "org.gnome.gThumb"
+      },
+      "desktop_ids": [
+        "org.gnome.gThumb.desktop"
+      ],
+      "binary": "gthumb",
+      "homepage": "https://gitlab.gnome.org/GNOME/gthumb/",
+      "roles": [
+        "view",
+        "edit",
+        "manage"
+      ]
+    },
+    {
+      "id": "org.kde.gwenview",
+      "name": "Gwenview",
+      "purpose": "KDE image viewer with slideshow and basic editing.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "gwenview",
+        "flatpak": "org.kde.gwenview"
+      },
+      "desktop_ids": [
+        "org.kde.gwenview.desktop"
+      ],
+      "binary": "gwenview",
+      "homepage": "https://apps.kde.org/gwenview",
+      "roles": [
+        "view",
+        "edit"
+      ]
+    },
+    {
+      "id": "org.gnome.Shotwell",
+      "name": "Shotwell",
+      "purpose": "Photo manager with import, tags, and simple edits.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view",
+        "edit"
+      ],
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "shotwell",
+        "flatpak": "org.gnome.Shotwell"
+      },
+      "desktop_ids": [
+        "org.gnome.Shotwell.desktop"
+      ],
+      "binary": "shotwell",
+      "homepage": "https://shotwell-project.org"
+    },
+    {
+      "id": "org.kde.digikam",
+      "name": "digiKam",
+      "purpose": "Professional photo management with RAW and batch tools.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "digikam",
+        "flatpak": "org.kde.digikam"
+      },
+      "desktop_ids": [
+        "org.kde.digikam.desktop"
+      ],
+      "binary": "digikam",
+      "homepage": "https://www.digikam.org/"
+    },
+    {
+      "id": "org.gimp.GIMP",
+      "name": "GIMP",
+      "purpose": "Raster image editor for retouching, composition, and conversion.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view",
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "image/bmp",
+          "image/gif",
+          "image/jpeg",
+          "image/png",
+          "image/tiff",
+          "image/webp"
+        ],
+        "extensions": [
+          "psd",
+          "xcf"
+        ],
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "gimp",
+        "flatpak": "org.gimp.GIMP"
+      },
+      "desktop_ids": [
+        "gimp.desktop"
+      ],
+      "binary": "gimp",
+      "homepage": "https://www.gimp.org/",
+      "about": [
+        "https://en.wikipedia.org/wiki/GIMP",
+        "https://gitlab.gnome.org/GNOME/gimp"
+      ]
+    },
+    {
+      "id": "org.kde.krita",
+      "name": "Krita",
+      "purpose": "Digital painting studio for illustration and concept art.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "kra",
+          "ora",
+          "psd"
+        ],
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "krita",
+        "flatpak": "org.kde.krita"
+      },
+      "desktop_ids": [
+        "org.kde.krita.desktop"
+      ],
+      "binary": "krita",
+      "homepage": "https://krita.org/"
+    },
+    {
+      "id": "org.inkscape.Inkscape",
+      "name": "Inkscape",
+      "purpose": "Vector graphics editor for SVG, PDF, and EPS.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/postscript",
+          "image/svg+xml"
+        ],
+        "extensions": [
+          "ai",
+          "cdr",
+          "eps",
+          "svg",
+          "svgz"
+        ],
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "inkscape",
+        "flatpak": "org.inkscape.Inkscape"
+      },
+      "desktop_ids": [
+        "org.inkscape.Inkscape.desktop"
+      ],
+      "binary": "inkscape",
+      "homepage": "https://inkscape.org/"
+    },
+    {
+      "id": "com.github.PintaProject.Pinta",
+      "name": "Pinta",
+      "purpose": "Simple raster painting and photo editing.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "pinta",
+        "flatpak": "com.github.PintaProject.Pinta"
+      },
+      "desktop_ids": [
+        "pinta.desktop"
+      ],
+      "binary": "pinta",
+      "homepage": "https://www.pinta-project.com"
+    },
+    {
+      "id": "org.kde.kolourpaint",
+      "name": "KolourPaint",
+      "purpose": "Easy-to-use paint program for basic image tasks.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "kolourpaint"
+      },
+      "desktop_ids": [
+        "org.kde.kolourpaint.desktop"
+      ],
+      "binary": "kolourpaint",
+      "homepage": "https://apps.kde.org/kolourpaint/"
+    },
+    {
+      "id": "org.darktable.Darktable",
+      "name": "darktable",
+      "purpose": "Non-destructive RAW photo workflow and darkroom.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "arw",
+          "cr2",
+          "cr3",
+          "dng",
+          "nef",
+          "orf",
+          "pef",
+          "raf",
+          "rw2",
+          "srw"
+        ],
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "darktable",
+        "flatpak": "org.darktable.Darktable"
+      },
+      "desktop_ids": [
+        "org.darktable.Darktable.desktop"
+      ],
+      "binary": "darktable",
+      "homepage": "https://www.darktable.org/"
+    },
+    {
+      "id": "com.rawtherapee.RawTherapee",
+      "name": "RawTherapee",
+      "purpose": "RAW photo processing with detailed control.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "arw",
+          "cr2",
+          "cr3",
+          "dng",
+          "nef",
+          "orf",
+          "pef",
+          "raf",
+          "rw2"
+        ],
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "rawtherapee",
+        "flatpak": "com.rawtherapee.RawTherapee"
+      },
+      "desktop_ids": [
+        "rawtherapee.desktop"
+      ],
+      "binary": "rawtherapee",
+      "homepage": "https://rawtherapee.com/"
+    },
+    {
+      "id": "imagemagick",
+      "name": "ImageMagick",
+      "purpose": "Command-line image conversion and manipulation.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "image/gif",
+          "image/jpeg",
+          "image/png",
+          "image/svg+xml",
+          "image/tiff",
+          "image/webp"
+        ],
+        "categories": [
+          "drawing",
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "imagemagick"
+      },
+      "binary": "magick",
+      "homepage": "https://www.imagemagick.org/"
+    },
+    {
+      "id": "graphicsmagick",
+      "name": "GraphicsMagick",
+      "purpose": "Fast command-line image processing toolkit.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "convert",
+        "process"
+      ],
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "graphicsmagick"
+      },
+      "binary": "gm",
+      "homepage": "http://www.graphicsmagick.org/"
+    },
+    {
+      "id": "libvips-tools",
+      "name": "libvips tools",
+      "purpose": "Low-memory image processing and conversion.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "convert",
+        "process"
+      ],
+      "handles": {
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "libvips-tools"
+      },
+      "binary": "vips",
+      "homepage": "https://libvips.github.io/libvips/"
+    },
+    {
+      "id": "webp",
+      "name": "WebP tools",
+      "purpose": "Encode, decode, and inspect WebP images.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "convert",
+        "inspect"
+      ],
+      "handles": {
+        "extensions": [
+          "webp"
+        ],
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "webp"
+      },
+      "binary": "cwebp",
+      "homepage": "https://developers.google.com/speed/webp/"
+    },
+    {
+      "id": "optipng",
+      "name": "Optipng",
+      "purpose": "Lossless PNG size optimizer.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "extensions": [
+          "png"
+        ],
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "optipng"
+      },
+      "binary": "optipng",
+      "homepage": "https://optipng.sourceforge.net/"
+    },
+    {
+      "id": "jpegoptim",
+      "name": "Jpegoptim",
+      "purpose": "Lossless and lossy JPEG size optimizer.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "extensions": [
+          "jpeg",
+          "jpg"
+        ],
+        "categories": [
+          "image"
+        ]
+      },
+      "install": {
+        "apt": "jpegoptim"
+      },
+      "binary": "jpegoptim",
+      "homepage": "https://github.com/tjko/jpegoptim"
+    },
+    {
+      "id": "libimage-exiftool-perl",
+      "name": "ExifTool",
+      "purpose": "Read and write metadata in images, audio, and video.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "edit"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "image",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "libimage-exiftool-perl"
+      },
+      "binary": "exiftool",
+      "homepage": "https://exiftool.org/"
+    },
+    {
+      "id": "org.videolan.VLC",
+      "name": "VLC",
+      "purpose": "Plays almost every audio and video format, and converts too.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "play",
+        "view",
+        "convert"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "vlc",
+        "flatpak": "org.videolan.VLC"
+      },
+      "desktop_ids": [
+        "vlc.desktop"
+      ],
+      "binary": "vlc",
+      "homepage": "https://www.videolan.org/vlc/"
+    },
+    {
+      "id": "io.mpv.Mpv",
+      "name": "mpv",
+      "purpose": "Fast, scriptable media player with excellent format support.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "mpv",
+        "flatpak": "io.mpv.Mpv"
+      },
+      "binary": "mpv",
+      "homepage": "https://mpv.io/"
+    },
+    {
+      "id": "io.github.celluloid_player.Celluloid",
+      "name": "Celluloid",
+      "purpose": "GTK front end for mpv.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "celluloid",
+        "flatpak": "io.github.celluloid_player.Celluloid"
+      },
+      "desktop_ids": [
+        "io.github.celluloid_player.Celluloid.desktop"
+      ],
+      "binary": "celluloid",
+      "homepage": "https://celluloid-player.github.io"
+    },
+    {
+      "id": "org.gnome.Totem",
+      "name": "Videos",
+      "purpose": "GNOME video player with playlist and subtitle support.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "totem",
+        "flatpak": "org.gnome.Totem"
+      },
+      "desktop_ids": [
+        "org.gnome.Totem.desktop"
+      ],
+      "binary": "totem",
+      "homepage": "https://apps.gnome.org/Totem/"
+    },
+    {
+      "id": "com.github.rafostar.Clapper",
+      "name": "Clapper",
+      "purpose": "GNOME media player built on GStreamer.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "flatpak": "com.github.rafostar.Clapper"
+      },
+      "desktop_ids": [
+        "com.github.rafostar.Clapper.desktop"
+      ],
+      "binary": "clapper",
+      "homepage": "https://rafostar.github.io/clapper/",
+      "about": [
+        "https://github.com/Rafostar/clapper"
+      ]
+    },
+    {
+      "id": "org.gnome.Rhythmbox",
+      "name": "Rhythmbox",
+      "purpose": "GNOME music player and library manager.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "play",
+        "manage"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "rhythmbox"
+      },
+      "desktop_ids": [
+        "rhythmbox.desktop"
+      ],
+      "binary": "rhythmbox",
+      "homepage": "https://wiki.gnome.org/Apps/Rhythmbox"
+    },
+    {
+      "id": "io.bassi.Amberol",
+      "name": "Amberol",
+      "purpose": "Minimal GNOME music player focused on the library.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "flatpak": "io.bassi.Amberol"
+      },
+      "desktop_ids": [
+        "io.bassi.Amberol.desktop"
+      ],
+      "binary": "amberol",
+      "homepage": "https://apps.gnome.org/Amberol/",
+      "about": [
+        "https://gitlab.gnome.org/GNOME/amberol"
+      ]
+    },
+    {
+      "id": "org.gnome.Lollypop",
+      "name": "Lollypop",
+      "purpose": "Modern music player with album art and scrobbling.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "lollypop",
+        "flatpak": "org.gnome.Lollypop"
+      },
+      "desktop_ids": [
+        "org.gnome.Lollypop.desktop"
+      ],
+      "binary": "lollypop",
+      "homepage": "https://wiki.gnome.org/Apps/Lollypop"
+    },
+    {
+      "id": "org.kde.elisa",
+      "name": "Elisa",
+      "purpose": "Simple KDE music player.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "elisa",
+        "flatpak": "org.kde.elisa"
+      },
+      "desktop_ids": [
+        "org.kde.elisa.desktop"
+      ],
+      "binary": "elisa",
+      "homepage": "https://apps.kde.org/elisa"
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry",
+      "purpose": "Music player and organizer for large local libraries.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "play",
+        "manage"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "strawberry"
+      },
+      "desktop_ids": [
+        "strawberry.desktop"
+      ],
+      "binary": "strawberry",
+      "homepage": "https://strawberrymusicplayer.org"
+    },
+    {
+      "id": "audacious",
+      "name": "Audacious",
+      "purpose": "Lightweight audio player with Winamp-style skins.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "play"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "audacious"
+      },
+      "desktop_ids": [
+        "audacious.desktop"
+      ],
+      "binary": "audacious",
+      "homepage": "https://www.audacious-media-player.org/"
+    },
+    {
+      "id": "org.audacityteam.Audacity",
+      "name": "Audacity",
+      "purpose": "Audio recorder and editor for podcasts and cleanup.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "play"
+      ],
+      "handles": {
+        "extensions": [
+          "aup",
+          "aup3"
+        ],
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "audacity",
+        "flatpak": "org.audacityteam.Audacity"
+      },
+      "desktop_ids": [
+        "audacity.desktop"
+      ],
+      "binary": "audacity",
+      "homepage": "https://www.audacityteam.org/"
+    },
+    {
+      "id": "org.ardour.Ardour",
+      "name": "Ardour",
+      "purpose": "Digital audio workstation for recording and mixing.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "play"
+      ],
+      "handles": {
+        "extensions": [
+          "ardour"
+        ],
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "ardour",
+        "flatpak": "org.ardour.Ardour"
+      },
+      "desktop_ids": [
+        "ardour.desktop"
+      ],
+      "binary": "ardour",
+      "homepage": "https://ardour.org/"
+    },
+    {
+      "id": "io.lmms.LMMS",
+      "name": "LMMS",
+      "purpose": "Music production with patterns, instruments, and effects.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "play"
+      ],
+      "handles": {
+        "extensions": [
+          "mmp",
+          "mmpz"
+        ],
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "lmms",
+        "flatpak": "io.lmms.LMMS"
+      },
+      "desktop_ids": [
+        "lmms.desktop"
+      ],
+      "binary": "lmms",
+      "homepage": "https://lmms.io/"
+    },
+    {
+      "id": "org.musescore.MuseScore",
+      "name": "MuseScore",
+      "purpose": "Create, play, and print sheet music.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "play"
+      ],
+      "handles": {
+        "extensions": [
+          "mid",
+          "midi",
+          "mscx",
+          "mscz",
+          "musicxml",
+          "mxl"
+        ],
+        "categories": [
+          "audio",
+          "document"
+        ]
+      },
+      "install": {
+        "apt": "musescore3",
+        "flatpak": "org.musescore.MuseScore"
+      },
+      "desktop_ids": [
+        "org.musescore.MuseScore.desktop"
+      ],
+      "binary": "musescore3",
+      "homepage": "https://musescore.org/"
+    },
+    {
+      "id": "hydrogen",
+      "name": "Hydrogen",
+      "purpose": "Advanced drum machine and pattern sequencer.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "play"
+      ],
+      "handles": {
+        "extensions": [
+          "h2pattern",
+          "h2song"
+        ],
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "hydrogen"
+      },
+      "desktop_ids": [
+        "hydrogen.desktop"
+      ],
+      "binary": "hydrogen",
+      "homepage": "http://www.hydrogen-music.org/"
+    },
+    {
+      "id": "sox",
+      "name": "SoX",
+      "purpose": "Command-line audio conversion and effects.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "categories": [
+          "audio"
+        ]
+      },
+      "install": {
+        "apt": "sox"
+      },
+      "binary": "sox",
+      "homepage": "https://sox.sourceforge.io/"
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "purpose": "Convert, record, and stream audio and video.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "ffmpeg"
+      },
+      "binary": "ffmpeg",
+      "homepage": "https://ffmpeg.org/"
+    },
+    {
+      "id": "org.kde.kdenlive",
+      "name": "Kdenlive",
+      "purpose": "Non-linear video editor for Linux.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "kdenlive"
+        ],
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "kdenlive",
+        "flatpak": "org.kde.kdenlive"
+      },
+      "desktop_ids": [
+        "org.kde.kdenlive.desktop"
+      ],
+      "binary": "kdenlive",
+      "homepage": "https://kdenlive.org/"
+    },
+    {
+      "id": "org.shotcut.Shotcut",
+      "name": "Shotcut",
+      "purpose": "Cross-platform video editor with wide format support.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "mlt"
+        ],
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "shotcut",
+        "flatpak": "org.shotcut.Shotcut"
+      },
+      "desktop_ids": [
+        "shotcut.desktop"
+      ],
+      "binary": "shotcut",
+      "homepage": "https://shotcut.org/"
+    },
+    {
+      "id": "pitivi",
+      "name": "Pitivi",
+      "purpose": "GNOME video editor with a gentle learning curve.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "xges"
+        ],
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "pitivi"
+      },
+      "desktop_ids": [
+        "pitivi.desktop"
+      ],
+      "binary": "pitivi",
+      "homepage": "https://www.pitivi.org"
+    },
+    {
+      "id": "fr.handbrake.ghb",
+      "name": "HandBrake",
+      "purpose": "Video transcoder with device presets.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "convert"
+      ],
+      "handles": {
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "handbrake",
+        "flatpak": "fr.handbrake.ghb"
+      },
+      "desktop_ids": [
+        "fr.handbrake.ghb.desktop"
+      ],
+      "binary": "ghb",
+      "homepage": "https://handbrake.fr/"
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "name": "OBS Studio",
+      "purpose": "Screen recording and live streaming.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "obs-studio",
+        "flatpak": "com.obsproject.Studio"
+      },
+      "desktop_ids": [
+        "com.obsproject.Studio.desktop"
+      ],
+      "binary": "obs",
+      "homepage": "https://obsproject.com/"
+    },
+    {
+      "id": "org.avidemux.Avidemux",
+      "name": "Avidemux",
+      "purpose": "Simple cutting and filtering of video files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "process"
+      ],
+      "handles": {
+        "categories": [
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "avidemux",
+        "flatpak": "org.avidemux.Avidemux"
+      },
+      "desktop_ids": [
+        "avidemux.desktop"
+      ],
+      "binary": "avidemux3_qt5",
+      "homepage": "https://www.avidemux.org/"
+    },
+    {
+      "id": "mkvtoolnix-gui",
+      "name": "MKVToolNix",
+      "purpose": "Inspect and remux Matroska files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "inspect",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "mka",
+          "mks",
+          "mkv"
+        ],
+        "categories": [
+          "audio",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "mkvtoolnix-gui"
+      },
+      "desktop_ids": [
+        "mkvtoolnix-gui.desktop"
+      ],
+      "binary": "mkvtoolnix-gui",
+      "homepage": "https://mkvtoolnix.download/index.html"
+    },
+    {
+      "id": "org.gnome.FileRoller",
+      "name": "Archive Manager",
+      "purpose": "Browse and extract archives without leaving the desktop.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "primary",
+      "roles": [
+        "manage",
+        "view",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/gzip",
+          "application/vnd.rar",
+          "application/x-7z-compressed",
+          "application/x-rar",
+          "application/x-tar",
+          "application/zip"
+        ],
+        "categories": [
+          "archive",
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "file-roller",
+        "flatpak": "org.gnome.FileRoller"
+      },
+      "desktop_ids": [
+        "org.gnome.FileRoller.desktop"
+      ],
+      "binary": "file-roller",
+      "homepage": "https://apps.gnome.org/FileRoller/"
+    },
+    {
+      "id": "org.kde.ark",
+      "name": "Ark",
+      "purpose": "KDE archive manager with preview and extraction.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/gzip",
+          "application/x-tar",
+          "application/zip"
+        ],
+        "categories": [
+          "archive",
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "ark",
+        "flatpak": "org.kde.ark"
+      },
+      "desktop_ids": [
+        "org.kde.ark.desktop"
+      ],
+      "binary": "ark",
+      "homepage": "https://apps.kde.org/ark"
+    },
+    {
+      "id": "xarchiver",
+      "name": "Xarchiver",
+      "purpose": "Lightweight archive manager.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 45,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "xarchiver"
+      },
+      "desktop_ids": [
+        "xarchiver.desktop"
+      ],
+      "binary": "xarchiver",
+      "homepage": "https://github.com/ib/xarchiver"
+    },
+    {
+      "id": "io.github.peazip.PeaZip",
+      "name": "PeaZip",
+      "purpose": "Archive manager with strong encryption support.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "archive",
+          "package"
+        ]
+      },
+      "install": {
+        "flatpak": "io.github.peazip.PeaZip"
+      },
+      "binary": "peazip",
+      "homepage": "https://peazip.github.io/",
+      "about": [
+        "https://github.com/peazip/PeaZip"
+      ]
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip",
+      "purpose": "High-ratio archive tool for 7z, zip, and many formats.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "extract",
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-7z-compressed"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "7zip"
+      },
+      "binary": "7zz",
+      "homepage": "https://www.7-zip.org/"
+    },
+    {
+      "id": "unzip",
+      "name": "unzip",
+      "purpose": "Extract and list ZIP archives.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "specialized",
+      "roles": [
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/zip"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "unzip"
+      },
+      "binary": "unzip",
+      "homepage": "https://infozip.sourceforge.net/UnZip.html"
+    },
+    {
+      "id": "zip",
+      "name": "zip",
+      "purpose": "Create and update ZIP archives.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "specialized",
+      "roles": [
+        "process",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/zip"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "zip"
+      },
+      "binary": "zip",
+      "homepage": "https://infozip.sourceforge.net/Zip.html"
+    },
+    {
+      "id": "p7zip-full",
+      "name": "p7zip",
+      "purpose": "Legacy 7-Zip command-line package.",
+      "kind": "cli",
+      "maturity": "legacy",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "extract",
+        "process"
+      ],
+      "handles": {
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "p7zip-full"
+      },
+      "binary": "7z",
+      "homepage": "https://7-zip.org/"
+    },
+    {
+      "id": "unrar",
+      "name": "unrar",
+      "purpose": "Extract RAR archives.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.rar",
+          "application/x-rar"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "unrar"
+      },
+      "binary": "unrar",
+      "homepage": "https://www.rarlab.com/"
+    },
+    {
+      "id": "zstd",
+      "name": "zstd",
+      "purpose": "Fast lossless compression and decompression.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "extract",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "zst",
+          "zstd"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "zstd"
+      },
+      "binary": "zstd",
+      "homepage": "https://github.com/facebook/zstd"
+    },
+    {
+      "id": "xz-utils",
+      "name": "XZ Utils",
+      "purpose": "Compress and decompress .xz and .lzma files.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "extract",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "lzma",
+          "xz"
+        ],
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "xz-utils"
+      },
+      "binary": "xz",
+      "homepage": "https://tukaani.org/xz/"
+    },
+    {
+      "id": "atool",
+      "name": "atool",
+      "purpose": "One command for listing and extracting many archive formats.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 40,
+      "usefulness": "companion",
+      "roles": [
+        "extract"
+      ],
+      "handles": {
+        "categories": [
+          "archive"
+        ]
+      },
+      "install": {
+        "apt": "atool"
+      },
+      "binary": "atool",
+      "homepage": "https://www.nongnu.org/atool/"
+    },
+    {
+      "id": "dpkg-deb",
+      "name": "dpkg-deb",
+      "purpose": "Inspect and unpack Debian packages.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.debian.binary-package"
+        ],
+        "extensions": [
+          "deb"
+        ],
+        "categories": [
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "dpkg"
+      },
+      "binary": "dpkg-deb",
+      "homepage": "https://wiki.debian.org/Teams/Dpkg"
+    },
+    {
+      "id": "rpm2cpio",
+      "name": "rpm2cpio",
+      "purpose": "Inspect RPM package contents without installing.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "extract"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-rpm"
+        ],
+        "extensions": [
+          "rpm"
+        ],
+        "categories": [
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "rpm2cpio"
+      },
+      "binary": "rpm2cpio",
+      "homepage": "https://rpm.org/"
+    },
+    {
+      "id": "flatpak",
+      "name": "Flatpak",
+      "purpose": "Install and inspect Flatpak applications and bundles.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "manage",
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.flatpak"
+        ],
+        "extensions": [
+          "flatpak",
+          "flatpakref",
+          "flatpakrepo"
+        ],
+        "categories": [
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "flatpak"
+      },
+      "binary": "flatpak",
+      "homepage": "https://flatpak.org/"
+    },
+    {
+      "id": "com.github.pbannister.AppImageActivator",
+      "name": "AppImage Activator",
+      "purpose": "Run or integrate an AppImage into the desktop.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 10,
+      "usefulness": "specialized",
+      "roles": [
+        "manage",
+        "run"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.appimage",
+          "application/x-appimage",
+          "application/x-iso9660-appimage"
+        ],
+        "extensions": [
+          "appimage"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/pbannister/gnome-appimage-integration/releases"
+      },
+      "desktop_ids": [
+        "appimage-activator.desktop"
+      ],
+      "binary": "appimage-integrate",
+      "homepage": "https://labs.bannister.us/projects/gnome-appimage-integration/",
+      "about": [
+        "https://github.com/pbannister/gnome-appimage-integration"
+      ]
+    },
+    {
+      "id": "gnome-software",
+      "name": "GNOME Software",
+      "purpose": "Install applications and fonts from the desktop.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "companion",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.debian.binary-package",
+          "application/x-rpm"
+        ],
+        "categories": [
+          "package"
+        ]
+      },
+      "install": {
+        "apt": "gnome-software"
+      },
+      "binary": "gnome-software",
+      "homepage": "https://apps.gnome.org/Software/"
+    },
+    {
+      "id": "gdb",
+      "name": "GDB",
+      "purpose": "Debug ELF executables and inspect crashes.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-executable",
+          "application/x-pie-executable",
+          "application/x-sharedlib"
+        ],
+        "categories": [
+          "executable"
+        ]
+      },
+      "install": {
+        "apt": "gdb"
+      },
+      "binary": "gdb",
+      "homepage": "https://www.gnu.org/s/gdb/"
+    },
+    {
+      "id": "radare2",
+      "name": "radare2",
+      "purpose": "Reverse-engineering framework for binaries.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect"
+      ],
+      "handles": {
+        "categories": [
+          "binary",
+          "executable"
+        ]
+      },
+      "install": {
+        "apt": "radare2"
+      },
+      "binary": "r2",
+      "homepage": "https://www.radare.org"
+    },
+    {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "purpose": "Software reverse-engineering suite from the NSA.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "binary",
+          "executable"
+        ]
+      },
+      "install": {
+        "url": "https://ghidra-sre.org/"
+      },
+      "binary": "ghidraRun",
+      "homepage": "https://ghidra-sre.org/",
+      "about": [
+        "https://github.com/NationalSecurityAgency/ghidra"
+      ]
+    },
+    {
+      "id": "binwalk",
+      "name": "Binwalk",
+      "purpose": "Firmware and embedded file extraction.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "extract"
+      ],
+      "handles": {
+        "categories": [
+          "archive",
+          "binary",
+          "executable"
+        ]
+      },
+      "install": {
+        "apt": "binwalk"
+      },
+      "binary": "binwalk",
+      "homepage": "https://github.com/ReFirmLabs/binwalk"
+    },
+    {
+      "id": "net.werwolv.ImHex",
+      "name": "ImHex",
+      "purpose": "Hex editor for reverse engineers with patterns and data inspector.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "inspect"
+      ],
+      "handles": {
+        "categories": [
+          "binary",
+          "data",
+          "executable"
+        ]
+      },
+      "install": {
+        "apt": "imhex",
+        "flatpak": "net.werwolv.ImHex"
+      },
+      "desktop_ids": [
+        "net.werwolv.ImHex.desktop"
+      ],
+      "binary": "imhex",
+      "homepage": "https://imhex.werwolv.net"
+    },
+    {
+      "id": "ghex",
+      "name": "GHex",
+      "purpose": "GNOME hex editor for binary files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "binary",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "ghex"
+      },
+      "desktop_ids": [
+        "org.gnome.GHex.desktop"
+      ],
+      "binary": "ghex",
+      "homepage": "https://wiki.gnome.org/Apps/Ghex"
+    },
+    {
+      "id": "bless",
+      "name": "Bless",
+      "purpose": "Graphical hex editor with multi-byte views.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 40,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "categories": [
+          "binary",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "bless"
+      },
+      "desktop_ids": [
+        "bless.desktop"
+      ],
+      "binary": "bless",
+      "homepage": "https://github.com/afrantzis/bless"
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark",
+      "purpose": "Analyze network packet captures.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "cap",
+          "pcap",
+          "pcapng"
+        ],
+        "categories": [
+          "binary",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "wireshark",
+        "flatpak": "org.wireshark.Wireshark"
+      },
+      "desktop_ids": [
+        "wireshark.desktop"
+      ],
+      "binary": "wireshark",
+      "homepage": "https://www.wireshark.org"
+    },
+    {
+      "id": "tshark",
+      "name": "tshark",
+      "purpose": "Command-line packet capture analysis.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect"
+      ],
+      "handles": {
+        "extensions": [
+          "cap",
+          "pcap",
+          "pcapng"
+        ],
+        "categories": [
+          "binary",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "tshark"
+      },
+      "binary": "tshark",
+      "homepage": "https://www.wireshark.org/"
+    },
+    {
+      "id": "org.gnome.font-viewer",
+      "name": "Fonts",
+      "purpose": "Preview and install fonts.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "primary",
+      "handles": {
+        "mime": [
+          "font/otf",
+          "font/ttf",
+          "font/woff",
+          "font/woff2"
+        ],
+        "extensions": [
+          "otf",
+          "ttf",
+          "woff",
+          "woff2"
+        ],
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "gnome-font-viewer"
+      },
+      "desktop_ids": [
+        "org.gnome.font-viewer.desktop"
+      ],
+      "binary": "gnome-font-viewer",
+      "homepage": "https://apps.gnome.org/FontViewer/",
+      "roles": [
+        "view",
+        "manage"
+      ]
+    },
+    {
+      "id": "fontforge",
+      "name": "FontForge",
+      "purpose": "Create and edit font files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "font/otf",
+          "font/ttf"
+        ],
+        "extensions": [
+          "otf",
+          "sfd",
+          "ttf"
+        ],
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "fontforge"
+      },
+      "desktop_ids": [
+        "fontforge.desktop"
+      ],
+      "binary": "fontforge",
+      "homepage": "https://fontforge.github.io/en-US/"
+    },
+    {
+      "id": "birdfont",
+      "name": "Birdfont",
+      "purpose": "Font editor for outlines and glyphs.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 40,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "eot",
+          "otf",
+          "svg",
+          "ttf"
+        ],
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "birdfont"
+      },
+      "desktop_ids": [
+        "birdfont.desktop"
+      ],
+      "binary": "birdfont",
+      "homepage": "https://birdfont.org/"
+    },
+    {
+      "id": "python3-fonttools",
+      "name": "fontTools",
+      "purpose": "Inspect and transform OpenType and TrueType fonts.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "font/otf",
+          "font/ttf"
+        ],
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "python3-fonttools"
+      },
+      "binary": "fonttools",
+      "homepage": "https://github.com/fonttools/fonttools"
+    },
+    {
+      "id": "libharfbuzz-bin",
+      "name": "HarfBuzz utilities",
+      "purpose": "Shape and inspect text with OpenType fonts.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect"
+      ],
+      "handles": {
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "libharfbuzz-bin"
+      },
+      "binary": "hb-shape",
+      "homepage": "https://harfbuzz.github.io/"
+    },
+    {
+      "id": "fontconfig",
+      "name": "Fontconfig",
+      "purpose": "Query and validate the system font configuration.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "inspect",
+        "process"
+      ],
+      "handles": {
+        "categories": [
+          "font"
+        ]
+      },
+      "install": {
+        "apt": "fontconfig"
+      },
+      "binary": "fc-scan",
+      "homepage": "https://www.freedesktop.org/wiki/Software/fontconfig/"
+    },
+    {
+      "id": "sqlitebrowser",
+      "name": "DB Browser for SQLite",
+      "purpose": "Browse, edit, and query SQLite databases.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.sqlite3",
+          "application/x-sqlite3"
+        ],
+        "extensions": [
+          "db",
+          "db3",
+          "sqlite",
+          "sqlite3"
+        ],
+        "categories": [
+          "database"
+        ]
+      },
+      "install": {
+        "apt": "sqlitebrowser",
+        "flatpak": "org.sqlitebrowser.sqlitebrowser"
+      },
+      "desktop_ids": [
+        "sqlitebrowser.desktop"
+      ],
+      "binary": "sqlitebrowser",
+      "homepage": "https://sqlitebrowser.org/"
+    },
+    {
+      "id": "io.dbeaver.DBeaverCommunity",
+      "name": "DBeaver",
+      "purpose": "Universal database client with SQL editing and diagrams.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "manage"
+      ],
+      "handles": {
+        "categories": [
+          "database"
+        ]
+      },
+      "install": {
+        "flatpak": "io.dbeaver.DBeaverCommunity"
+      },
+      "binary": "dbeaver",
+      "homepage": "https://dbeaver.io/",
+      "about": [
+        "https://github.com/dbeaver/dbeaver"
+      ]
+    },
+    {
+      "id": "duckdb",
+      "name": "DuckDB",
+      "purpose": "Analytical SQL database for local files.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "duckdb"
+        ],
+        "categories": [
+          "data",
+          "database"
+        ]
+      },
+      "install": {
+        "apt": "duckdb"
+      },
+      "binary": "duckdb",
+      "homepage": "https://duckdb.org"
+    },
+    {
+      "id": "jq",
+      "name": "jq",
+      "purpose": "Query and transform JSON from the command line.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 85,
+      "usefulness": "specialized",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/json"
+        ],
+        "extensions": [
+          "json",
+          "jsonl",
+          "ndjson"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "jq"
+      },
+      "binary": "jq",
+      "homepage": "https://jqlang.github.io/jq"
+    },
+    {
+      "id": "yq",
+      "name": "yq",
+      "purpose": "Query and transform YAML, JSON, and XML.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/yaml"
+        ],
+        "extensions": [
+          "yaml",
+          "yml"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "yq"
+      },
+      "binary": "yq",
+      "homepage": "https://github.com/kislyuk/yq"
+    },
+    {
+      "id": "miller",
+      "name": "Miller",
+      "purpose": "Process CSV, TSV, and JSON like a Unix tool.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "csv",
+          "json",
+          "tsv"
+        ],
+        "categories": [
+          "data",
+          "spreadsheet"
+        ]
+      },
+      "install": {
+        "apt": "miller"
+      },
+      "binary": "mlr",
+      "homepage": "https://github.com/johnkerl/miller"
+    },
+    {
+      "id": "csvkit",
+      "name": "csvkit",
+      "purpose": "Command-line tools for inspecting and converting CSV.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "process",
+        "convert",
+        "inspect"
+      ],
+      "handles": {
+        "extensions": [
+          "csv",
+          "tsv"
+        ],
+        "categories": [
+          "data",
+          "spreadsheet"
+        ]
+      },
+      "install": {
+        "apt": "csvkit"
+      },
+      "binary": "csvlook",
+      "homepage": "https://github.com/wireservice/csvkit",
+      "about": [
+        "https://csvkit.readthedocs.io/"
+      ]
+    },
+    {
+      "id": "python3",
+      "name": "Python",
+      "purpose": "General-purpose scripting and data processing.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "run",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "ipynb",
+          "py",
+          "pyw"
+        ],
+        "categories": [
+          "code",
+          "data",
+          "database"
+        ]
+      },
+      "install": {
+        "apt": "python3"
+      },
+      "binary": "python3",
+      "homepage": "https://www.python.org/"
+    },
+    {
+      "id": "jupyter-notebook",
+      "name": "Jupyter Notebook",
+      "purpose": "Interactive notebooks mixing code, prose, and output.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "ipynb"
+        ],
+        "categories": [
+          "code",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "jupyter-notebook"
+      },
+      "binary": "jupyter-notebook",
+      "homepage": "https://github.com/jupyter/notebook"
+    },
+    {
+      "id": "r-base",
+      "name": "R",
+      "purpose": "Statistical computing and graphics.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "r",
+          "rdata",
+          "rds"
+        ],
+        "categories": [
+          "data",
+          "database"
+        ]
+      },
+      "install": {
+        "apt": "r-base"
+      },
+      "binary": "R",
+      "homepage": "https://www.R-project.org/"
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "purpose": "High-level language for numerical and scientific computing.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "jl"
+        ],
+        "categories": [
+          "code",
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "julia"
+      },
+      "binary": "julia",
+      "homepage": "https://julialang.org"
+    },
+    {
+      "id": "octave",
+      "name": "GNU Octave",
+      "purpose": "MATLAB-compatible numerical computing.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "m",
+          "mat"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "octave"
+      },
+      "binary": "octave",
+      "homepage": "https://www.octave.org/"
+    },
+    {
+      "id": "scilab",
+      "name": "Scilab",
+      "purpose": "Numerical computation and simulation.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 40,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "sce",
+          "sci"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "scilab"
+      },
+      "binary": "scilab",
+      "homepage": "https://www.scilab.org"
+    },
+    {
+      "id": "qgis",
+      "name": "QGIS",
+      "purpose": "Desktop geographic information system.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "geojson",
+          "gpx",
+          "kml",
+          "qgs",
+          "qgz",
+          "shp"
+        ],
+        "categories": [
+          "data",
+          "drawing"
+        ]
+      },
+      "install": {
+        "apt": "qgis",
+        "flatpak": "org.qgis.qgis"
+      },
+      "desktop_ids": [
+        "org.qgis.qgis.desktop"
+      ],
+      "binary": "qgis",
+      "homepage": "https://qgis.org"
+    },
+    {
+      "id": "google-earth-pro",
+      "name": "Google Earth Pro",
+      "purpose": "View KML and KMZ geographic data on a 3D globe.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "primary",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "kml",
+          "kmz"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "url": "https://www.google.com/earth/versions/"
+      },
+      "desktop_ids": [
+        "google-earth-pro.desktop"
+      ],
+      "binary": "google-earth-pro",
+      "homepage": "https://www.google.com/earth/"
+    },
+    {
+      "id": "marble",
+      "name": "Marble",
+      "purpose": "Virtual globe and map viewer that opens KML, KMZ, and GPX files.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "gpx",
+          "kml",
+          "kmz"
+        ],
+        "categories": [
+          "data",
+          "drawing"
+        ]
+      },
+      "install": {
+        "apt": "marble",
+        "flatpak": "org.kde.marble"
+      },
+      "desktop_ids": [
+        "org.kde.marble.desktop"
+      ],
+      "binary": "marble",
+      "homepage": "https://apps.kde.org/marble/"
+    },
+    {
+      "id": "gdal-bin",
+      "name": "GDAL",
+      "purpose": "Translate and inspect geospatial raster and vector data.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "convert",
+        "inspect"
+      ],
+      "handles": {
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "gdal-bin"
+      },
+      "binary": "gdalinfo",
+      "homepage": "http://www.gdal.org/"
+    },
+    {
+      "id": "paraview",
+      "name": "ParaView",
+      "purpose": "Scientific visualization for large datasets.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "view",
+        "inspect"
+      ],
+      "handles": {
+        "extensions": [
+          "foam",
+          "pvtu",
+          "vtk",
+          "vtp",
+          "vtu"
+        ],
+        "categories": [
+          "data",
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "paraview"
+      },
+      "binary": "paraview",
+      "homepage": "https://www.paraview.org/"
+    },
+    {
+      "id": "hdfview",
+      "name": "HDFView",
+      "purpose": "Browse HDF5 and NetCDF scientific data.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "h5",
+          "hdf",
+          "hdf5",
+          "nc",
+          "nc4"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "hdfview"
+      },
+      "binary": "hdfview",
+      "homepage": "https://www.hdfgroup.org/downloads/hdfview/"
+    },
+    {
+      "id": "org.blender.Blender",
+      "name": "Blender",
+      "purpose": "3D modelling, animation, rendering, and video editing.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "abc",
+          "blend",
+          "dae",
+          "fbx",
+          "glb",
+          "gltf",
+          "obj",
+          "ply",
+          "stl",
+          "usd",
+          "usdz"
+        ],
+        "categories": [
+          "image",
+          "model",
+          "video"
+        ]
+      },
+      "install": {
+        "apt": "blender",
+        "flatpak": "org.blender.Blender"
+      },
+      "desktop_ids": [
+        "blender.desktop"
+      ],
+      "binary": "blender",
+      "homepage": "https://www.blender.org/"
+    },
+    {
+      "id": "org.freecad.FreeCAD",
+      "name": "FreeCAD",
+      "purpose": "Parametric 3D CAD modeller for mechanical design.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "brep",
+          "dwg",
+          "dxf",
+          "fcstd",
+          "ifc",
+          "iges",
+          "igs",
+          "step",
+          "stp"
+        ],
+        "categories": [
+          "cad",
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "freecad",
+        "flatpak": "org.freecad.FreeCAD"
+      },
+      "desktop_ids": [
+        "org.freecad.FreeCAD.desktop"
+      ],
+      "binary": "freecad",
+      "homepage": "https://www.freecad.org/"
+    },
+    {
+      "id": "org.openscad.OpenSCAD",
+      "name": "OpenSCAD",
+      "purpose": "Script-based solid CAD modelling.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "csg",
+          "scad"
+        ],
+        "categories": [
+          "cad",
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "openscad",
+        "flatpak": "org.openscad.OpenSCAD"
+      },
+      "desktop_ids": [
+        "org.openscad.OpenSCAD.desktop"
+      ],
+      "binary": "openscad",
+      "homepage": "https://openscad.org/"
+    },
+    {
+      "id": "librecad",
+      "name": "LibreCAD",
+      "purpose": "2D CAD drafting for technical drawings.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "dwg",
+          "dxf"
+        ],
+        "categories": [
+          "cad"
+        ]
+      },
+      "install": {
+        "apt": "librecad"
+      },
+      "desktop_ids": [
+        "librecad.desktop"
+      ],
+      "binary": "librecad",
+      "homepage": "http://www.librecad.org/"
+    },
+    {
+      "id": "qcad",
+      "name": "QCAD",
+      "purpose": "2D CAD for architectural and mechanical drawings.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "dwg",
+          "dxf"
+        ],
+        "categories": [
+          "cad"
+        ]
+      },
+      "install": {
+        "apt": "qcad"
+      },
+      "desktop_ids": [
+        "qcad.desktop"
+      ],
+      "binary": "qcad",
+      "homepage": "https://qcad.org/"
+    },
+    {
+      "id": "meshlab",
+      "name": "MeshLab",
+      "purpose": "Process and inspect triangle meshes and point clouds.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view",
+        "inspect",
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "3ds",
+          "obj",
+          "off",
+          "ply",
+          "stl"
+        ],
+        "categories": [
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "meshlab"
+      },
+      "binary": "meshlab",
+      "homepage": "https://www.meshlab.net/"
+    },
+    {
+      "id": "com.prusa3d.PrusaSlicer",
+      "name": "PrusaSlicer",
+      "purpose": "Prepare 3D models for FDM printing.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "3mf",
+          "amf",
+          "gcode",
+          "obj",
+          "stl"
+        ],
+        "categories": [
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "prusaslicer",
+        "flatpak": "com.prusa3d.PrusaSlicer"
+      },
+      "desktop_ids": [
+        "com.prusa3d.PrusaSlicer.desktop"
+      ],
+      "binary": "prusa-slicer",
+      "homepage": "https://www.prusa3d.com/p/prusaslicer/",
+      "about": [
+        "https://github.com/prusa3d/PrusaSlicer"
+      ]
+    },
+    {
+      "id": "com.ultimaker.cura",
+      "name": "UltiMaker Cura",
+      "purpose": "3D printing slicer for many printers.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "3mf",
+          "gcode",
+          "obj",
+          "stl"
+        ],
+        "categories": [
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "cura",
+        "flatpak": "com.ultimaker.cura"
+      },
+      "desktop_ids": [
+        "com.ultimaker.cura.desktop"
+      ],
+      "binary": "cura",
+      "homepage": "https://ultimaker.com/en/software/ultimaker-cura"
+    },
+    {
+      "id": "com.softfever.OrcaSlicer",
+      "name": "OrcaSlicer",
+      "purpose": "Slicer derived from Bambu Studio and PrusaSlicer.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "3mf",
+          "gcode",
+          "obj",
+          "stl"
+        ],
+        "categories": [
+          "model"
+        ]
+      },
+      "install": {
+        "flatpak": "com.softfever.OrcaSlicer"
+      },
+      "desktop_ids": [
+        "com.softfever.OrcaSlicer.desktop"
+      ],
+      "binary": "orcaslicer",
+      "homepage": "https://www.orcaslicer.com/",
+      "about": [
+        "https://github.com/SoftFever/OrcaSlicer"
+      ]
+    },
+    {
+      "id": "org.kicad.KiCad",
+      "name": "KiCad",
+      "purpose": "Electronics design automation for schematics and PCBs.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "brd",
+          "kicad_mod",
+          "kicad_pcb",
+          "kicad_pro",
+          "kicad_sch",
+          "kicad_sym",
+          "sch"
+        ],
+        "categories": [
+          "cad",
+          "drawing"
+        ]
+      },
+      "install": {
+        "apt": "kicad",
+        "flatpak": "org.kicad.KiCad"
+      },
+      "desktop_ids": [
+        "org.kicad.KiCad.desktop"
+      ],
+      "binary": "kicad",
+      "homepage": "https://www.kicad.org/"
+    },
+    {
+      "id": "org.f3d.F3D",
+      "name": "F3D",
+      "purpose": "Fast 3D viewer for many mesh and CAD formats.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "general",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "fbx",
+          "glb",
+          "gltf",
+          "iges",
+          "obj",
+          "ply",
+          "step",
+          "stl",
+          "vdb"
+        ],
+        "categories": [
+          "cad",
+          "model"
+        ]
+      },
+      "install": {
+        "apt": "f3d",
+        "flatpak": "org.f3d.F3D"
+      },
+      "desktop_ids": [
+        "org.f3d.F3D.desktop"
+      ],
+      "binary": "f3d",
+      "homepage": "https://f3d.app/"
+    },
+    {
+      "id": "org.gnome.DiskUtility",
+      "name": "Disks",
+      "purpose": "Inspect disks, partitions, and disk images.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-iso9660-image",
+          "application/x-raw-disk-image"
+        ],
+        "extensions": [
+          "img",
+          "iso",
+          "raw"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "apt": "gnome-disk-utility"
+      },
+      "desktop_ids": [
+        "org.gnome.DiskUtility.desktop"
+      ],
+      "binary": "gnome-disks",
+      "homepage": "https://apps.gnome.org/DiskUtility/"
+    },
+    {
+      "id": "org.balena.Etcher",
+      "name": "balenaEtcher",
+      "purpose": "Write OS images to SD cards and USB drives.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-iso9660-image"
+        ],
+        "extensions": [
+          "bz2",
+          "etch",
+          "gz",
+          "img",
+          "iso",
+          "xz",
+          "zip"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "flatpak": "org.balena.Etcher"
+      },
+      "desktop_ids": [
+        "balena-etcher-electron.desktop"
+      ],
+      "binary": "balena-etcher",
+      "homepage": "https://etcher.balena.io/",
+      "about": [
+        "https://github.com/balena-io/etcher"
+      ]
+    },
+    {
+      "id": "usbimager",
+      "name": "USBImager",
+      "purpose": "Minimal USB and SD card image writer.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 40,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "bin",
+          "img",
+          "iso",
+          "raw"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "url": "https://bztsrc.gitlab.io/usbimager/"
+      },
+      "binary": "usbimager",
+      "homepage": "https://bztsrc.gitlab.io/usbimager/",
+      "about": [
+        "https://gitlab.com/bztsrc/usbimager"
+      ]
+    },
+    {
+      "id": "ventoy",
+      "name": "Ventoy",
+      "purpose": "Create multi-boot USB drives from ISO files.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "efi",
+          "img",
+          "iso",
+          "vhd",
+          "wim"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "url": "https://www.ventoy.net/"
+      },
+      "binary": "ventoy",
+      "homepage": "https://www.ventoy.net/",
+      "about": [
+        "https://github.com/ventoy/Ventoy"
+      ]
+    },
+    {
+      "id": "gnome-multi-writer",
+      "name": "MultiWriter",
+      "purpose": "Write one image to several USB drives at once.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 40,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "img",
+          "iso"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "apt": "gnome-multi-writer"
+      },
+      "desktop_ids": [
+        "gnome-multi-writer.desktop"
+      ],
+      "binary": "gnome-multi-writer",
+      "homepage": "https://wiki.gnome.org/Apps/MultiWriter"
+    },
+    {
+      "id": "coreutils",
+      "name": "dd",
+      "purpose": "Copy raw disk images byte for byte.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "specialized",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "extensions": [
+          "bin",
+          "img",
+          "iso",
+          "raw"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "apt": "coreutils"
+      },
+      "binary": "dd",
+      "homepage": "https://www.gnu.org/software/coreutils/"
+    },
+    {
+      "id": "org.gnome.Boxes",
+      "name": "Boxes",
+      "purpose": "Run virtual machines and test other operating systems.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "manage",
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "img",
+          "iso",
+          "qcow2",
+          "vdi",
+          "vmdk"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "apt": "gnome-boxes",
+        "flatpak": "org.gnome.Boxes"
+      },
+      "desktop_ids": [
+        "org.gnome.Boxes.desktop"
+      ],
+      "binary": "gnome-boxes",
+      "homepage": "https://apps.gnome.org/Boxes/"
+    },
+    {
+      "id": "virt-manager",
+      "name": "Virtual Machine Manager",
+      "purpose": "Manage QEMU/KVM virtual machines and images.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "specialized",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "iso",
+          "qcow2",
+          "vdi",
+          "vmdk"
+        ],
+        "categories": [
+          "disk-image"
+        ]
+      },
+      "install": {
+        "apt": "virt-manager"
+      },
+      "desktop_ids": [
+        "virt-manager.desktop"
+      ],
+      "binary": "virt-manager",
+      "homepage": "https://virt-manager.org/"
+    },
+    {
+      "id": "qemu-system-x86",
+      "name": "QEMU",
+      "purpose": "Emulate and virtualize machines from disk images.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "img",
+          "iso",
+          "qcow2",
+          "vdi",
+          "vmdk"
+        ],
+        "categories": [
+          "disk-image",
+          "executable"
+        ]
+      },
+      "install": {
+        "apt": "qemu-system-x86"
+      },
+      "binary": "qemu-system-x86_64",
+      "homepage": "http://www.qemu.org/"
+    },
+    {
+      "id": "org.mozilla.Thunderbird",
+      "name": "Thunderbird",
+      "purpose": "Email, calendar, contacts, and newsgroups.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "primary",
+      "roles": [
+        "view",
+        "edit"
+      ],
+      "handles": {
+        "mime": [
+          "message/rfc822",
+          "text/calendar",
+          "text/vcard"
+        ],
+        "extensions": [
+          "eml",
+          "ics",
+          "mbox",
+          "vcf"
+        ],
+        "categories": [
+          "calendar",
+          "contact",
+          "email"
+        ]
+      },
+      "install": {
+        "apt": "thunderbird",
+        "flatpak": "org.mozilla.Thunderbird"
+      },
+      "desktop_ids": [
+        "thunderbird.desktop"
+      ],
+      "binary": "thunderbird",
+      "homepage": "https://www.thunderbird.net/"
+    },
+    {
+      "id": "org.gnome.Evolution",
+      "name": "Evolution",
+      "purpose": "Mail, calendar, contacts, and tasks for GNOME.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "view",
+        "edit",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "message/rfc822",
+          "text/calendar",
+          "text/vcard"
+        ],
+        "extensions": [
+          "eml",
+          "ics",
+          "vcf"
+        ],
+        "categories": [
+          "calendar",
+          "contact",
+          "email"
+        ]
+      },
+      "install": {
+        "apt": "evolution"
+      },
+      "desktop_ids": [
+        "org.gnome.Evolution.desktop"
+      ],
+      "binary": "evolution",
+      "homepage": "https://gitlab.gnome.org/GNOME/evolution/-/wikis/home"
+    },
+    {
+      "id": "org.gnome.Geary",
+      "name": "Geary",
+      "purpose": "Simple GNOME email client.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "view",
+        "edit"
+      ],
+      "handles": {
+        "mime": [
+          "message/rfc822"
+        ],
+        "extensions": [
+          "eml"
+        ],
+        "categories": [
+          "email"
+        ]
+      },
+      "install": {
+        "apt": "geary",
+        "flatpak": "org.gnome.Geary"
+      },
+      "desktop_ids": [
+        "org.gnome.Geary.desktop"
+      ],
+      "binary": "geary",
+      "homepage": "https://apps.gnome.org/Geary/"
+    },
+    {
+      "id": "org.gnome.Calendar",
+      "name": "Calendar",
+      "purpose": "GNOME calendar for local and online calendars.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "primary",
+      "roles": [
+        "view",
+        "edit",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar"
+        ],
+        "extensions": [
+          "ics"
+        ],
+        "categories": [
+          "calendar"
+        ]
+      },
+      "install": {
+        "apt": "gnome-calendar",
+        "flatpak": "org.gnome.Calendar"
+      },
+      "desktop_ids": [
+        "org.gnome.Calendar.desktop"
+      ],
+      "binary": "gnome-calendar",
+      "homepage": "https://apps.gnome.org/Calendar/"
+    },
+    {
+      "id": "org.gnome.Contacts",
+      "name": "Contacts",
+      "purpose": "GNOME address book.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 60,
+      "usefulness": "primary",
+      "roles": [
+        "view",
+        "edit",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "text/vcard",
+          "text/x-vcard"
+        ],
+        "extensions": [
+          "vcf"
+        ],
+        "categories": [
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "gnome-contacts",
+        "flatpak": "org.gnome.Contacts"
+      },
+      "desktop_ids": [
+        "org.gnome.Contacts.desktop"
+      ],
+      "binary": "gnome-contacts",
+      "homepage": "https://apps.gnome.org/Contacts/"
+    },
+    {
+      "id": "org.mozilla.firefox",
+      "name": "Firefox",
+      "purpose": "Web browser that also renders HTML, SVG, and PDF.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 95,
+      "usefulness": "primary",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/xhtml+xml",
+          "image/svg+xml",
+          "text/html"
+        ],
+        "extensions": [
+          "htm",
+          "html",
+          "mhtml",
+          "xhtml"
+        ],
+        "categories": [
+          "document",
+          "web"
+        ]
+      },
+      "install": {
+        "apt": "firefox",
+        "flatpak": "org.mozilla.firefox"
+      },
+      "desktop_ids": [
+        "firefox.desktop"
+      ],
+      "binary": "firefox",
+      "homepage": "https://www.mozilla.org/firefox/"
+    },
+    {
+      "id": "org.chromium.Chromium",
+      "name": "Chromium",
+      "purpose": "Open-source browser with PDF and media support.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 80,
+      "usefulness": "general",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf",
+          "application/xhtml+xml",
+          "text/html"
+        ],
+        "extensions": [
+          "htm",
+          "html"
+        ],
+        "categories": [
+          "document",
+          "web"
+        ]
+      },
+      "install": {
+        "apt": "chromium",
+        "flatpak": "org.chromium.Chromium"
+      },
+      "desktop_ids": [
+        "chromium.desktop"
+      ],
+      "binary": "chromium",
+      "homepage": "https://www.chromium.org/Home"
+    },
+    {
+      "id": "org.gnome.Epiphany",
+      "name": "Web",
+      "purpose": "GNOME web browser.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "general",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/xhtml+xml",
+          "text/html"
+        ],
+        "categories": [
+          "document",
+          "web"
+        ]
+      },
+      "install": {
+        "apt": "epiphany-browser",
+        "flatpak": "org.gnome.Epiphany"
+      },
+      "desktop_ids": [
+        "org.gnome.Epiphany.desktop"
+      ],
+      "binary": "epiphany",
+      "homepage": "https://apps.gnome.org/Web/"
+    },
+    {
+      "id": "com.transmissionbt.Transmission",
+      "name": "Transmission",
+      "purpose": "Lightweight BitTorrent client.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "general",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "torrent"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "transmission-gtk",
+        "flatpak": "com.transmissionbt.Transmission"
+      },
+      "desktop_ids": [
+        "transmission-gtk.desktop"
+      ],
+      "binary": "transmission-gtk",
+      "homepage": "https://transmissionbt.com/"
+    },
+    {
+      "id": "org.qbittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "purpose": "Feature-rich BitTorrent client with search and RSS.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "general",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "torrent"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "qbittorrent",
+        "flatpak": "org.qbittorrent.qBittorrent"
+      },
+      "desktop_ids": [
+        "org.qbittorrent.qBittorrent.desktop"
+      ],
+      "binary": "qbittorrent",
+      "homepage": "https://www.qbittorrent.org/"
+    },
+    {
+      "id": "deluge",
+      "name": "Deluge",
+      "purpose": "Modular BitTorrent client with a daemon.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "torrent"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "deluge"
+      },
+      "desktop_ids": [
+        "deluge.desktop"
+      ],
+      "binary": "deluge",
+      "homepage": "https://deluge-torrent.org"
+    },
+    {
+      "id": "de.haeckerfelix.Fragments",
+      "name": "Fragments",
+      "purpose": "GNOME BitTorrent client.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "general",
+      "roles": [
+        "manage",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "torrent"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "flatpak": "de.haeckerfelix.Fragments"
+      },
+      "desktop_ids": [
+        "de.haeckerfelix.Fragments.desktop"
+      ],
+      "binary": "fragments",
+      "homepage": "https://apps.gnome.org/Fragments/",
+      "about": [
+        "https://gitlab.gnome.org/World/Fragments"
+      ]
+    },
+    {
+      "id": "gnome-subtitles",
+      "name": "GNOME Subtitles",
+      "purpose": "Edit and sync subtitle files.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-subrip"
+        ],
+        "extensions": [
+          "ass",
+          "idx",
+          "srt",
+          "ssa",
+          "sub",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "gnome-subtitles"
+      },
+      "desktop_ids": [
+        "gnome-subtitles.desktop"
+      ],
+      "binary": "gnome-subtitles",
+      "homepage": "http://gnomesubtitles.org"
+    },
+    {
+      "id": "aegisub",
+      "name": "Aegisub",
+      "purpose": "Advanced subtitle timing and typesetting.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-subrip"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "aegisub"
+      },
+      "desktop_ids": [
+        "aegisub.desktop"
+      ],
+      "binary": "aegisub",
+      "homepage": "https://www.aegisub.org/"
+    },
+    {
+      "id": "com.jgraph.drawio.desktop",
+      "name": "draw.io",
+      "purpose": "Diagram and flowchart editor with many export formats.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 70,
+      "usefulness": "specialized",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "dio",
+          "drawio",
+          "vsdx"
+        ],
+        "categories": [
+          "document",
+          "drawing"
+        ]
+      },
+      "install": {
+        "flatpak": "com.jgraph.drawio.desktop"
+      },
+      "desktop_ids": [
+        "drawio.desktop"
+      ],
+      "binary": "drawio",
+      "homepage": "https://www.drawio.com/",
+      "about": [
+        "https://github.com/jgraph/drawio-desktop"
+      ]
+    },
+    {
+      "id": "dia",
+      "name": "Dia",
+      "purpose": "Structured diagram editor for flowcharts and UML.",
+      "kind": "gui",
+      "maturity": "legacy",
+      "popularity": 40,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "dia"
+        ],
+        "categories": [
+          "drawing"
+        ]
+      },
+      "install": {
+        "apt": "dia"
+      },
+      "desktop_ids": [
+        "dia.desktop"
+      ],
+      "binary": "dia",
+      "homepage": "https://wiki.gnome.org/Apps/Dia/"
+    },
+    {
+      "id": "org.keepassxc.KeePassXC",
+      "name": "KeePassXC",
+      "purpose": "Offline password database.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 80,
+      "usefulness": "specialized",
+      "roles": [
+        "view",
+        "edit"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-keepass2"
+        ],
+        "extensions": [
+          "kdb",
+          "kdbx"
+        ],
+        "categories": [
+          "data"
+        ]
+      },
+      "install": {
+        "apt": "keepassxc",
+        "flatpak": "org.keepassxc.KeePassXC"
+      },
+      "desktop_ids": [
+        "org.keepassxc.KeePassXC.desktop"
+      ],
+      "binary": "keepassxc",
+      "homepage": "https://keepassxc.org/"
+    },
+    {
+      "id": "llama.cpp",
+      "name": "llama.cpp",
+      "purpose": "Run GGUF and GGML language models locally with llama-cli and llama-server.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "primary",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf",
+          "ggml"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "apt": "llama.cpp",
+        "url": "https://github.com/ggml-org/llama.cpp/releases"
+      },
+      "binary": "llama-cli",
+      "homepage": "https://github.com/ggml-org/llama.cpp",
+      "notes": "The Ubuntu package installs llama-cli, llama-server, and the quantization tools."
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio",
+      "purpose": "Download, run, and chat with GGUF models in a desktop window.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 85,
+      "usefulness": "primary",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf",
+          "ggml"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://lmstudio.ai/"
+      },
+      "homepage": "https://lmstudio.ai/",
+      "notes": "Proprietary; the Linux download is an AppImage or a Debian package.",
+      "about": [
+        "https://lmstudio.ai/docs"
+      ]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "purpose": "Run and manage local language models, including imported GGUF models, from the command line.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 80,
+      "usefulness": "primary",
+      "roles": [
+        "run",
+        "manage"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://ollama.com/download"
+      },
+      "binary": "ollama",
+      "homepage": "https://ollama.com/",
+      "notes": "Ollama stores models in its own library; import a GGUF file with a Modelfile."
+    },
+    {
+      "id": "koboldcpp",
+      "name": "KoboldCpp",
+      "purpose": "Run GGUF models with one executable and a browser interface.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "primary",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/LostRuins/koboldcpp/releases"
+      },
+      "binary": "koboldcpp",
+      "homepage": "https://github.com/LostRuins/koboldcpp",
+      "notes": "A single executable; no installation or Python environment is needed."
+    },
+    {
+      "id": "gpt4all",
+      "name": "GPT4All",
+      "purpose": "Chat with local GGUF models on the desktop.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 65,
+      "usefulness": "general",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://www.nomic.ai/gpt4all"
+      },
+      "binary": "gpt4all",
+      "homepage": "https://www.nomic.ai/gpt4all",
+      "about": [
+        "https://github.com/nomic-ai/gpt4all"
+      ]
+    },
+    {
+      "id": "jan",
+      "name": "Jan",
+      "purpose": "Open-source desktop chat for local GGUF models.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://jan.ai/download"
+      },
+      "binary": "jan",
+      "homepage": "https://jan.ai/"
+    },
+    {
+      "id": "netron",
+      "name": "Netron",
+      "purpose": "View the structure of GGUF, ONNX, safetensors, PyTorch, TensorFlow Lite, Keras, and Core ML models.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 70,
+      "usefulness": "companion",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf",
+          "ggml",
+          "onnx",
+          "safetensors",
+          "pth",
+          "ckpt",
+          "tflite",
+          "mlmodel",
+          "keras"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/lutzroeder/netron/releases"
+      },
+      "binary": "netron",
+      "homepage": "https://netron.app/"
+    },
+    {
+      "id": "text-generation-webui",
+      "name": "Text Generation WebUI",
+      "purpose": "Run GGUF, safetensors, and PyTorch models behind a local web interface.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf",
+          "safetensors",
+          "pth",
+          "ckpt"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/oobabooga/text-generation-webui"
+      },
+      "homepage": "https://github.com/oobabooga/text-generation-webui",
+      "notes": "A Python environment and a launcher script; the browser is the interface.",
+      "about": [
+        "https://github.com/oobabooga/text-generation-webui/wiki"
+      ]
+    },
+    {
+      "id": "llama-cpp-python",
+      "name": "llama-cpp-python",
+      "purpose": "Load GGUF models from Python with llama.cpp bindings.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 55,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf",
+          "ggml"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/abetlen/llama-cpp-python"
+      },
+      "homepage": "https://github.com/abetlen/llama-cpp-python",
+      "notes": "Install with pip; an OpenAI-compatible server is included.",
+      "about": [
+        "https://pypi.org/project/llama-cpp-python/"
+      ]
+    },
+    {
+      "id": "python3-gguf",
+      "name": "Python GGUF",
+      "purpose": "Read and write GGUF metadata and tensors from Python.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 40,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "extensions": [
+          "gguf"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "apt": "python3-gguf",
+        "url": "https://github.com/ggml-org/gguf-py"
+      },
+      "homepage": "https://github.com/ggml-org/gguf-py",
+      "notes": "The gguf Python package is part of the llama.cpp project."
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "purpose": "Load and run PyTorch model weights and checkpoints.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 90,
+      "usefulness": "companion",
+      "roles": [
+        "library",
+        "run"
+      ],
+      "handles": {
+        "extensions": [
+          "pth",
+          "ckpt"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "apt": "python3-torch",
+        "url": "https://pytorch.org/get-started/locally/"
+      },
+      "homepage": "https://pytorch.org/"
+    },
+    {
+      "id": "onnxruntime",
+      "name": "ONNX Runtime",
+      "purpose": "Run and inspect ONNX models.",
+      "kind": "cli",
+      "maturity": "mature",
+      "popularity": 75,
+      "usefulness": "specialized",
+      "roles": [
+        "library",
+        "run",
+        "inspect"
+      ],
+      "handles": {
+        "extensions": [
+          "onnx"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "apt": "python3-onnxruntime",
+        "url": "https://onnxruntime.ai/"
+      },
+      "homepage": "https://onnxruntime.ai/"
+    },
+    {
+      "id": "safetensors",
+      "name": "Safetensors",
+      "purpose": "Read and write safetensors model weights from Python.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 60,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "extensions": [
+          "safetensors"
+        ],
+        "categories": [
+          "ai"
+        ]
+      },
+      "install": {
+        "apt": "python3-safetensors",
+        "url": "https://github.com/huggingface/safetensors"
+      },
+      "homepage": "https://github.com/huggingface/safetensors"
+    },
+    {
+      "id": "gnome-pkpass-integration",
+      "name": "GNOME PKPASS Integration",
+      "purpose": "Inspect, render, and manage Apple Wallet passes on the GNOME desktop.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 35,
+      "usefulness": "primary",
+      "roles": [
+        "view",
+        "manage",
+        "inspect"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.apple.pkpass",
+          "application/vnd.apple.pkpasses"
+        ],
+        "extensions": [
+          "pkpass",
+          "pkpasses"
+        ],
+        "categories": [
+          "wallet"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/pbannister/gnome-pkpass-integration/releases/latest"
+      },
+      "desktop_ids": [
+        "pkpass-handler.desktop"
+      ],
+      "binary": "pkpass-integrate",
+      "homepage": "https://github.com/pbannister/gnome-pkpass-integration",
+      "notes": "The one-command installer is on the project page; the handler opens a pass in the viewer, and pkpass-inspect and pkpass-render are included."
+    },
+    {
+      "id": "me.sanchezrodriguez.passes",
+      "name": "Passes",
+      "purpose": "Manage and display Apple Wallet passes on the GNOME desktop.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 45,
+      "usefulness": "primary",
+      "roles": [
+        "view",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.apple.pkpass"
+        ],
+        "extensions": [
+          "pkpass"
+        ],
+        "categories": [
+          "wallet"
+        ]
+      },
+      "install": {
+        "apt": "passes-gtk",
+        "flatpak": "me.sanchezrodriguez.passes"
+      },
+      "desktop_ids": [
+        "me.sanchezrodriguez.passes.desktop"
+      ],
+      "binary": "passes-gtk",
+      "homepage": "https://github.com/pablo-s/passes"
+    },
+    {
+      "id": "org.kde.itinerary",
+      "name": "KDE Itinerary",
+      "purpose": "Digital travel assistant that imports Apple Wallet passes and shows the trip.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 50,
+      "usefulness": "specialized",
+      "roles": [
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.apple.pkpass"
+        ],
+        "extensions": [
+          "pkpass"
+        ],
+        "categories": [
+          "wallet"
+        ]
+      },
+      "install": {
+        "apt": "itinerary",
+        "flatpak": "org.kde.itinerary"
+      },
+      "desktop_ids": [
+        "org.kde.itinerary.desktop"
+      ],
+      "binary": "itinerary",
+      "homepage": "https://apps.kde.org/itinerary/"
+    },
+    {
+      "id": "python-pkpass",
+      "name": "pkpass (Python)",
+      "purpose": "Read Apple Wallet passes from Python, with airline and train parsers.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 25,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "extensions": [
+          "pkpass"
+        ],
+        "categories": [
+          "wallet"
+        ]
+      },
+      "install": {
+        "url": "https://pypi.org/project/pkpass/"
+      },
+      "homepage": "https://github.com/konradit/pkpass",
+      "notes": "A Python library (pip install pkpass); it has no desktop window."
+    },
+    {
+      "id": "org.kde.calligra",
+      "name": "Calligra Stage",
+      "purpose": "KDE presentation editor that opens PowerPoint and OpenDocument slides.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 25,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        ],
+        "extensions": [
+          "odp",
+          "ppt",
+          "pptx"
+        ],
+        "categories": [
+          "presentation"
+        ]
+      },
+      "install": {
+        "apt": "calligra",
+        "flatpak": "org.kde.calligra"
+      },
+      "homepage": "https://calligra.org/"
+    },
+    {
+      "id": "freeoffice",
+      "name": "FreeOffice Presentations",
+      "purpose": "Presentation editor from the FreeOffice suite, with PowerPoint compatibility.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 40,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        ],
+        "extensions": [
+          "odp",
+          "pps",
+          "ppsx",
+          "ppt",
+          "pptx"
+        ],
+        "categories": [
+          "presentation"
+        ]
+      },
+      "install": {
+        "url": "https://www.freeoffice.com/"
+      },
+      "homepage": "https://www.freeoffice.com/",
+      "about": [
+        "https://en.wikipedia.org/wiki/SoftMaker_Office"
+      ]
+    },
+    {
+      "id": "wps-office",
+      "name": "WPS Office",
+      "purpose": "Office suite with a presentation editor closely modeled on PowerPoint.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 55,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        ],
+        "extensions": [
+          "odp",
+          "pps",
+          "ppsx",
+          "ppt",
+          "pptx"
+        ],
+        "categories": [
+          "presentation"
+        ]
+      },
+      "install": {
+        "url": "https://www.wps.com/"
+      },
+      "homepage": "https://www.wps.com/",
+      "about": [
+        "https://en.wikipedia.org/wiki/WPS_Office"
+      ]
+    },
+    {
+      "id": "impressive",
+      "name": "Impressive",
+      "purpose": "OpenGL-accelerated PDF viewer for giving slide presentations.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "specialized",
+      "roles": [
+        "present",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "presentation"
+        ]
+      },
+      "install": {
+        "apt": "impressive"
+      },
+      "homepage": "https://sourceforge.net/projects/impressive/"
+    },
+    {
+      "id": "pdfpc",
+      "name": "PDF Presenter Console",
+      "purpose": "Dual-screen PDF presentation console with notes, a timer, and an overview.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "specialized",
+      "roles": [
+        "present"
+      ],
+      "handles": {
+        "mime": [
+          "application/pdf"
+        ],
+        "categories": [
+          "presentation"
+        ]
+      },
+      "install": {
+        "apt": "pdf-presenter-console"
+      },
+      "binary": "pdfpc",
+      "homepage": "https://pdfpc.github.io/",
+      "about": [
+        "https://github.com/pdfpc/pdfpc"
+      ]
+    },
+    {
+      "id": "khal",
+      "name": "khal",
+      "purpose": "Console calendar that reads and edits iCalendar files and syncs with CalDAV.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 20,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar",
+          "text/x-vcalendar"
+        ],
+        "extensions": [
+          "ics",
+          "ifb",
+          "vcs"
+        ],
+        "categories": [
+          "calendar"
+        ]
+      },
+      "install": {
+        "apt": "khal"
+      },
+      "binary": "khal",
+      "homepage": "https://github.com/pimutils/khal"
+    },
+    {
+      "id": "org.kde.korganizer",
+      "name": "KOrganizer",
+      "purpose": "KDE calendar and scheduling application for events and to-dos.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 35,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar",
+          "text/x-vcalendar"
+        ],
+        "extensions": [
+          "ics",
+          "ifb",
+          "vcs"
+        ],
+        "categories": [
+          "calendar"
+        ]
+      },
+      "install": {
+        "apt": "korganizer"
+      },
+      "homepage": "https://userbase.kde.org/KOrganizer"
+    },
+    {
+      "id": "net.sourceforge.osmo",
+      "name": "Osmo",
+      "purpose": "Lightweight personal organizer for calendar, contacts, tasks, and notes.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 10,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar",
+          "text/vcard"
+        ],
+        "extensions": [
+          "ics",
+          "vcf"
+        ],
+        "categories": [
+          "calendar",
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "osmo",
+        "flatpak": "net.sourceforge.osmo"
+      },
+      "homepage": "http://osmo-pim.sourceforge.net/"
+    },
+    {
+      "id": "gcalcli",
+      "name": "gcalcli",
+      "purpose": "Command-line client for Google Calendar that imports and exports iCalendar.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 20,
+      "usefulness": "companion",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar"
+        ],
+        "extensions": [
+          "ics"
+        ],
+        "categories": [
+          "calendar"
+        ]
+      },
+      "install": {
+        "apt": "gcalcli"
+      },
+      "binary": "gcalcli",
+      "homepage": "https://github.com/insanum/gcalcli"
+    },
+    {
+      "id": "vdirsyncer",
+      "name": "vdirsyncer",
+      "purpose": "Synchronize calendars and address books between CalDAV/CardDAV servers and local files.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "companion",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar",
+          "text/vcard"
+        ],
+        "extensions": [
+          "ics",
+          "vcf"
+        ],
+        "categories": [
+          "calendar",
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "vdirsyncer"
+      },
+      "binary": "vdirsyncer",
+      "homepage": "https://github.com/pimutils/vdirsyncer"
+    },
+    {
+      "id": "python3-icalendar",
+      "name": "icalendar (Python)",
+      "purpose": "Parse and generate iCalendar files from Python.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar"
+        ],
+        "extensions": [
+          "ics"
+        ],
+        "categories": [
+          "calendar"
+        ]
+      },
+      "install": {
+        "apt": "python3-icalendar"
+      },
+      "homepage": "https://github.com/collective/icalendar",
+      "notes": "A Python library; it has no desktop window."
+    },
+    {
+      "id": "org.kde.kaddressbook",
+      "name": "KAddressBook",
+      "purpose": "KDE address book for managing contacts and contact groups.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 30,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view",
+        "manage"
+      ],
+      "handles": {
+        "mime": [
+          "text/vcard"
+        ],
+        "extensions": [
+          "vcf",
+          "vcard"
+        ],
+        "categories": [
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "kaddressbook"
+      },
+      "homepage": "https://userbase.kde.org/KAddressBook"
+    },
+    {
+      "id": "khard",
+      "name": "khard",
+      "purpose": "Console CardDAV address book that reads and writes vCard files.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/vcard"
+        ],
+        "extensions": [
+          "vcf",
+          "vcard"
+        ],
+        "categories": [
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "khard"
+      },
+      "binary": "khard",
+      "homepage": "https://github.com/lucc/khard",
+      "about": [
+        "https://khard.readthedocs.io/"
+      ]
+    },
+    {
+      "id": "abook",
+      "name": "abook",
+      "purpose": "Text-mode address book for mutt that imports and exports vCard.",
+      "kind": "cli",
+      "maturity": "legacy",
+      "popularity": 10,
+      "usefulness": "general",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "text/vcard"
+        ],
+        "extensions": [
+          "vcf"
+        ],
+        "categories": [
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "abook"
+      },
+      "binary": "abook",
+      "homepage": "http://abook.sourceforge.net/"
+    },
+    {
+      "id": "python3-vobject",
+      "name": "vobject (Python)",
+      "purpose": "Parse and generate vCard and iCalendar data from Python.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 10,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "mime": [
+          "text/calendar",
+          "text/vcard"
+        ],
+        "extensions": [
+          "ics",
+          "vcf"
+        ],
+        "categories": [
+          "calendar",
+          "contact"
+        ]
+      },
+      "install": {
+        "apt": "python3-vobject"
+      },
+      "homepage": "https://github.com/eventable/vobject",
+      "notes": "A Python library; it has no desktop window."
+    },
+    {
+      "id": "org.kde.subtitlecomposer",
+      "name": "Subtitle Composer",
+      "purpose": "KDE subtitle editor with timing, translation, and waveform views.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 20,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/ttml+xml",
+          "application/x-subrip",
+          "text/vtt"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa",
+          "sub",
+          "ttml",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "subtitlecomposer",
+        "flatpak": "org.kde.subtitlecomposer"
+      },
+      "homepage": "https://subtitlecomposer.kde.org/"
+    },
+    {
+      "id": "gaupol",
+      "name": "Gaupol",
+      "purpose": "Subtitle editor for timing and translating text-based subtitle files.",
+      "kind": "gui",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view"
+      ],
+      "handles": {
+        "mime": [
+          "application/ttml+xml",
+          "application/x-subrip",
+          "text/vtt"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa",
+          "sub",
+          "ttml",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "gaupol"
+      },
+      "homepage": "https://github.com/otsaloma/gaupol"
+    },
+    {
+      "id": "subtitle-edit",
+      "name": "Subtitle Edit",
+      "purpose": "Subtitle editor with format conversion, synchronization, and translation tools.",
+      "kind": "gui",
+      "maturity": "mature",
+      "popularity": 45,
+      "usefulness": "primary",
+      "roles": [
+        "edit",
+        "view",
+        "convert"
+      ],
+      "handles": {
+        "mime": [
+          "application/ttml+xml",
+          "application/x-subrip",
+          "text/vtt"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa",
+          "sub",
+          "ttml",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/SubtitleEdit/subtitleedit"
+      },
+      "homepage": "https://github.com/SubtitleEdit/subtitleedit",
+      "notes": "The Linux build is a portable .NET archive.",
+      "about": [
+        "https://en.wikipedia.org/wiki/Subtitle_Edit"
+      ]
+    },
+    {
+      "id": "subliminal",
+      "name": "subliminal",
+      "purpose": "Download subtitles for video files from the command line.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 20,
+      "usefulness": "companion",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-subrip"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa",
+          "sub",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "subliminal"
+      },
+      "binary": "subliminal",
+      "homepage": "https://github.com/Diaoul/subliminal"
+    },
+    {
+      "id": "python3-srt",
+      "name": "srt (Python)",
+      "purpose": "Parse, shift, and repair SubRip subtitle files from Python.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 10,
+      "usefulness": "companion",
+      "roles": [
+        "library"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-subrip"
+        ],
+        "extensions": [
+          "srt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "apt": "python3-srt"
+      },
+      "homepage": "https://github.com/byroot/pysrt",
+      "notes": "A Python library; it has no desktop window."
+    },
+    {
+      "id": "ffsubsync",
+      "name": "ffsubsync",
+      "purpose": "Automatically synchronize subtitles to a video's audio track.",
+      "kind": "cli",
+      "maturity": "stable",
+      "popularity": 15,
+      "usefulness": "companion",
+      "roles": [
+        "process"
+      ],
+      "handles": {
+        "mime": [
+          "application/x-subrip"
+        ],
+        "extensions": [
+          "ass",
+          "srt",
+          "ssa",
+          "sub",
+          "vtt"
+        ],
+        "categories": [
+          "subtitle"
+        ]
+      },
+      "install": {
+        "url": "https://github.com/smacke/ffsubsync"
+      },
+      "binary": "ffsubsync",
+      "homepage": "https://github.com/smacke/ffsubsync",
+      "notes": "A Python tool (pip install ffsubsync).",
+      "about": [
+        "https://pypi.org/project/ffsubsync/"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache.*
+common.in/*
+dataflow.out/*
+logs/*
+site.out/*
+tests.out/*
+
+!common.in/.gitkeep
+!dataflow.out/.gitkeep
+!logs/.gitkeep
+!site.out/.gitkeep
+!tests.out/.gitkeep
+
+# Scratch trees a pipeline or test may create (keep the pattern, not the tree).
+.tmp-*
+_site/
+node_modules/
+__pycache__/
+*.py[cod]
+
+# An accidental in-source build directory (builds belong in dataflow.out/build).
+build/

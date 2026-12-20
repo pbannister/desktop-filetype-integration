@@ -1,0 +1,159 @@
+#include "desktop/desktop_application.h"
+#include "test_harness.h"
+#include "util/text.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <unistd.h>
+
+using namespace filetype;
+
+namespace {
+
+std::string make_temp_directory() {
+    char s_template[] = "/tmp/filetype-desktop-test-XXXXXX";
+    char *p_path = ::mkdtemp(s_template);
+    return nullptr == p_path ? "" : p_path;
+}
+
+void setup_environment(const std::string &s_base) {
+    ::setenv("HOME", (s_base + "/home").c_str(), 1);
+    ::setenv("XDG_DATA_HOME", (s_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_base + "/config").c_str(), 1);
+    ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
+    ::setenv("XDG_DATA_DIRS", (s_base + "/xdg").c_str(), 1);
+    ::setenv("XDG_CONFIG_DIRS", (s_base + "/xdgconfig").c_str(), 1);
+    ::setenv("XDG_CURRENT_DESKTOP", "", 1);
+    ::setenv("FILETYPE_INTEGRATION_NO_GIO", "1", 1);
+}
+
+void write_desktop(const std::string &s_directory, const std::string &s_name,
+                   const std::string &s_text) {
+    util::write_text_atomic(s_directory + "/applications/" + s_name, s_text);
+}
+
+}  // namespace
+
+int main() {
+    const std::string s_base = make_temp_directory();
+    EXPECT_FALSE(s_base.empty());
+    setup_environment(s_base);
+    const std::string s_xdg = s_base + "/xdg";
+    write_desktop(s_xdg, "test-editor.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Test Editor\nComment=Edit text\n"
+                  "Exec=/bin/true %U\nMimeType=text/plain;\nCategories=Utility;TextEditor;\n");
+    write_desktop(s_xdg, "test-terminal-editor.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Terminal Editor\nExec=/bin/true %f\n"
+                  "Terminal=true\nMimeType=text/plain;\n");
+    write_desktop(s_xdg, "test-broken.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Test Broken Viewer\n"
+                  "Exec=/nonexistent/program %f\nMimeType=image/png;application/pdf;\n");
+    write_desktop(s_xdg, "test-image-viewer.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Test Image Viewer\n"
+                  "Exec=/bin/true %f\nMimeType=image/png;\n");
+    write_desktop(s_xdg, "test-python-editor.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Test Python Editor\n"
+                  "Exec=/bin/true %f\nMimeType=text/x-python;\n");
+    write_desktop(s_xdg, "test-debugger.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Test Debugger\n"
+                  "Exec=/bin/true %f\nMimeType=application/x-executable;\n");
+    util::write_text_atomic(
+        s_base + "/data/metainfo/test-editor.metainfo.xml",
+        "<?xml version=\"1.0\"?><component><id>test-editor.desktop</id>"
+        "<url type=\"homepage\">https://example.org/test-editor</url></component>\n");
+    util::write_text_atomic(
+        s_base + "/config/mimeapps.list",
+        "[Default Applications]\ntext/plain=test-editor.desktop;\n"
+        "image/png=test-broken.desktop;\n[Added Associations]\ntext/plain=test-editor.desktop;\n");
+
+    const auto o_values = desktop::parse_desktop_entry(
+        s_xdg + "/applications/test-editor.desktop");
+    EXPECT_EQ(std::string("Test Editor"), o_values.at("Name"));
+    EXPECT_EQ(std::string("text/plain;"), o_values.at("MimeType"));
+    EXPECT_EQ(std::string("/usr/bin/vlc"),
+              desktop::executable_from_command("env QT_QPA_PLATFORM=xcb /usr/bin/vlc %U"));
+    EXPECT_EQ(std::string("/bin/true"),
+              desktop::executable_from_command("env -i -u FOO -C /tmp /bin/true %f"));
+    EXPECT_EQ(std::string("/bin/true"),
+              desktop::executable_from_command("FOO=bar /bin/true %f"));
+    EXPECT_EQ(std::string("my-app"),
+              desktop::executable_from_command("env --unset BAR my-app %f"));
+    EXPECT_EQ(std::string(""), desktop::executable_from_command("env VAR=1"));
+    EXPECT_EQ(std::string("/bin/true,{file}"),
+              util::join(desktop::command_template("/bin/true %f"), ","));
+    EXPECT_EQ(std::string("/bin/true,/tmp/a b.txt"),
+              util::join(desktop::command_for_file("/bin/true %U", "/tmp/a b.txt"), ","));
+    EXPECT_EQ(std::string("/bin/true,/tmp/a"),
+              util::join(desktop::command_for_file("/bin/true %f %i", "/tmp/a"), ","));
+    std::map<std::string, std::string> o_visible;
+    EXPECT_TRUE(desktop::entry_is_visible(o_visible));
+    o_visible["NoDisplay"] = "true";
+    EXPECT_FALSE(desktop::entry_is_visible(o_visible));
+    o_visible.clear();
+    o_visible["Hidden"] = "true";
+    EXPECT_FALSE(desktop::entry_is_visible(o_visible));
+
+    const auto o_entries = desktop::discover_desktop_entries();
+    EXPECT_EQ(6u, o_entries.size());
+    EXPECT_TRUE(o_entries.count("test-terminal-editor.desktop") > 0 &&
+                o_entries.at("test-terminal-editor.desktop").b_terminal);
+    EXPECT_TRUE(o_entries.count("test-broken.desktop") > 0 &&
+                !o_entries.at("test-broken.desktop").b_executable_available);
+    EXPECT_EQ(std::string("/bin/true"), o_entries.at("test-editor.desktop").s_executable);
+    EXPECT_EQ(std::string("https://example.org/test-editor"),
+              desktop::application_homepage(o_entries.at("test-editor.desktop")));
+
+    const auto o_defaults = desktop::read_mime_defaults();
+    EXPECT_EQ(std::string("test-editor.desktop"), o_defaults.default_for("text/plain"));
+    EXPECT_EQ(std::string("test-broken.desktop"), o_defaults.default_for("image/png"));
+    EXPECT_FALSE(o_defaults.o_sources.empty());
+
+    // Build a small MIME index by hand through the fixture files.
+    util::write_text_atomic(s_xdg + "/mime/globs2",
+                            "50:text/plain:*.txt\n50:text/x-python:*.py\n");
+    util::write_text_atomic(s_xdg + "/mime/aliases", "application/x-pdf application/pdf\n");
+    util::write_text_atomic(s_xdg + "/mime/subclasses",
+                            "text/x-python text/plain\ntext/x-python application/x-executable\n"
+                            "application/x-pdf application/pdf\n");
+    ::setenv("FILETYPE_MIME_TYPES_FILE", (s_base + "/missing.types").c_str(), 1);
+    const mime::type_index_c o_index = mime::type_index_c::load();
+    const desktop::application_index_c o_apps(o_index, o_entries, o_defaults, false);
+
+    const auto o_plain = o_apps.for_mime("text/plain");
+    EXPECT_FALSE(o_plain.empty());
+    if (!o_plain.empty()) {
+        EXPECT_EQ(std::string("test-editor.desktop"), o_plain[0].s_desktop_id);
+        EXPECT_EQ(std::string("default"), o_plain[0].s_match_kind);
+    }
+    const auto o_python = o_apps.for_mime("text/x-python");
+    EXPECT_FALSE(o_python.empty());
+    if (!o_python.empty()) {
+        EXPECT_EQ(std::string("test-python-editor.desktop"), o_python[0].s_desktop_id);
+    }
+    bool b_has_debugger = false;
+    for (const auto &o_application : o_python) {
+        if ("test-debugger.desktop" == o_application.s_desktop_id) {
+            b_has_debugger = true;
+        }
+    }
+    EXPECT_FALSE(b_has_debugger);
+    const auto *p_broken = o_apps.default_for("image/png");
+    EXPECT_TRUE(nullptr != p_broken && "test-broken.desktop" == p_broken->s_desktop_id);
+    EXPECT_TRUE(nullptr != p_broken && !p_broken->b_executable_available);
+    EXPECT_TRUE(nullptr == o_apps.default_for("application/pdf"));
+    EXPECT_FALSE(o_apps.has_any_handler("application/pdf"));
+    EXPECT_TRUE(o_apps.has_any_handler("image/png"));
+    EXPECT_FALSE(o_apps.has_any_handler("application/x-custom-format"));
+    bool b_has_pdf = false;
+    for (const auto &o_application : o_apps.for_mime("application/x-pdf")) {
+        (void)o_application;
+        b_has_pdf = true;
+    }
+    EXPECT_TRUE(b_has_pdf);
+
+    desktop::mime_defaults_o o_alias_defaults;
+    o_alias_defaults.o_defaults["application/x-pdf"] = "missing-viewer.desktop";
+    const desktop::application_index_c o_alias_apps(o_index, o_entries, o_alias_defaults, false);
+    EXPECT_EQ(std::string("missing-viewer.desktop"), o_alias_apps.default_id_for("application/pdf"));
+    return filetype_test::finish("desktop-application-test");
+}

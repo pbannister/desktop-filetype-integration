@@ -1,0 +1,196 @@
+#!/bin/sh
+#
+# Test the command-line interface end to end against the sandboxed desktop.
+#
+# Tier: portable (jq and the staged program; the test runner builds it).
+set -eu
+
+DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
+. "$DIRECTORY_SCRIPT/lib/filetype_env.sh"
+. "$DIRECTORY_SCRIPT/lib/test_helpers.sh"
+skip_unless_tool jq
+skip_unless_tool file
+
+filetype_sandbox
+trap filetype_cleanup EXIT HUP INT TERM
+
+fail() {
+    echo "60-command-line: $1" >&2
+    exit 1
+}
+
+# 1. A JSON identification carries the stable schema and the evidence.
+"$FILETYPE" identify --json "$FIXTURES/sample.png" > "$DIRECTORY_TEST/id.json" \
+    || fail 'identify --json failed'
+jq -e '.schema == 1 and .files[0].mime == "image/png" and
+       .files[0].source == "agreement" and
+       (.files[0].applications.installed | length) > 0 and
+       (.files[0].applications.available | length) > 0 and
+       .files[0].applications.default == null' "$DIRECTORY_TEST/id.json" >/dev/null \
+    || fail 'the identification document is wrong'
+
+# 2. The global --json flag and the subcommand flag are equivalent.
+"$FILETYPE" --json identify "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/global.json" \
+    || fail 'global --json failed'
+jq -e '.schema == 1 and .files[0].mime == "text/plain"' "$DIRECTORY_TEST/global.json" >/dev/null \
+    || fail 'global --json is not the same document'
+
+# 3. The installed and suggested application lists are both reported.
+"$FILETYPE" apps --mime application/pdf --json > "$DIRECTORY_TEST/apps.json" \
+    || fail 'apps --mime failed'
+jq -e '(.applications.installed | map(.name) | index("Test Broken Viewer")) != null and
+       .applications.unhandled == true and
+       ([.applications.available[] | select(.installed == false)] | length) > 0' \
+    "$DIRECTORY_TEST/apps.json" >/dev/null || fail 'the applications document is wrong'
+
+# 4. A dry run prints the command without starting it.
+output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
+    || fail 'open --print failed'
+printf '%s' "$output" | grep -q '/bin/true' || fail 'the printed command is missing the executable'
+printf '%s' "$output" | grep -q 'sample.txt' || fail 'the printed command is missing the file'
+
+# 5. Without --app, the working default is used.
+output=$("$FILETYPE" open --print "$FIXTURES/sample.txt") || fail 'open --print with the default failed'
+printf '%s' "$output" | grep -q 'sample.txt' || fail 'the default command is missing the file'
+
+# 5.1 The default dry run uses gio when available and never launches.
+output=$(env FILETYPE_INTEGRATION_NO_GIO=0 "$FILETYPE" open --default --print "$FIXTURES/sample.txt" 2>&1) \
+    || fail 'open --default --print failed'
+printf '%s' "$output" | grep -q 'Dry run' || fail 'the dry-run message is absent'
+printf '%s' "$output" | grep -q 'gio open' || fail 'the dry-run command is absent'
+
+# 6. A catalog application that is not installed is refused with its command.
+set +e
+"$FILETYPE" open --print --app Inkscape "$FIXTURES/sample.png" > "$DIRECTORY_TEST/missing-app.out" 2>&1
+status=$?
+set -e
+[ "$status" -eq 3 ] || fail "open for a missing application exited $status, expected 3"
+grep -q 'not installed' "$DIRECTORY_TEST/missing-app.out" || fail 'the missing-application message is absent'
+grep -q 'inkscape' "$DIRECTORY_TEST/missing-app.out" || fail 'the install hint is absent'
+
+# 6.1 An installed command-line tool with no desktop entry is reported as
+#     such, and is not offered its own install commands.
+DIRECTORY_FAKEBIN="$DIRECTORY_TEST/fakebin"
+mkdir -p "$DIRECTORY_FAKEBIN"
+printf '#!/bin/sh\nexit 0\n' > "$DIRECTORY_FAKEBIN/vim"
+chmod 755 "$DIRECTORY_FAKEBIN/vim"
+set +e
+PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" open --app Vim "$FIXTURES/sample.txt" \
+    > "$DIRECTORY_TEST/cli-tool.out" 2>&1
+status=$?
+set -e
+[ "$status" -eq 1 ] || fail "open for a command-line tool exited $status, expected 1"
+grep -q 'no desktop entry to launch' "$DIRECTORY_TEST/cli-tool.out" \
+    || fail 'the command-line-tool message is absent'
+if grep -q 'apt install' "$DIRECTORY_TEST/cli-tool.out"; then
+    fail 'an installed tool was told to install itself'
+fi
+
+# 7. Scanning reports files that need help, and can fail for a script.
+"$FILETYPE" scan --json "$FIXTURES" > "$DIRECTORY_TEST/scan.json" || fail 'scan --json failed'
+jq -e '.schema == 1 and .summary.files >= 8 and .summary.unhandled >= 1 and
+       any(.files[]; .path | endswith("sample.custom"))' \
+    "$DIRECTORY_TEST/scan.json" >/dev/null || fail 'the scan document is wrong'
+set +e
+"$FILETYPE" scan --unhandled-only --fail-on-unhandled "$FIXTURES" >/dev/null 2>&1
+status=$?
+set -e
+[ "$status" -eq 4 ] || fail "scan --fail-on-unhandled exited $status, expected 4"
+
+# 7.1 The scan limit bounds a single directory.
+DIRECTORY_LIMIT="$DIRECTORY_TEST/limit"
+mkdir -p "$DIRECTORY_LIMIT"
+number_limit=0
+while [ "$number_limit" -lt 12 ]; do
+    : > "$DIRECTORY_LIMIT/file-$number_limit.bin"
+    number_limit=$((number_limit + 1))
+done
+"$FILETYPE" scan --limit 3 --json "$DIRECTORY_LIMIT" > "$DIRECTORY_TEST/limit.json" \
+    || fail 'scan --limit failed'
+jq -e '.summary.files == 3 and (.files | length) == 3' "$DIRECTORY_TEST/limit.json" >/dev/null \
+    || fail 'the scan limit was not enforced'
+
+# 7.2 Scanning calls `file` once per file (no prose description probe).
+DIRECTORY_COUNTBIN="$DIRECTORY_TEST/countbin"
+FILE_COUNT="$DIRECTORY_TEST/file-calls.log"
+REAL_FILE=$(command -v file)
+mkdir -p "$DIRECTORY_COUNTBIN"
+cat > "$DIRECTORY_COUNTBIN/file" <<EOF
+#!/bin/sh
+echo call >> "$FILE_COUNT"
+exec "$REAL_FILE" "\$@"
+EOF
+chmod 755 "$DIRECTORY_COUNTBIN/file"
+: > "$FILE_COUNT"
+PATH="$DIRECTORY_COUNTBIN:$PATH" "$FILETYPE" scan --limit 3 --json "$DIRECTORY_LIMIT" \
+    > "$DIRECTORY_TEST/count.json" || fail 'scan with counting file wrapper failed'
+file_calls=$(wc -l < "$FILE_COUNT" | tr -d ' ')
+[ "$file_calls" -eq 3 ] || fail "scan invoked file $file_calls times for 3 files, expected 3"
+
+# 8. Type inspection works for a compound extension and a MIME type.
+"$FILETYPE" types --ext tar.gz | grep -q 'application/x-compressed-tar' \
+    || fail 'types --ext did not resolve tar.gz'
+"$FILETYPE" types --mime text/markdown | grep -q 'Markdown document' \
+    || fail 'types --mime did not describe markdown'
+
+# 9. Catalog commands work and validate the shipped data.
+"$FILETYPE" catalog validate | grep -q 'Catalog valid' || fail 'catalog validate failed'
+"$FILETYPE" catalog search gimp --json > "$DIRECTORY_TEST/search.json" || fail 'catalog search failed'
+jq -e 'any(.applications[]; .id == "org.gimp.GIMP")' "$DIRECTORY_TEST/search.json" >/dev/null \
+    || fail 'the catalog search document is wrong'
+"$FILETYPE" catalog show org.gimp.GIMP | grep -q 'Raster image editor' \
+    || fail 'catalog show did not print the purpose'
+
+# 9.1 The About history is inspectable and clearable.
+"$FILETYPE" about-history --json > "$DIRECTORY_TEST/about-history.json" \
+    || fail 'about-history --json failed'
+jq -e '.schema == 1 and (.history | type) == "array" and (.path | endswith("about-sites.json"))' \
+    "$DIRECTORY_TEST/about-history.json" >/dev/null || fail 'the About history document is wrong'
+"$FILETYPE" about-history --clear --json > "$DIRECTORY_TEST/about-clear.json" \
+    || fail 'about-history --clear failed'
+jq -e '.cleared == true and .history == []' "$DIRECTORY_TEST/about-clear.json" >/dev/null \
+    || fail 'the cleared About history document is wrong'
+
+# 10. Doctor reports machine checks without failing on warnings.
+"$FILETYPE" doctor --json > "$DIRECTORY_TEST/doctor.json" || fail 'doctor failed'
+jq -e '.checks | length > 0' "$DIRECTORY_TEST/doctor.json" >/dev/null || fail 'doctor has no checks'
+jq -e 'any(.checks[]; .check == "MIME database")' "$DIRECTORY_TEST/doctor.json" >/dev/null \
+    || fail 'doctor has no MIME database check'
+jq -e '[.checks[] | select(.status == "FAIL")] | length == 0' "$DIRECTORY_TEST/doctor.json" >/dev/null \
+    || fail 'doctor reported a failure'
+
+# 11. Missing files are findings, not crashes.
+set +e
+"$FILETYPE" identify "$DIRECTORY_TEST/missing.xyz" >/dev/null 2>&1
+status=$?
+set -e
+[ "$status" -eq 1 ] || fail "identify on a missing file exited $status, expected 1"
+
+# 12. Handler status is honest about a handler that is not installed.
+set +e
+"$FILETYPE" handler status --json > "$DIRECTORY_TEST/handler.json" 2>/dev/null
+status=$?
+set -e
+[ "$status" -eq 3 ] || fail "handler status exited $status, expected 3"
+jq -e '.handler.installed == false' "$DIRECTORY_TEST/handler.json" >/dev/null \
+    || fail 'the handler status document is wrong'
+
+# 13. Version is a build fact, not an empty string.
+"$FILETYPE" version | grep -q '^filetype ' || fail 'version is missing the program name'
+"$FILETYPE" --version | grep -q '^filetype ' || fail '--version is missing the program name'
+
+# 14. Negative --limit values are usage errors (exit 2).
+set +e
+"$FILETYPE" types --limit -1 >/dev/null 2>&1
+status=$?
+set -e
+[ "$status" -eq 2 ] || fail "types --limit -1 exited $status, expected 2"
+set +e
+"$FILETYPE" about-history --limit -1 >/dev/null 2>&1
+status=$?
+set -e
+[ "$status" -eq 2 ] || fail "about-history --limit -1 exited $status, expected 2"
+
+echo '60-command-line: ok'
+exit 0

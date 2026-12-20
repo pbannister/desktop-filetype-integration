@@ -1,0 +1,15 @@
+application/x-compressed-tar application/gzip
+text/x-python text/plain
+text/markdown text/plain
+application/vnd.openxmlformats-officedocument.wordprocessingml.document application/zip
+text/x-python application/x-executable
+application/x-php text/plain
+application/xml text/plain
+application/x-tiled-tsx application/xml
+application/vnd.google-earth.kml+xml application/xml
+application/vnd.apple.pkpass application/zip
+application/vnd.apple.pkpasses application/zip
+application/vnd.appimage application/x-executable
+application/x-shellscript text/plain
+application/java-archive application/zip
+text/x-tex text/plain

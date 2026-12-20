@@ -1,0 +1,203 @@
+#include "clues/file_clues.h"
+#include "test_harness.h"
+#include "util/text.h"
+
+#include <cstdint>
+#include <cstdlib>
+#include <unistd.h>
+#include <vector>
+
+using namespace filetype;
+
+namespace {
+
+std::string make_temp_directory() {
+    char s_template[] = "/tmp/filetype-clue-test-XXXXXX";
+    char *p_path = ::mkdtemp(s_template);
+    return nullptr == p_path ? "" : p_path;
+}
+
+std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::string>> &o_entries) {
+    std::string s_zip;
+    struct central_o {
+        std::string s_name;
+        std::string s_content;
+        std::uint32_t u_offset = 0;
+    };
+    std::vector<central_o> o_central;
+    auto append_u16 = [](std::string &s_out, std::uint16_t u_value) {
+        s_out.push_back(static_cast<char>(u_value & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 8) & 0xff));
+    };
+    auto append_u32 = [](std::string &s_out, std::uint32_t u_value) {
+        s_out.push_back(static_cast<char>(u_value & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 8) & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 16) & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 24) & 0xff));
+    };
+    for (const auto &o_entry : o_entries) {
+        central_o o_item;
+        o_item.s_name = o_entry.first;
+        o_item.s_content = o_entry.second;
+        o_item.u_offset = static_cast<std::uint32_t>(s_zip.size());
+        append_u32(s_zip, 0x04034b50U);
+        append_u16(s_zip, 20);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u32(s_zip, 0);
+        append_u32(s_zip, static_cast<std::uint32_t>(o_entry.second.size()));
+        append_u32(s_zip, static_cast<std::uint32_t>(o_entry.second.size()));
+        append_u16(s_zip, static_cast<std::uint16_t>(o_entry.first.size()));
+        append_u16(s_zip, 0);
+        s_zip += o_entry.first;
+        s_zip += o_entry.second;
+        o_central.push_back(o_item);
+    }
+    const std::uint32_t u_central_offset = static_cast<std::uint32_t>(s_zip.size());
+    for (const central_o &o_item : o_central) {
+        append_u32(s_zip, 0x02014b50U);
+        append_u16(s_zip, 20);
+        append_u16(s_zip, 20);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u32(s_zip, 0);
+        append_u32(s_zip, static_cast<std::uint32_t>(o_item.s_content.size()));
+        append_u32(s_zip, static_cast<std::uint32_t>(o_item.s_content.size()));
+        append_u16(s_zip, static_cast<std::uint16_t>(o_item.s_name.size()));
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u16(s_zip, 0);
+        append_u32(s_zip, 0);
+        append_u32(s_zip, o_item.u_offset);
+        s_zip += o_item.s_name;
+    }
+    const std::uint32_t u_central_size =
+        static_cast<std::uint32_t>(s_zip.size()) - u_central_offset;
+    append_u32(s_zip, 0x06054b50U);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, static_cast<std::uint16_t>(o_central.size()));
+    append_u16(s_zip, static_cast<std::uint16_t>(o_central.size()));
+    append_u32(s_zip, u_central_size);
+    append_u32(s_zip, u_central_offset);
+    append_u16(s_zip, 0);
+    return s_zip;
+}
+
+bool has_token(const std::vector<clues::clue_o> &o_clues, const std::string &s_token) {
+    for (const clues::clue_o &o_clue : o_clues) {
+        if (o_clue.token() == s_token) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+int main() {
+    const std::string s_base = make_temp_directory();
+    EXPECT_FALSE(s_base.empty());
+    auto write = [&](const std::string &s_name, const std::string &s_data) {
+        const std::string s_path = s_base + "/" + s_name;
+        util::write_text_atomic(s_path, s_data);
+        return s_path;
+    };
+
+    // Filename clues.
+    const auto o_makefile = clues::collect_clues(write("Makefile", "all:\n"), "text/plain", "");
+    EXPECT_TRUE(!o_makefile.empty() && "filename:makefile" == o_makefile[0].token());
+    EXPECT_EQ(std::string("Makefile build file"), o_makefile[0].s_label);
+    const auto o_docker = clues::collect_clues(write("Dockerfile", "FROM scratch\n"), "text/plain", "");
+    EXPECT_TRUE(!o_docker.empty() && "filename:dockerfile" == o_docker[0].token());
+    EXPECT_EQ(std::string("Container recipe"), o_docker[0].s_label);
+    const auto o_cmake = clues::collect_clues(write("CMakeLists.txt", "project(x)\n"), "text/plain", "");
+    EXPECT_TRUE(!o_cmake.empty() && "filename:cmake" == o_cmake[0].token());
+    const auto o_readme = clues::collect_clues(write("README", "hello\n"), "text/plain", "");
+    EXPECT_TRUE(!o_readme.empty() && "filename:documentation" == o_readme[0].token());
+    const auto o_bashrc = clues::collect_clues(write(".bashrc", "export X=1\n"), "text/plain", "");
+    EXPECT_TRUE(!o_bashrc.empty() && "filename:shell-config" == o_bashrc[0].token());
+    const auto o_env = clues::collect_clues(write(".env", "X=1\n"), "text/plain", "");
+    EXPECT_TRUE(!o_env.empty() && "filename:environment" == o_env[0].token());
+
+    // Shebang clues and env edge cases.
+    const auto o_python = clues::collect_clues(write("script", "#!/usr/bin/env python3\nprint(1)\n"),
+                                               "text/plain", "");
+    EXPECT_TRUE(has_token(o_python, "shebang:python"));
+    const auto o_shell = clues::collect_clues(write("shell", "#!/bin/sh\necho hi\n"), "text/plain", "");
+    EXPECT_TRUE(has_token(o_shell, "shebang:shell"));
+    for (const std::string &s_body : {std::string("#!/usr/bin/env\n"), std::string("#!/usr/bin/env -i\n"),
+                                      std::string("#!/usr/bin/env -u FOO\n")}) {
+        const auto o_bad = clues::collect_clues(write("bare-env", s_body), "text/plain", "");
+        EXPECT_TRUE(o_bad.empty());
+    }
+    const auto o_unset =
+        clues::collect_clues(write("env-unset-py", "#!/usr/bin/env -u FOO python3\n"), "text/plain", "");
+    EXPECT_TRUE(1u == o_unset.size() && "shebang:python" == o_unset[0].token());
+    const auto o_chdir =
+        clues::collect_clues(write("env-chdir-py", "#!/usr/bin/env -C /tmp python3\n"), "text/plain", "");
+    EXPECT_TRUE(1u == o_chdir.size() && "shebang:python" == o_chdir[0].token());
+
+    // Signature clue.
+    std::string s_elf = "\x7f" "ELF";
+    s_elf.append(4, '\0');
+    s_elf += "AI\x02";
+    s_elf.append(500, '\0');
+    const auto o_appimage = clues::collect_clues(write("bundle", s_elf), "application/x-executable", "");
+    EXPECT_TRUE(!o_appimage.empty() && o_appimage[0].token() == "signature:appimage");
+    EXPECT_EQ(std::string("application/vnd.appimage"), o_appimage[0].s_mime);
+
+    // Container clues.
+    const auto o_epub = clues::collect_clues(
+        write("book", make_two_entry_zip({{"mimetype", "application/epub+zip"},
+                                          {"content.opf", "<package/>"}})),
+        "application/zip", ".epub");
+    EXPECT_TRUE(has_token(o_epub, "container:epub"));
+    const auto o_jar = clues::collect_clues(
+        write("archive", make_two_entry_zip({{"META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n"},
+                                             {"Main.class", "\xca\xfe\xba\xbe"}})),
+        "application/zip", "");
+    EXPECT_TRUE(has_token(o_jar, "container:jar"));
+    const auto o_word = clues::collect_clues(
+        write("document", make_two_entry_zip({{"[Content_Types].xml", "<Types/>"},
+                                              {"word/document.xml", "<w:document/>"}})),
+        "application/zip", "");
+    EXPECT_TRUE(has_token(o_word, "container:word"));
+    const auto o_lookalike = clues::collect_clues(
+        write("lookalike", make_two_entry_zip({{"word/document.xml", "<w:document/>"}})),
+        "application/zip", "");
+    EXPECT_TRUE(!has_token(o_lookalike, "container:word"));
+    const auto o_odf = clues::collect_clues(
+        write("odt", make_two_entry_zip({{"mimetype", "application/vnd.oasis.opendocument.text"}})),
+        "application/zip", "");
+    EXPECT_TRUE(has_token(o_odf, "container:odf-text"));
+
+    // Bounds: many members, truncated headers, oversized mimetype.
+    std::vector<std::pair<std::string, std::string>> o_many;
+    for (int i_index = 0; i_index < 2001; ++i_index) {
+        o_many.emplace_back("part-" + std::to_string(i_index) + ".txt", "");
+    }
+    o_many.emplace_back("mimetype", "application/epub+zip");
+    const auto o_many_clues = clues::collect_clues(
+        write("many.zip", make_two_entry_zip(o_many)), "application/zip", "");
+    EXPECT_TRUE(o_many_clues.empty());
+    const auto o_truncated = clues::collect_clues(write("truncated", "PK\x03\x04"),
+                                                  "application/zip", "");
+    EXPECT_TRUE(o_truncated.empty());
+    const auto o_bomb = clues::collect_clues(
+        write("bomb.zip", make_two_entry_zip({{"mimetype", std::string(300, 'x')}})),
+        "application/zip", "");
+    EXPECT_TRUE(o_bomb.empty());
+    const auto o_hostile = clues::collect_clues(
+        write("hostile.zip", make_two_entry_zip({{"../escaped-sentinel", "escape\n"},
+                                                 {"run.sh", "#!/bin/sh\ntouch sentinel\n"}})),
+        "application/zip", "");
+    EXPECT_TRUE(o_hostile.empty());
+    EXPECT_FALSE(util::path_exists(s_base + "/../escaped-sentinel"));
+    return filetype_test::finish("clue-test");
+}

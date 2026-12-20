@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="image/png">
+    <comment>PNG image</comment>
+    <icon name="image-png"/>
+  </mime-type>
+  <mime-type type="text/plain">
+    <comment>plain text document</comment>
+    <icon name="text-x-generic"/>
+  </mime-type>
+  <mime-type type="text/x-python">
+    <comment>Python script</comment>
+    <icon name="text-x-python"/>
+  </mime-type>
+  <mime-type type="text/markdown">
+    <comment>Markdown document</comment>
+  </mime-type>
+  <mime-type type="application/pdf">
+    <comment>PDF document</comment>
+    <icon name="application-pdf"/>
+  </mime-type>
+  <mime-type type="application/zip">
+    <comment>ZIP archive</comment>
+  </mime-type>
+  <mime-type type="application/x-compressed-tar">
+    <comment>Tar archive (gzip-compressed)</comment>
+  </mime-type>
+  <mime-type type="application/x-php">
+    <comment>PHP script</comment>
+    <icon name="text-x-script"/>
+  </mime-type>
+  <mime-type type="application/x-tiled-tsx">
+    <comment>Tiled tileset files</comment>
+  </mime-type>
+  <mime-type type="application/xml">
+    <comment>XML document</comment>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+  <mime-type type="application/vnd.google-earth.kml+xml">
+    <comment>KML geographic data</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.kml"/>
+  </mime-type>
+  <mime-type type="application/vnd.apple.pkpass">
+    <comment>Apple Wallet pass</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.pkpass"/>
+  </mime-type>
+  <mime-type type="application/vnd.apple.pkpasses">
+    <comment>Apple Wallet passes bundle</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.pkpasses"/>
+  </mime-type>
+  <mime-type type="application/vnd.appimage">
+    <comment>AppImage application bundle</comment>
+    <sub-class-of type="application/x-executable"/>
+    <generic-icon name="appimage-activator"/>
+    <glob pattern="*.appimage"/>
+    <glob pattern="*.AppImage"/>
+  </mime-type>
+  <mime-type type="application/x-custom-format">
+    <comment>Fixture custom format</comment>
+    <glob pattern="*.custom" weight="50"/>
+  </mime-type>
+  <mime-type type="application/x-shellscript">
+    <comment>Shell script</comment>
+    <sub-class-of type="text/plain"/>
+    <icon name="text-x-script"/>
+    <glob pattern="*.sh"/>
+  </mime-type>
+  <mime-type type="text/x-tex">
+    <comment>TeX document</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.tex"/>
+  </mime-type>
+  <mime-type type="application/java-archive">
+    <comment>Java archive</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.jar"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,204 @@
+#include "enrich/catalog_enrich.h"
+
+#include "util/process.h"
+#include "util/text.h"
+
+#include <algorithm>
+#include <future>
+#include <map>
+#include <regex>
+#include <set>
+#include <stdexcept>
+#include <vector>
+
+namespace filetype::enrich {
+
+namespace {
+
+std::string fetch_url(const std::string &s_url) {
+    const std::string s_curl = util::find_in_path("curl");
+    if (s_curl.empty()) {
+        return "";
+    }
+    const util::command_result_o o_result = util::run_command(
+        {s_curl, "-fsSL", "--max-time", "15", "-A",
+         "gnome-filetype-integration/1 (About link check)", s_url});
+    if (!o_result.b_started || 0 != o_result.i_status) {
+        return "";
+    }
+    return o_result.s_output;
+}
+
+std::string normalize_slashes(std::string s_text) {
+    return util::replace_all(s_text, "\\/", "/");
+}
+
+std::string url_quote_all(const std::string &s_text) {
+    static const char *const s_hex = "0123456789ABCDEF";
+    std::string s_result;
+    for (const unsigned char c : s_text) {
+        if (std::isalnum(c) || '-' == c || '_' == c || '.' == c || '~' == c) {
+            s_result.push_back(static_cast<char>(c));
+        } else {
+            s_result.push_back('%');
+            s_result.push_back(s_hex[(c >> 4) & 0x0f]);
+            s_result.push_back(s_hex[c & 0x0f]);
+        }
+    }
+    return s_result;
+}
+
+std::string find_first_match(const std::string &s_html, const std::string &s_pattern) {
+    try {
+        const std::regex o_pattern(s_pattern);
+        std::smatch o_match;
+        if (std::regex_search(s_html, o_match, o_pattern) && 1u < o_match.size()) {
+            return normalize_slashes(o_match[1].str());
+        }
+    } catch (...) {
+    }
+    return "";
+}
+
+}  // namespace
+
+std::string extract_debian_homepage(const std::string &s_html) {
+    if (s_html.empty()) {
+        return "";
+    }
+    for (const char *s_pattern :
+         {"href=\"(https?://[^\"]+)\"[^>]*title=\"upstream web homepage\"",
+          "href=\"(https?://[^\"]+)\"[^>]*>homepage</a>"}) {
+        std::string s_candidate = find_first_match(s_html, s_pattern);
+        if (!s_candidate.empty() &&
+            std::string::npos == s_candidate.find("tracker.debian.org")) {
+            return s_candidate;
+        }
+    }
+    return "";
+}
+
+std::string extract_flathub_homepage(const std::string &s_html) {
+    if (s_html.empty()) {
+        return "";
+    }
+    const std::size_t u_visible = s_html.find("Project Website");
+    if (std::string::npos != u_visible) {
+        const std::size_t u_start = (4000 < u_visible) ? (u_visible - 4000) : 0;
+        const std::string s_prefix = s_html.substr(u_start, u_visible - u_start);
+        try {
+            const std::regex o_pattern("href=\"(https?://[^\"]+)\"");
+            auto o_begin = std::sregex_iterator(s_prefix.begin(), s_prefix.end(), o_pattern);
+            auto o_end = std::sregex_iterator();
+            std::string s_last;
+            for (auto o_it = o_begin; o_it != o_end; ++o_it) {
+                if (1u < o_it->size()) {
+                    s_last = (*o_it)[1].str();
+                }
+            }
+            if (!s_last.empty() && std::string::npos == s_last.find("flathub.org")) {
+                return normalize_slashes(s_last);
+            }
+        } catch (...) {
+        }
+    }
+    for (const char *s_pattern : {"\\\"homepage\\\"\\s*:\\s*\\\"(https?://[^\"\\\\]+)",
+                                  "\"homepage\"\\s*:\\s*\"(https?://[^\"]+)\""}) {
+        std::string s_candidate = find_first_match(s_html, s_pattern);
+        if (!s_candidate.empty() &&
+            std::string::npos == s_candidate.find("flathub.org")) {
+            return s_candidate;
+        }
+    }
+    return "";
+}
+
+json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
+                             int i_workers, bool b_dry_run) {
+    (void)i_workers;
+    bool b_ok = false;
+    const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
+    if (!b_ok) {
+        throw std::runtime_error("cannot read catalog " + s_catalog_path);
+    }
+    json::value_c o_document;
+    std::string s_error;
+    if (!json::value_c::parse(s_text, o_document, s_error) || !o_document.is_object()) {
+        throw std::runtime_error("catalog is not valid JSON: " + s_error);
+    }
+    const json::value_c *p_entries = o_document.member("applications");
+    if (nullptr == p_entries || !p_entries->is_array()) {
+        throw std::runtime_error("catalog has no applications list");
+    }
+    const char *s_install_key = b_debian ? "apt" : "flatpak";
+    const char *s_url_prefix =
+        b_debian ? "https://tracker.debian.org/pkg/" : "https://flathub.org/apps/";
+    std::vector<const json::value_c *> o_targets;
+    std::vector<std::string> o_ids;
+    std::vector<std::string> o_urls;
+    for (const json::value_c &o_entry : p_entries->items()) {
+        const json::value_c *p_install = o_entry.member("install");
+        if (nullptr == p_install || !p_install->is_object()) {
+            continue;
+        }
+        const std::string s_token = p_install->string_or(s_install_key);
+        if (s_token.empty() || !o_entry.string_or("homepage").empty()) {
+            continue;
+        }
+        o_targets.push_back(&o_entry);
+        o_ids.push_back(o_entry.string_or("id"));
+        o_urls.push_back(std::string(s_url_prefix) + url_quote_all(s_token));
+    }
+    std::vector<std::future<std::pair<std::string, std::string>>> o_futures;
+    for (std::size_t u_index = 0; u_index < o_urls.size(); ++u_index) {
+        o_futures.push_back(std::async(std::launch::async, [this_url = o_urls[u_index],
+                                                            b_debian]() {
+            const std::string s_html = fetch_url(this_url);
+            return std::make_pair(this_url,
+                                  b_debian ? extract_debian_homepage(s_html)
+                                           : extract_flathub_homepage(s_html));
+        }));
+    }
+    std::map<std::string, std::string> o_found;
+    std::vector<std::string> o_failed;
+    for (std::size_t u_index = 0; u_index < o_futures.size(); ++u_index) {
+        const std::string s_homepage = o_futures[u_index].get().second;
+        if (!s_homepage.empty()) {
+            o_found[o_ids[u_index]] = s_homepage;
+        } else {
+            o_failed.push_back(o_ids[u_index]);
+        }
+    }
+    std::sort(o_failed.begin(), o_failed.end());
+    if (!b_dry_run && !o_found.empty()) {
+        json::value_c o_new_applications = json::value_c::make_array();
+        for (json::value_c o_entry : p_entries->items()) {
+            const std::string s_id = o_entry.string_or("id");
+            auto o_found_it = o_found.find(s_id);
+            if (o_found_it != o_found.end()) {
+                o_entry.set_member("homepage", json::value_c::make_string(o_found_it->second));
+            }
+            o_new_applications.append_item(o_entry);
+        }
+        o_document.set_member("applications", o_new_applications);
+        util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n");
+    }
+    json::value_c o_report = json::value_c::make_object();
+    o_report.set_member("candidates", json::value_c::make_int(o_targets.size()));
+    o_report.set_member("found", json::value_c::make_int(o_found.size()));
+    json::value_c o_failed_array = json::value_c::make_array();
+    for (const std::string &s_failed : o_failed) {
+        o_failed_array.append_item(json::value_c::make_string(s_failed));
+    }
+    o_report.set_member("failed", o_failed_array);
+    o_report.set_member("dry_run", json::value_c::make_boolean(b_dry_run));
+    o_report.set_member("path", json::value_c::make_string(s_catalog_path));
+    json::value_c o_homepages = json::value_c::make_object();
+    for (const auto &o_pair : o_found) {
+        o_homepages.set_member(o_pair.first, json::value_c::make_string(o_pair.second));
+    }
+    o_report.set_member("homepages", o_homepages);
+    return o_report;
+}
+
+}  // namespace filetype::enrich

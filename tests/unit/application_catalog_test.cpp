@@ -1,0 +1,370 @@
+#include "catalog/application_catalog.h"
+#include "test_harness.h"
+#include "util/text.h"
+
+#include <cstdlib>
+#include <set>
+
+using namespace filetype;
+
+namespace {
+
+catalog::application_catalog_c parse_catalog(const std::string &s_text) {
+    json::value_c o_raw;
+    std::string s_error;
+    if (!json::value_c::parse(s_text, o_raw, s_error)) {
+        throw catalog::catalog_error_c("bad test JSON: " + s_error);
+    }
+    return catalog::application_catalog_c::from_document(o_raw, "test");
+}
+
+bool has_name(const std::vector<catalog::ranked_application_o> &o_apps,
+              const std::string &s_name) {
+    for (const auto &o_app : o_apps) {
+        if (o_app.s_name == s_name) {
+            return true;
+        }
+    }
+    return false;
+}
+
+const catalog::ranked_application_o *find_name(
+    const std::vector<catalog::ranked_application_o> &o_apps, const std::string &s_name) {
+    for (const auto &o_app : o_apps) {
+        if (o_app.s_name == s_name) {
+            return &o_app;
+        }
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+int main() {
+    catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
+    EXPECT_TRUE(o_catalog.application_count() >= 150);
+    EXPECT_TRUE(o_catalog.validate().empty());
+    auto p_gimp = o_catalog.get("org.gimp.GIMP");
+    EXPECT_TRUE(nullptr != p_gimp);
+    const auto o_commands = catalog::install_commands(*p_gimp);
+    bool b_apt = false;
+    bool b_flatpak = false;
+    for (const auto &o_command : o_commands) {
+        if ("apt" == o_command.at("method") && std::string::npos != o_command.at("command").find("gimp")) {
+            b_apt = true;
+            const auto o_argv = catalog::install_argv(o_command);
+            EXPECT_TRUE(!o_argv.empty() && "gimp" == o_argv.back());
+        }
+        if ("flatpak" == o_command.at("method") &&
+            std::string::npos != o_command.at("command").find("org.gimp.GIMP")) {
+            b_flatpak = true;
+            const auto o_argv = catalog::install_argv(o_command);
+            EXPECT_TRUE(!o_argv.empty() && "org.gimp.GIMP" == o_argv.back());
+        }
+    }
+    EXPECT_TRUE(b_apt && b_flatpak);
+
+    // About candidates: every application has at least two distinct HTTP(S)
+    // URLs and no search pages.
+    for (const auto &p_app : o_catalog.applications) {
+        const auto o_urls = catalog::about_candidates(p_app, nullptr);
+        EXPECT_TRUE(o_urls.size() >= 2u);
+        std::set<std::string> o_seen;
+        for (const std::string &s_url : o_urls) {
+            EXPECT_TRUE(util::starts_with(s_url, "http://") || util::starts_with(s_url, "https://"));
+            EXPECT_TRUE(std::string::npos == s_url.find(" ") && std::string::npos == s_url.find("\n"));
+            EXPECT_TRUE(std::string::npos == s_url.find("/search?"));
+            EXPECT_TRUE(o_seen.insert(s_url).second);
+        }
+    }
+    const auto p_helix = o_catalog.get("com.github.helix");
+    const auto o_helix_urls = catalog::about_candidates(p_helix, nullptr);
+    EXPECT_TRUE(4u <= o_helix_urls.size() && "https://helix-editor.com/" == o_helix_urls[0] &&
+                "https://github.com/helix-editor/helix" == o_helix_urls[1] &&
+                "https://docs.helix-editor.com/" == o_helix_urls[2]);
+    const auto p_vim = o_catalog.get("org.vim.Vim");
+    const auto o_vim_urls = catalog::about_candidates(p_vim, nullptr);
+    EXPECT_TRUE(3u <= o_vim_urls.size() && "https://www.vim.org/" == o_vim_urls[0] &&
+                "https://en.wikipedia.org/wiki/Vim_(text_editor)" == o_vim_urls[1] &&
+                "https://github.com/vim/vim" == o_vim_urls[2]);
+    EXPECT_TRUE(about::category_for_url("https://xournalpp.github.io/") == "Project");
+    EXPECT_TRUE(about::category_for_url("https://gitlab.gnome.org/GNOME/evince") == "Repository");
+
+    // Purpose-role consistency reports implied missing roles.
+    const catalog::application_catalog_c o_bad_roles = parse_catalog(R"({
+      "schema": 1,
+      "applications": [{
+        "id": "bad.purpose", "name": "Bad Purpose",
+        "purpose": "Raster image editor for retouching and conversion.",
+        "kind": "gui", "maturity": "stable", "popularity": 10,
+        "usefulness": "primary", "roles": ["view"],
+        "handles": {"categories": ["image"]}, "install": {"apt": "bad-purpose"}
+      }]
+    })");
+    const auto o_role_errors = o_bad_roles.validate();
+    EXPECT_TRUE(!o_role_errors.empty());
+    EXPECT_CONTAINS(o_role_errors[0], "bad.purpose");
+    EXPECT_CONTAINS(o_role_errors[0], "edit");
+    EXPECT_CONTAINS(o_role_errors[0], "convert");
+
+    // Malformed catalogs are refused with the reason.
+    auto expect_bad = [](const std::string &s_text, const std::string &s_needle) {
+        bool b_failed = false;
+        std::string s_message;
+        try {
+            parse_catalog(s_text);
+        } catch (const catalog::catalog_error_c &o_error) {
+            b_failed = true;
+            s_message = o_error.what();
+        }
+        EXPECT_TRUE(b_failed);
+        EXPECT_CONTAINS(s_message, s_needle);
+    };
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.app","name":"Bad","purpose":"Bad entry",
+      "kind":"gui","maturity":"ancient","popularity":10,"usefulness":"general",
+      "handles":{"categories":["text"]},"install":{}}]})", "maturity");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.flatpak","name":"Bad","purpose":"Bad flatpak",
+      "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general",
+      "handles":{"categories":["text"]},
+      "install":{"flatpak":"io.github.koodo-reader.Koodo-Reader"}}]})", "Flatpak");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.role","name":"Bad","purpose":"Bad role",
+      "kind":"gui","roles":["teleporter"],"maturity":"stable","popularity":1,
+      "usefulness":"general","handles":{"categories":["text"]},"install":{}}]})", "roles");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.clue","name":"Bad","purpose":"Bad clue",
+      "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general",
+      "handles":{"categories":["text"],"clues":["nonsense"]},"install":{}}]})", "clue");
+    expect_bad(R"({"schema":1,"applications":[
+      {"id":"same","name":"A","purpose":"A","kind":"gui","maturity":"stable","popularity":1,
+       "usefulness":"general","handles":{"categories":["text"]},"install":{}},
+      {"id":"same","name":"B","purpose":"B","kind":"gui","maturity":"stable","popularity":1,
+       "usefulness":"general","handles":{"categories":["text"]},"install":{}}]})", "duplicate");
+    const catalog::application_catalog_c o_invalid_urls = parse_catalog(R"({
+      "schema": 1, "applications": [
+        {"id":"first","name":"First","purpose":"Views files.","kind":"gui","maturity":"stable",
+         "popularity":50,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"homepage":"ftp://example.org/first",
+         "install":{"url":"example.org/download"},
+         "desktop_ids":["org.example.Shared.desktop"]},
+        {"id":"second","name":"Second","purpose":"Edits files.","kind":"gui","maturity":"stable",
+         "popularity":50,"usefulness":"general","roles":["edit"],
+         "handles":{"categories":["text"]},"desktop_ids":["org.example.Shared.desktop"]}
+      ]
+    })");
+    const auto o_url_errors = o_invalid_urls.validate();
+    const std::string s_errors = util::join(o_url_errors, "|");
+    EXPECT_CONTAINS(s_errors, "homepage");
+    EXPECT_CONTAINS(s_errors, "install.url");
+    EXPECT_CONTAINS(s_errors, "duplicate desktop_id");
+
+    const char *s_fixtures = std::getenv("FILETYPE_FIXTURES");
+    if (nullptr != s_fixtures) {
+        const mime::type_index_c o_index = mime::type_index_c::load();
+        const desktop::application_index_c o_installed(o_index, false);
+
+        const std::string s_fixture_dir = s_fixtures;
+        auto recommend_fixture = [&](const std::string &s_name) {
+            const identify::identification_o o_id =
+                identify::identify(s_fixture_dir + "/" + s_name, o_index);
+            catalog::recommendation_o o_recommendation =
+                catalog::recommend(o_id, o_installed, o_catalog, o_index);
+            return std::make_pair(o_id, o_recommendation);
+        };
+
+        // Catalog matches specificity.
+        const auto o_png_matches =
+            o_catalog.matches("image/png", "png", "image", &o_index);
+        bool b_gimp_match = false;
+        for (const auto &o_match : o_png_matches) {
+            if (o_match.p_application->s_id == "org.gimp.GIMP") {
+                b_gimp_match = true;
+                EXPECT_TRUE(o_match.i_match_score >= 100);
+            }
+        }
+        EXPECT_TRUE(b_gimp_match);
+
+        // Recommendation for a PNG: installed Test Image Viewer first, GIMP
+        // available with about URLs.
+        const auto o_png = recommend_fixture("sample.png");
+        EXPECT_FALSE(o_png.second.b_unhandled);
+        EXPECT_FALSE(o_png.second.o_installed.empty());
+        if (!o_png.second.o_installed.empty()) {
+            EXPECT_EQ(std::string("Test Image Viewer"), o_png.second.o_installed[0].s_name);
+            EXPECT_EQ(std::string("https://example.org/test-image-viewer"),
+                      o_png.second.o_installed[0].about_url());
+        }
+        EXPECT_TRUE(has_name(o_png.second.o_available, "GIMP"));
+        const auto *p_gimp_offer = find_name(o_png.second.o_available, "GIMP");
+        EXPECT_TRUE(nullptr != p_gimp_offer && "https://www.gimp.org/" == p_gimp_offer->about_url());
+
+        // AppImage and GGUF specifics.
+        const auto o_appimage = recommend_fixture("sample.AppImage");
+        EXPECT_TRUE(has_name(o_appimage.second.o_available, "AppImage Activator"));
+        EXPECT_FALSE(has_name(o_appimage.second.o_available, "Flatpak"));
+        const auto o_gguf = recommend_fixture("sample.gguf");
+        for (const char *s_name : {"llama.cpp", "LM Studio", "Ollama", "KoboldCpp", "Netron",
+                                   "Text Generation WebUI", "llama-cpp-python", "Python GGUF"}) {
+            EXPECT_TRUE(has_name(o_gguf.second.o_available, s_name));
+        }
+        EXPECT_FALSE(has_name(o_gguf.second.o_available, "PyTorch"));
+        EXPECT_FALSE(has_name(o_gguf.second.o_available, "ONNX Runtime"));
+        const auto *p_llama = find_name(o_gguf.second.o_available, "llama.cpp");
+        EXPECT_TRUE(nullptr != p_llama && 100 == p_llama->i_match_score &&
+                    "Runner" == p_llama->role_label());
+        const auto o_onnx = recommend_fixture("sample.onnx");
+        EXPECT_TRUE(has_name(o_onnx.second.o_available, "ONNX Runtime"));
+        EXPECT_TRUE(has_name(o_onnx.second.o_available, "Netron"));
+        EXPECT_FALSE(has_name(o_onnx.second.o_available, "llama.cpp"));
+        const auto o_kml = recommend_fixture("sample.kml");
+        EXPECT_TRUE(3u <= o_kml.second.o_available.size() &&
+                    "Google Earth Pro" == o_kml.second.o_available[0].s_name &&
+                    "QGIS" == o_kml.second.o_available[1].s_name &&
+                    "Marble" == o_kml.second.o_available[2].s_name);
+        const auto o_pkpass = recommend_fixture("sample.pkpass");
+        for (const char *s_name : {"GNOME PKPASS Integration", "Passes", "KDE Itinerary",
+                                   "pkpass (Python)"}) {
+            EXPECT_TRUE(has_name(o_pkpass.second.o_available, s_name));
+        }
+        EXPECT_TRUE(4u <= o_pkpass.second.o_available.size() &&
+                    o_pkpass.second.o_available[3].i_match_score >= 100);
+        const auto o_py = recommend_fixture("sample.py");
+        EXPECT_TRUE(!o_py.second.o_available.empty());
+        const auto *p_python_offer = find_name(o_py.second.o_available, "Python");
+        EXPECT_TRUE(nullptr != p_python_offer && p_python_offer->i_match_score <= 60 &&
+                    "Runner" == p_python_offer->role_label());
+        const auto o_json = recommend_fixture("sample.json");
+        const auto *p_jq = find_name(o_json.second.o_available, "jq");
+        EXPECT_TRUE(nullptr != p_jq && p_jq->i_match_score <= 60 &&
+                    "Processor" == p_jq->role_label());
+        const auto o_docker = recommend_fixture("Dockerfile");
+        EXPECT_FALSE(o_docker.second.o_available.empty());
+        if (!o_docker.second.o_available.empty()) {
+            EXPECT_EQ(std::string("Visual Studio Code"), o_docker.second.o_available[0].s_name);
+            EXPECT_EQ(140, o_docker.second.o_available[0].i_match_score);
+            EXPECT_CONTAINS(o_docker.second.o_available[0].o_reasons[0], "Dockerfile");
+        }
+        const auto o_unknown = recommend_fixture("sample.custom");
+        EXPECT_TRUE(o_unknown.second.b_unhandled && !o_unknown.second.o_available.empty() &&
+                    !o_unknown.second.o_notes.empty());
+
+        // Relevant grouping preserves the ranked order inside each group.
+        const auto o_groups = catalog::group_available_applications(
+            o_gguf.second.o_available, o_gguf.first.s_category);
+        bool b_python_library_grouped = false;
+        for (const auto &o_group : o_groups) {
+            for (const auto &o_app : o_group.second) {
+                if ("llama-cpp-python" == o_app.s_name) {
+                    b_python_library_grouped =
+                        "Auxiliary tools" == o_group.first;
+                }
+            }
+        }
+        EXPECT_TRUE(b_python_library_grouped);
+
+        // Every known fixture type gets at least one candidate.
+        int i_checked = 0;
+        for (const auto &o_type : o_index.types()) {
+            if (util::starts_with(o_type.first, "inode/")) {
+                continue;
+            }
+            const auto o_exts = o_index.extensions_for(o_type.first);
+            identify::identification_o o_id;
+            o_id.s_path = "question.custom";
+            o_id.s_mime = o_type.first;
+            o_id.s_description = o_index.description(o_type.first);
+            o_id.s_category = o_index.category(o_type.first);
+            o_id.s_category_label = mime::category_label(o_id.s_category);
+            o_id.s_source = "mime";
+            o_id.d_confidence = 1.0;
+            o_id.o_magic.s_mime = o_type.first;
+            if (!o_exts.empty()) {
+                o_id.o_extension.s_suffix = o_exts[0];
+                o_id.o_extension.s_mime = o_type.first;
+            }
+            o_id.b_exists = true;
+            const catalog::recommendation_o o_rec =
+                catalog::recommend(o_id, o_installed, o_catalog, o_index);
+            ++i_checked;
+            EXPECT_TRUE(!o_rec.o_installed.empty() || !o_rec.o_available.empty());
+        }
+        EXPECT_TRUE(i_checked >= 10);
+
+        // Project context ranking: a CMakeLists.txt marker promotes TeX Live.
+        const std::string s_base = util::dirname(s_fixture_dir);
+        const std::string s_project = "/tmp/filetype-project-context-test";
+        util::write_text_atomic(s_project + "/CMakeLists.txt", "project(x)\n");
+        util::write_text_atomic(s_project + "/paper.tex", "\\documentclass{article}\n");
+        util::write_text_atomic("/tmp/filetype-project-plain-paper.tex",
+                                "\\documentclass{article}\n");
+        const identify::identification_o o_outside_id =
+            identify::identify("/tmp/filetype-project-plain-paper.tex", o_index);
+        const identify::identification_o o_inside_id =
+            identify::identify(s_project + "/paper.tex", o_index);
+        const catalog::recommendation_o o_outside =
+            catalog::recommend(o_outside_id, o_installed, o_catalog, o_index);
+        const catalog::recommendation_o o_inside =
+            catalog::recommend(o_inside_id, o_installed, o_catalog, o_index);
+        (void)s_base;
+        const auto *p_outside_tex = find_name(o_outside.o_available, "TeX Live");
+        const auto *p_inside_tex = find_name(o_inside.o_available, "TeX Live");
+        EXPECT_TRUE(nullptr != p_outside_tex && nullptr != p_inside_tex);
+        if (nullptr != p_inside_tex) {
+            EXPECT_CONTAINS(util::join(p_inside_tex->o_reasons, "|"), "source-tree");
+        }
+        bool b_context_note = false;
+        for (const std::string &s_note : o_inside.o_notes) {
+            if (std::string::npos != s_note.find("Project context")) {
+                b_context_note = true;
+            }
+        }
+        EXPECT_TRUE(b_context_note);
+
+        // The install summary reports changes honestly.
+        catalog::application_catalog_c o_small = parse_catalog(R"({
+          "schema": 1, "applications": [{
+            "id": "org.example.TestVectorEditor", "name": "Test Vector Editor",
+            "purpose": "Vector graphics editor for diagrams and illustrations.",
+            "kind": "gui", "maturity": "stable", "popularity": 50,
+            "usefulness": "primary", "roles": ["edit", "view"],
+            "handles": {"mime": ["image/png"], "extensions": ["png"], "categories": ["image"]},
+            "install": {"apt": "test-vector-editor"},
+            "desktop_ids": ["test-vector.desktop"], "binary": "test-vector-editor"
+          }]
+        })");
+        auto p_vector = o_small.applications[0];
+        catalog::ranked_application_o o_candidate;
+        o_candidate.s_identifier = p_vector->s_id;
+        o_candidate.s_name = p_vector->s_name;
+        o_candidate.s_purpose = p_vector->s_purpose;
+        o_candidate.s_kind = "gui";
+        o_candidate.s_maturity = "stable";
+        o_candidate.o_popularity = 50;
+        o_candidate.s_usefulness = "primary";
+        o_candidate.o_install = p_vector->o_install;
+        o_candidate.s_source = "catalog";
+        o_candidate.p_catalog = p_vector;
+        o_candidate.o_roles = p_vector->o_roles;
+        desktop::installed_application_o o_vector_desktop;
+        o_vector_desktop.s_desktop_id = "test-vector.desktop";
+        o_vector_desktop.s_name = "Test Vector Editor";
+        o_vector_desktop.s_executable = "/bin/true";
+        o_vector_desktop.s_exec_line = "/bin/true %f";
+        o_vector_desktop.o_mime_types = {"image/png"};
+        o_vector_desktop.s_source_path = "/tmp/test-vector.desktop";
+        std::map<std::string, desktop::installed_application_o> o_after_entries;
+        o_after_entries["test-vector.desktop"] = o_vector_desktop;
+        desktop::mime_defaults_o o_before_defaults;
+        desktop::mime_defaults_o o_after_defaults;
+        o_after_defaults.o_defaults["image/png"] = "test-vector.desktop";
+        desktop::application_index_c o_before(o_index, {}, o_before_defaults, false);
+        desktop::application_index_c o_after(o_index, o_after_entries, o_after_defaults, false);
+        const auto o_summary = catalog::install_change_summary(
+            o_candidate, &o_png.first, o_before, o_after, 0);
+        const std::string s_summary = util::join(o_summary, "\n");
+        EXPECT_CONTAINS(s_summary, "New application: Test Vector Editor is now installed (test-vector.desktop).");
+        EXPECT_CONTAINS(s_summary, "Handler registered the new application: yes (test-vector.desktop registers image/png).");
+        EXPECT_CONTAINS(s_summary, "Default for image/png: changed from none to Test Vector Editor.");
+        const auto o_failed = catalog::install_change_summary(o_candidate, &o_png.first, o_before, o_before, 7);
+        EXPECT_CONTAINS(util::join(o_failed, "\n"), "exited with code 7");
+    }
+    return filetype_test::finish("application-catalog-test");
+}

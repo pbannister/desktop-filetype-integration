@@ -1,0 +1,9 @@
+#include <string>
+
+namespace filetype::catalog {
+
+std::string embedded_catalog_json() {
+    return R"FILETYPE_CATALOG(@CATALOG_JSON@)FILETYPE_CATALOG";
+}
+
+}  // namespace filetype::catalog

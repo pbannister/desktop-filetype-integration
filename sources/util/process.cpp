@@ -1,0 +1,202 @@
+#include "util/process.h"
+
+#include <algorithm>
+#include <array>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+namespace filetype::util {
+
+bool command_exists(const std::string &s_program) {
+    return !find_in_path(s_program).empty();
+}
+
+std::string find_in_path(const std::string &s_program) {
+    if (s_program.empty()) {
+        return "";
+    }
+    if (std::string::npos != s_program.find('/')) {
+        if (0 == ::access(s_program.c_str(), X_OK)) {
+            return s_program;
+        }
+        return "";
+    }
+    const char *s_path = std::getenv("PATH");
+    if (nullptr == s_path) {
+        return "";
+    }
+    std::string s_rest(s_path);
+    while (!s_rest.empty()) {
+        const std::size_t u_colon = s_rest.find(':');
+        const std::string s_directory =
+            (std::string::npos == u_colon) ? s_rest : s_rest.substr(0, u_colon);
+        if (!s_directory.empty()) {
+            const std::string s_candidate = s_directory + "/" + s_program;
+            if (0 == ::access(s_candidate.c_str(), X_OK)) {
+                return s_candidate;
+            }
+        }
+        if (std::string::npos == u_colon) {
+            break;
+        }
+        s_rest = s_rest.substr(u_colon + 1);
+    }
+    return "";
+}
+
+std::string executable_path() {
+    std::array<char, 4096> o_buffer{};
+    const ssize_t i_count = ::readlink("/proc/self/exe", o_buffer.data(), o_buffer.size() - 1);
+    if (0 < i_count) {
+        o_buffer[static_cast<std::size_t>(i_count)] = '\0';
+        return std::string(o_buffer.data());
+    }
+    return "";
+}
+
+command_result_o run_command(const std::vector<std::string> &o_arguments,
+                             const std::map<std::string, std::string> &o_extra_environment) {
+    command_result_o o_result;
+    if (o_arguments.empty()) {
+        o_result.s_error = "no program was named";
+        return o_result;
+    }
+    int o_out_pipe[2];
+    int o_err_pipe[2];
+    if (0 != ::pipe(o_out_pipe) || 0 != ::pipe(o_err_pipe)) {
+        o_result.s_error = std::string("cannot create a pipe: ") + std::strerror(errno);
+        return o_result;
+    }
+    const pid_t i_child = ::fork();
+    if (0 > i_child) {
+        ::close(o_out_pipe[0]);
+        ::close(o_out_pipe[1]);
+        ::close(o_err_pipe[0]);
+        ::close(o_err_pipe[1]);
+        o_result.s_error = std::string("cannot start a child process: ") + std::strerror(errno);
+        return o_result;
+    }
+    if (0 == i_child) {
+        ::close(o_out_pipe[0]);
+        ::close(o_err_pipe[0]);
+        if (STDOUT_FILENO != ::dup2(o_out_pipe[1], STDOUT_FILENO) ||
+            STDERR_FILENO != ::dup2(o_err_pipe[1], STDERR_FILENO)) {
+            ::_exit(127);
+        }
+        ::close(o_out_pipe[1]);
+        ::close(o_err_pipe[1]);
+        for (const auto &o_entry : o_extra_environment) {
+            ::setenv(o_entry.first.c_str(), o_entry.second.c_str(), 1);
+        }
+        std::vector<char *> o_raw;
+        o_raw.reserve(o_arguments.size() + 1);
+        for (const std::string &s_argument : o_arguments) {
+            o_raw.push_back(const_cast<char *>(s_argument.c_str()));
+        }
+        o_raw.push_back(nullptr);
+        ::execvp(o_raw[0], o_raw.data());
+        ::_exit(127);
+    }
+    ::close(o_out_pipe[1]);
+    ::close(o_err_pipe[1]);
+    const int i_flags_out = ::fcntl(o_out_pipe[0], F_GETFL);
+    ::fcntl(o_out_pipe[0], F_SETFL, i_flags_out | O_NONBLOCK);
+    const int i_flags_err = ::fcntl(o_err_pipe[0], F_GETFL);
+    ::fcntl(o_err_pipe[0], F_SETFL, i_flags_err | O_NONBLOCK);
+    bool b_out_open = true;
+    bool b_err_open = true;
+    std::array<char, 4096> o_buffer{};
+    while (b_out_open || b_err_open) {
+        fd_set o_read_set;
+        FD_ZERO(&o_read_set);
+        int i_max = -1;
+        if (b_out_open) {
+            FD_SET(o_out_pipe[0], &o_read_set);
+            i_max = std::max(i_max, o_out_pipe[0]);
+        }
+        if (b_err_open) {
+            FD_SET(o_err_pipe[0], &o_read_set);
+            i_max = std::max(i_max, o_err_pipe[0]);
+        }
+        const int i_ready = ::select(i_max + 1, &o_read_set, nullptr, nullptr, nullptr);
+        if (0 > i_ready) {
+            if (EINTR == errno) {
+                continue;
+            }
+            break;
+        }
+        if (b_out_open && FD_ISSET(o_out_pipe[0], &o_read_set)) {
+            const ssize_t i_read = ::read(o_out_pipe[0], o_buffer.data(), o_buffer.size());
+            if (0 < i_read) {
+                o_result.s_output.append(o_buffer.data(), static_cast<std::size_t>(i_read));
+            } else if (0 == i_read || (0 > i_read && EAGAIN != errno && EINTR != errno)) {
+                b_out_open = false;
+            }
+        }
+        if (b_err_open && FD_ISSET(o_err_pipe[0], &o_read_set)) {
+            const ssize_t i_read = ::read(o_err_pipe[0], o_buffer.data(), o_buffer.size());
+            if (0 < i_read) {
+                o_result.s_error.append(o_buffer.data(), static_cast<std::size_t>(i_read));
+            } else if (0 == i_read || (0 > i_read && EAGAIN != errno && EINTR != errno)) {
+                b_err_open = false;
+            }
+        }
+    }
+    ::close(o_out_pipe[0]);
+    ::close(o_err_pipe[0]);
+    int i_wait_status = 0;
+    while (0 > ::waitpid(i_child, &i_wait_status, 0)) {
+        if (EINTR != errno) {
+            return o_result;
+        }
+    }
+    o_result.b_started = true;
+    if (WIFEXITED(i_wait_status)) {
+        o_result.i_status = WEXITSTATUS(i_wait_status);
+    } else if (WIFSIGNALED(i_wait_status)) {
+        o_result.i_status = 128 + WTERMSIG(i_wait_status);
+    }
+    return o_result;
+}
+
+bool spawn_detached(const std::vector<std::string> &o_arguments, long long &i_pid,
+                    std::string &s_error) {
+    i_pid = 0;
+    if (o_arguments.empty()) {
+        s_error = "no program was named";
+        return false;
+    }
+    const pid_t i_child = ::fork();
+    if (0 > i_child) {
+        s_error = std::string("cannot fork: ") + std::strerror(errno);
+        return false;
+    }
+    if (0 == i_child) {
+        ::setsid();
+        const int i_devnull = ::open("/dev/null", O_RDWR);
+        if (0 <= i_devnull) {
+            ::dup2(i_devnull, STDIN_FILENO);
+            ::dup2(i_devnull, STDOUT_FILENO);
+            ::dup2(i_devnull, STDERR_FILENO);
+            if (2 < i_devnull) {
+                ::close(i_devnull);
+            }
+        }
+        std::vector<char *> o_raw;
+        o_raw.reserve(o_arguments.size() + 1);
+        for (const std::string &s_argument : o_arguments) {
+            o_raw.push_back(const_cast<char *>(s_argument.c_str()));
+        }
+        o_raw.push_back(nullptr);
+        ::execvp(o_raw[0], o_raw.data());
+        ::_exit(127);
+    }
+    i_pid = i_child;
+    return true;
+}
+
+}  // namespace filetype::util

@@ -1,0 +1,166 @@
+#include "identify/file_identifier.h"
+#include "test_harness.h"
+#include "util/text.h"
+
+#include <cstdlib>
+#include <tuple>
+#include <unistd.h>
+
+using namespace filetype;
+
+int main() {
+    const char *s_fixtures = std::getenv("FILETYPE_FIXTURES");
+    if (nullptr == s_fixtures) {
+        std::cerr << "identifier-test: FILETYPE_FIXTURES is not set\n";
+        return 1;
+    }
+    const std::string s_dir = s_fixtures;
+    const mime::type_index_c o_index = mime::type_index_c::load();
+    auto identify_fixture = [&](const std::string &s_name) {
+        return identify::identify(s_dir + "/" + s_name, o_index);
+    };
+    auto expect_mime = [&](const std::string &s_name, const std::string &s_mime) {
+        const identify::identification_o o_id = identify_fixture(s_name);
+        EXPECT_EQ(s_mime, o_id.s_mime);
+        return o_id;
+    };
+
+    const auto o_png = expect_mime("sample.png", "image/png");
+    EXPECT_EQ(std::string("agreement"), o_png.s_source);
+    EXPECT_EQ(std::string("PNG image"), o_png.s_description);
+    EXPECT_EQ(std::string("image"), o_png.s_category);
+    expect_mime("sample.pdf", "application/pdf");
+    const auto o_md = expect_mime("sample.md", "text/markdown");
+    EXPECT_EQ(std::string("name"), o_md.s_source);
+    const auto o_py = expect_mime("sample.py", "text/x-python");
+    EXPECT_EQ(std::string("text/x-python"), o_py.o_extension.s_mime);
+    const auto o_renamed = expect_mime("sample-renamed.txt", "image/png");
+    EXPECT_TRUE(o_renamed.b_has_conflict);
+    EXPECT_EQ(std::string("text/plain"), o_renamed.o_conflict.s_name_mime);
+    EXPECT_EQ(std::string("content"), o_renamed.s_source);
+    EXPECT_EQ(std::string("image/png"), o_renamed.o_magic.s_mime);
+    EXPECT_EQ(std::string("text/plain"), o_renamed.o_extension.s_mime);
+    EXPECT_FALSE(o_renamed.o_reasons.empty());
+    const auto o_empty = expect_mime("sample-empty.png", "image/png");
+    EXPECT_EQ(std::string("image/png"), o_empty.o_extension.s_mime);
+    const auto o_container = expect_mime(
+        "sample-container.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    EXPECT_EQ(std::string("application/zip"), o_container.o_magic.s_mime);
+    expect_mime("sample.docx",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    const auto o_tar = expect_mime("sample.tar.gz", "application/x-compressed-tar");
+    EXPECT_EQ(std::string("tar.gz"), o_tar.o_extension.s_suffix);
+    const auto o_custom = expect_mime("sample.custom", "application/x-custom-format");
+    EXPECT_TRUE(o_custom.o_extension.known());
+    const auto o_missing = identify::identify(s_dir + "/does-not-exist.xyz", o_index);
+    EXPECT_FALSE(o_missing.b_exists);
+    EXPECT_EQ(std::string("application/x-missing-file"), o_missing.s_mime);
+    EXPECT_EQ(std::string("filesystem"), o_missing.s_source);
+    EXPECT_TRUE(o_missing.to_json().to_text().find("\"schema\"") == std::string::npos);
+
+    // Template/script language identification.
+    const auto o_template = expect_mime("sample-template.php", "application/x-php");
+    EXPECT_EQ(std::string("PHP script"), o_template.s_description);
+    EXPECT_EQ(std::string("name"), o_template.s_source);
+    EXPECT_FALSE(o_template.b_has_conflict);
+    expect_mime("sample-code.php", "application/x-php");
+    EXPECT_EQ(std::string("code"), expect_mime("sample-page.jsp", "application/x-jsp").s_category);
+    expect_mime("sample-view.vue", "application/x-vue");
+    expect_mime("sample-template.erb", "application/x-erb");
+    expect_mime("sample-component.jsx", "application/x-jsx");
+    expect_mime("sample-component.tsx", "application/x-tsx");
+    expect_mime("sample-tileset.tsx", "application/x-tiled-tsx");
+    expect_mime("sample-page.shtml", "application/x-ssi");
+
+    // AppImage.
+    const auto o_appimage = expect_mime("sample.AppImage", "application/vnd.appimage");
+    EXPECT_EQ(std::string("AppImage application bundle"), o_appimage.s_description);
+    EXPECT_EQ(std::string("package"), o_appimage.s_category);
+    EXPECT_FALSE(o_appimage.b_has_conflict);
+
+    // AI models.
+    const std::vector<std::tuple<std::string, std::string, std::string>> o_models = {
+        {"gguf", "application/x-gguf", "GGUF model"},
+        {"ggml", "application/x-ggml", "GGML model"},
+        {"safetensors", "application/x-safetensors", "Safetensors model"},
+        {"onnx", "application/x-onnx", "ONNX model"},
+        {"tflite", "application/x-tflite", "TensorFlow Lite model"},
+        {"mlmodel", "application/x-mlmodel", "Core ML model"},
+        {"keras", "application/x-keras", "Keras model"},
+        {"pth", "application/x-pytorch", "PyTorch model"},
+        {"ckpt", "application/x-torch-checkpoint", "PyTorch checkpoint"}};
+    for (const auto &o_model : o_models) {
+        const auto o_id = expect_mime("sample." + std::get<0>(o_model), std::get<1>(o_model));
+        EXPECT_EQ(std::get<2>(o_model), o_id.s_description);
+        EXPECT_EQ(std::string("ai"), o_id.s_category);
+        EXPECT_EQ(std::string("name"), o_id.s_source);
+    }
+    EXPECT_EQ(std::string("gguf"), expect_mime("sample.gguf", "application/x-gguf").o_extension.s_suffix);
+
+    // KML and Wallet.
+    const auto o_kml = expect_mime("sample.kml", "application/vnd.google-earth.kml+xml");
+    EXPECT_EQ(std::string("KML geographic data"), o_kml.s_description);
+    EXPECT_EQ(std::string("data"), o_kml.s_category);
+    const auto o_pkpass = expect_mime("sample.pkpass", "application/vnd.apple.pkpass");
+    EXPECT_EQ(std::string("Apple Wallet pass"), o_pkpass.s_description);
+    EXPECT_EQ(std::string("wallet"), o_pkpass.s_category);
+    EXPECT_EQ(std::string("wallet"), expect_mime("sample.pkpasses", "application/vnd.apple.pkpasses").s_category);
+
+    // Clues.
+    const auto o_docker = expect_mime("Dockerfile", "text/plain");
+    EXPECT_TRUE(!o_docker.o_clues.empty() && "filename:dockerfile" == o_docker.o_clues[0].token());
+    EXPECT_TRUE(!identify_fixture("Makefile").o_clues.empty() &&
+                "filename:makefile" == identify_fixture("Makefile").o_clues[0].token());
+    const auto o_script = expect_mime("sample-script", "text/x-python");
+    EXPECT_TRUE(!o_script.o_clues.empty() && "shebang:python" == o_script.o_clues[0].token() &&
+                "text/x-python" == o_script.o_clues[0].s_mime);
+    const auto o_jar = expect_mime("sample-java-archive", "application/java-archive");
+    EXPECT_EQ(std::string("package"), o_jar.s_category);
+    EXPECT_TRUE(!o_jar.o_clues.empty() && "container:jar" == o_jar.o_clues[0].token());
+    EXPECT_EQ(std::string("application/zip"), o_jar.o_magic.s_mime);
+    const auto o_appimage_extensionless = expect_mime("sample-appimage", "application/vnd.appimage");
+    EXPECT_EQ(std::string("package"), o_appimage_extensionless.s_category);
+    EXPECT_TRUE(!o_appimage_extensionless.o_clues.empty() &&
+                "signature:appimage" == o_appimage_extensionless.o_clues[0].token());
+    EXPECT_FALSE(o_appimage_extensionless.b_has_conflict);
+    const auto o_office = expect_mime(
+        "sample-office-extensionless",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    (void)o_office;
+    const auto o_ebook = expect_mime("sample-ebook-renamed.dat", "application/epub+zip");
+    (void)o_ebook;
+    EXPECT_EQ(std::string("application/octet-stream"),
+              expect_mime("sample-archive-renamed.bin", "application/octet-stream").s_mime);
+    EXPECT_EQ(std::string("application/gzip"),
+              expect_mime("sample-archive-tar-extensionless", "application/gzip").s_mime);
+    const auto o_renamed_script = expect_mime("sample-script-renamed.bin", "text/x-python");
+    EXPECT_TRUE(!o_renamed_script.o_clues.empty() &&
+                "shebang:python" == o_renamed_script.o_clues[0].token());
+    EXPECT_EQ(std::string("application/x-shellscript"),
+              expect_mime("sample-shell-script", "application/x-shellscript").s_mime);
+    const auto o_appimage_renamed = expect_mime("sample-appimage-renamed.bin",
+                                                "application/vnd.appimage");
+    EXPECT_TRUE(!o_appimage_renamed.o_clues.empty() &&
+                "signature:appimage" == o_appimage_renamed.o_clues[0].token());
+
+    // Broken symlink.
+    const std::string s_link = "/tmp/filetype-broken-link-test.txt";
+    ::unlink(s_link.c_str());
+    if (0 == ::symlink("/tmp/filetype-nonexistent-target.txt", s_link.c_str())) {
+        const identify::identification_o o_link = identify::identify(s_link, o_index);
+        EXPECT_EQ(std::string("inode/symlink"), o_link.s_mime);
+        EXPECT_EQ(std::string("link"), o_link.s_category);
+        EXPECT_TRUE(o_link.b_is_symlink && !o_link.b_is_regular && !o_link.b_is_directory);
+        bool b_reason = false;
+        for (const std::string &s_reason : o_link.o_reasons) {
+            if (std::string::npos != s_reason.find("broken") ||
+                std::string::npos != s_reason.find("does not exist")) {
+                b_reason = true;
+            }
+        }
+        EXPECT_TRUE(b_reason);
+        ::unlink(s_link.c_str());
+    }
+    return filetype_test::finish("identifier-test");
+}
