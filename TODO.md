@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] trim whitespace around desktop `Categories` entries.
 * [ ] match `--app` desktop IDs case-insensitively.
 
 ## Recently Completed
+
+* [x] trim whitespace around desktop `Categories` entries (2026-12-21):
+    * [x] trim each semicolon-separated category before storing it on the discovered application;
+    * [x] test a spaced category in the desktop application unit test.
 
 * [x] reject invalid UTF-8 bytes in parsed JSON strings (2026-12-21):
     * [x] validate multi-byte sequences for continuation bytes, overlong forms, surrogates, and the code-point ceiling;

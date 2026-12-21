@@ -39,7 +39,7 @@ int main() {
     const std::string s_xdg = s_base + "/xdg";
     write_desktop(s_xdg, "test-editor.desktop",
                   "[Desktop Entry]\nType=Application\nName=Test Editor\nComment=Edit text\n"
-                  "Exec=/bin/true %U\nMimeType=text/plain;\nCategories=Utility;TextEditor;\n");
+                  "Exec=/bin/true %U\nMimeType=text/plain;\nCategories=Utility; TextEditor;\n");
     write_desktop(s_xdg, "test-terminal-editor.desktop",
                   "[Desktop Entry]\nType=Application\nName=Terminal Editor\nExec=/bin/true %f\n"
                   "Terminal=true\nMimeType=text/plain;\n");
@@ -123,6 +123,9 @@ int main() {
     EXPECT_TRUE(o_entries.count("test-broken.desktop") > 0 &&
                 !o_entries.at("test-broken.desktop").b_executable_available);
     EXPECT_EQ(std::string("/bin/true"), o_entries.at("test-editor.desktop").s_executable);
+    const auto &o_editor_categories = o_entries.at("test-editor.desktop").o_categories;
+    EXPECT_TRUE(std::find(o_editor_categories.begin(), o_editor_categories.end(), "TextEditor") !=
+                o_editor_categories.end());
     EXPECT_EQ(std::string("https://example.org/test-editor"),
               desktop::application_homepage(o_entries.at("test-editor.desktop")));
     util::write_text_atomic(

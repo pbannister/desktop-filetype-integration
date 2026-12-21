@@ -734,8 +734,9 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
             auto o_categories = o_values.find("Categories");
             if (o_categories != o_values.end()) {
                 for (const std::string &s_item : util::split(o_categories->second, ';')) {
-                    if (!s_item.empty()) {
-                        o_app.o_categories.push_back(s_item);
+                    const std::string s_clean = util::trim(s_item);
+                    if (!s_clean.empty()) {
+                        o_app.o_categories.push_back(s_clean);
                     }
                 }
             }
