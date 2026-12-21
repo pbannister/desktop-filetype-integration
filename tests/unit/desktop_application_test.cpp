@@ -61,11 +61,11 @@ int main() {
         "<url type=\"homepage\">https://example.org/test-editor</url></component>\n");
     util::write_text_atomic(
         s_base + "/config/mimeapps.list",
-        "[Default Applications]\ntext/plain=test-editor.desktop;\n"
-        "image/png=test-broken.desktop;\n"
+        "[Default Applications]\ntext/plain = test-editor.desktop ;\n"
+        "image/png = test-broken.desktop ;\n"
         "[Added Associations]\ntext/plain=test-editor.desktop;\n"
-        "image/png=test-debugger.desktop;\n"
-        "[Removed Associations]\nimage/png=test-image-viewer.desktop;\n");
+        "image/png = test-debugger.desktop ;\n"
+        "[Removed Associations]\nimage/png = test-image-viewer.desktop ;\n");
 
     const auto o_values = desktop::parse_desktop_entry(
         s_xdg + "/applications/test-editor.desktop");

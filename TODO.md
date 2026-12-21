@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] trim whitespace around `mimeapps.list` association values.
 * [ ] report `mimeapps.list` save failures during handler install and uninstall.
 * [ ] skip symlinked directories during desktop-entry discovery to avoid traversal cycles.
 * [ ] reject unknown or missing `--source` values in `catalog-enrich`.
 * [ ] skip recording invalid URLs in the About probe history.
 
 ## Recently Completed
+
+* [x] trim whitespace around `mimeapps.list` association values (2026-12-21):
+    * [x] trim each semicolon-separated desktop ID before storing defaults, added associations, and removed associations;
+    * [x] test spaced association entries through defaults and added and removed handler discovery.
 
 * [x] expand the desktop `Exec` `%i` field code (2026-12-21):
     * [x] replace `%i` with `--icon ICON` when the desktop entry has an icon, preserving the empty-icon behavior;

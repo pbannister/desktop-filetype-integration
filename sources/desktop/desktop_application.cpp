@@ -683,8 +683,9 @@ std::map<std::string, std::map<std::string, std::vector<std::string>>> read_mime
         }
         std::vector<std::string> o_applications;
         for (const std::string &s_item : util::split(s_stripped.substr(u_equals + 1), ';')) {
-            if (!s_item.empty()) {
-                o_applications.push_back(s_item);
+            const std::string s_clean = util::trim(s_item);
+            if (!s_clean.empty()) {
+                o_applications.push_back(s_clean);
             }
         }
         o_sections[s_current][s_key] = o_applications;
