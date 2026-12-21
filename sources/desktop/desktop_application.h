@@ -23,6 +23,8 @@ struct installed_application_o {
     std::vector<std::string> o_categories;
     bool b_no_display = false;
     bool b_hidden = false;
+    std::string s_only_show_in;
+    std::string s_not_show_in;
     std::string s_source_path;
     std::string s_flatpak_id;
     bool b_executable_available = true;

@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] preserve `OnlyShowIn` and `NotShowIn` when listing visible desktop applications.
 * [ ] honor the `--` end-of-options marker in CLI option and positional parsing.
 * [ ] route the `catalog enrich` alias and list the catalog helper commands in the CLI usage.
 * [ ] verify member checksums in the ZIP reader's extraction path.
 
 ## Recently Completed
+
+* [x] preserve `OnlyShowIn` and `NotShowIn` in visible application listings (2026-12-20):
+    * [x] retain both desktop-entry fields on discovered applications and pass them to `entry_is_visible`;
+    * [x] test GNOME and KDE visibility filtering in the desktop application unit test.
 
 * [x] apply `mimeapps.list` associations when discovering handlers (2026-12-20):
     * [x] honor `Added Associations` and `Removed Associations` in `for_mime`, including canonical and alias default candidates;

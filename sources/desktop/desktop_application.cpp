@@ -597,6 +597,10 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
                                  "true" == util::to_lower(no_display->second);
             auto hidden = o_values.find("Hidden");
             o_app.b_hidden = hidden != o_values.end() && "true" == util::to_lower(hidden->second);
+            auto only_show = o_values.find("OnlyShowIn");
+            o_app.s_only_show_in = (only_show == o_values.end()) ? "" : only_show->second;
+            auto not_show = o_values.find("NotShowIn");
+            o_app.s_not_show_in = (not_show == o_values.end()) ? "" : not_show->second;
             o_app.s_source_path = s_path;
             auto flatpak = o_values.find("X-Flatpak");
             o_app.s_flatpak_id = (flatpak == o_values.end()) ? "" : flatpak->second;
@@ -933,6 +937,12 @@ std::vector<installed_application_o> application_index_c::visible_applications()
         std::map<std::string, std::string> o_values;
         o_values["NoDisplay"] = o_app.b_no_display ? "true" : "false";
         o_values["Hidden"] = o_app.b_hidden ? "true" : "false";
+        if (!o_app.s_only_show_in.empty()) {
+            o_values["OnlyShowIn"] = o_app.s_only_show_in;
+        }
+        if (!o_app.s_not_show_in.empty()) {
+            o_values["NotShowIn"] = o_app.s_not_show_in;
+        }
         if (entry_is_visible(o_values)) {
             o_result.push_back(o_app);
         }

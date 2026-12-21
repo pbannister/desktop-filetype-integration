@@ -178,6 +178,41 @@ int main() {
     EXPECT_EQ(std::string("test-editor.desktop"),
               o_canonical_apps.default_id_for("application/x-pdf"));
 
+    // Visible applications honor OnlyShowIn and NotShowIn for the current desktop.
+    const std::string s_visibility_xdg = s_base + "/visibility-xdg";
+    util::write_text_atomic(
+        s_visibility_xdg + "/applications/test-kde.desktop",
+        "[Desktop Entry]\nType=Application\nName=KDE Only\nExec=/bin/true %f\nOnlyShowIn=KDE;\n");
+    util::write_text_atomic(
+        s_visibility_xdg + "/applications/test-gnome.desktop",
+        "[Desktop Entry]\nType=Application\nName=GNOME Only\nExec=/bin/true %f\n"
+        "OnlyShowIn=GNOME;\n");
+    util::write_text_atomic(
+        s_visibility_xdg + "/applications/test-not-gnome.desktop",
+        "[Desktop Entry]\nType=Application\nName=Not GNOME\nExec=/bin/true %f\n"
+        "NotShowIn=GNOME;\n");
+    const auto o_visibility_entries =
+        desktop::discover_desktop_entries({s_visibility_xdg}, s_base + "/visibility-home");
+    const desktop::application_index_c o_visibility_apps(o_index, o_visibility_entries,
+                                                         o_defaults, false);
+    auto visible_ids = [](const desktop::application_index_c &o_apps) {
+        std::set<std::string> o_ids;
+        for (const auto &o_application : o_apps.visible_applications()) {
+            o_ids.insert(o_application.s_desktop_id);
+        }
+        return o_ids;
+    };
+    ::setenv("XDG_CURRENT_DESKTOP", "GNOME", 1);
+    const std::set<std::string> o_gnome_visible = visible_ids(o_visibility_apps);
+    EXPECT_EQ(1u, o_gnome_visible.size());
+    EXPECT_TRUE(o_gnome_visible.count("test-gnome.desktop") > 0);
+    ::setenv("XDG_CURRENT_DESKTOP", "KDE", 1);
+    const std::set<std::string> o_kde_visible = visible_ids(o_visibility_apps);
+    EXPECT_EQ(2u, o_kde_visible.size());
+    EXPECT_TRUE(o_kde_visible.count("test-kde.desktop") > 0);
+    EXPECT_TRUE(o_kde_visible.count("test-not-gnome.desktop") > 0);
+    ::setenv("XDG_CURRENT_DESKTOP", "", 1);
+
     // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
     const std::string s_locale_xdg = s_base + "/locale-xdg";
     util::write_text_atomic(
