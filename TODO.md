@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] include the byte offset in JSON trailing-content errors.
 * [ ] omit query and fragment text from About link labels.
 * [ ] reject combined `--mime` and `--ext` options in `types`.
 
 ## Recently Completed
+
+* [x] include the byte offset in JSON trailing-content errors (2026-12-21):
+    * [x] report the reader position in the trailing-content parse error;
+    * [x] test the offset text in the JSON unit test.
 
 * [x] parse quoted `env -S` shebang interpreters (2026-12-21):
     * [x] split shebang arguments like shell words and resolve `-S` and `--split-string=` command strings;

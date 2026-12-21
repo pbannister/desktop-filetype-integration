@@ -22,6 +22,8 @@ int main() {
     value_c o_bad;
     EXPECT_FALSE(value_c::parse("{\"a\":}", o_bad, s_error));
     EXPECT_FALSE(value_c::parse("[1,2", o_bad, s_error));
+    EXPECT_FALSE(value_c::parse("1 2", o_bad, s_error));
+    EXPECT_CONTAINS(s_error, "byte 2");
     for (const char *s_invalid :
          {"1.", "01", "+1", ".5", "1e", "1e+", "1e9999", "[\"line\nbreak\"]",
           "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800x\""}) {

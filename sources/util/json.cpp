@@ -98,6 +98,10 @@ public:
         return u_at_ >= s_text_.size();
     }
 
+    std::size_t position() const {
+        return u_at_;
+    }
+
 private:
     bool fail(const std::string &s_why) {
         std::ostringstream s_stream;
@@ -482,7 +486,8 @@ bool value_c::parse(const std::string &s_text, value_c &o_value, std::string &s_
         return false;
     }
     if (!o_reader.at_end()) {
-        s_error = "trailing content after the document";
+        s_error = "trailing content after the document at byte " +
+                  std::to_string(o_reader.position());
         o_value = value_c();
         return false;
     }
