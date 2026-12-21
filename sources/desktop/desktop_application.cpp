@@ -314,9 +314,6 @@ std::string executable_from_command(const std::string &s_command) {
             continue;
         }
         b_in_env = false;
-        if ("sh" == s_part || "bash" == s_part) {
-            continue;
-        }
         return s_part;
     }
     return "";

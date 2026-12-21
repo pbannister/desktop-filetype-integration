@@ -80,6 +80,10 @@ int main() {
     EXPECT_EQ(std::string("my-app"),
               desktop::executable_from_command("env --unset BAR my-app %f"));
     EXPECT_EQ(std::string(""), desktop::executable_from_command("env VAR=1"));
+    EXPECT_EQ(std::string("sh"),
+              desktop::executable_from_command("sh -c 'exec my-app \"$@\"' my-app %f"));
+    EXPECT_EQ(std::string("bash"),
+              desktop::executable_from_command("env bash -c 'my-app %f'"));
     EXPECT_EQ(std::string("/bin/true,{file}"),
               util::join(desktop::command_template("/bin/true %f"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a b.txt"),

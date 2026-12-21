@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] resolve desktop `Exec` executables past shell names without treating shell options as the program.
 * [ ] append the file operand when a desktop `Exec` line has no file field code, even if it carries `%i` or `%%`.
 * [ ] guard JSON integer conversion against non-finite and out-of-range numbers.
 * [ ] reject stored ZIP members whose compressed and uncompressed sizes disagree.
 
 ## Recently Completed
+
+* [x] resolve desktop `Exec` shell executables (2026-12-21):
+    * [x] treat a leading `sh` or `bash` command as the executable instead of skipping to its option argument;
+    * [x] test `sh -c` and `env bash -c` command lines in the desktop application unit test.
 
 * [x] stop global option scanning at `--` (2026-12-21):
     * [x] end the global `--version` scan at the `--` marker so later operands stay file names;
