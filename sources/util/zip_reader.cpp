@@ -212,6 +212,10 @@ const zip_entry_o *zip_archive_c::find(const std::string &s_name) const {
 
 bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
                             std::string &s_error) const {
+    if (0 != (o_entry.u_flags & 0x1)) {
+        s_error = "encrypted members are not supported";
+        return false;
+    }
     const std::size_t u_local = static_cast<std::size_t>(o_entry.u_offset_local);
     if (!range_ok(s_data_.size(), u_local, 30) ||
         SIGNATURE_LOCAL != read_u32(s_data_, u_local)) {

@@ -313,6 +313,18 @@ int main() {
             EXPECT_FALSE(o_bad_size_zip.extract(*p_bad_size_entry, s_bad_out, s_zip_error));
             EXPECT_CONTAINS(s_zip_error, "sizes do not match");
         }
+        std::string s_bad_encrypted = s_good_zip;
+        put_u16(s_bad_encrypted, u_central + 8, 1);
+        util::zip_archive_c o_bad_encrypted_zip;
+        EXPECT_TRUE(o_bad_encrypted_zip.load_bytes(s_bad_encrypted, 10, s_zip_error));
+        const auto *p_bad_encrypted_entry = o_bad_encrypted_zip.find("a.txt");
+        EXPECT_TRUE(nullptr != p_bad_encrypted_entry);
+        if (nullptr != p_bad_encrypted_entry) {
+            std::string s_bad_out;
+            EXPECT_FALSE(
+                o_bad_encrypted_zip.extract(*p_bad_encrypted_entry, s_bad_out, s_zip_error));
+            EXPECT_CONTAINS(s_zip_error, "encrypted");
+        }
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");

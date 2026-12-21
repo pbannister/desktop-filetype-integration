@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] reject encrypted ZIP members during extraction.
 * [ ] normalize `apps --mime` values in CLI output.
 * [ ] reject non-regular files and read errors in text readers.
 * [ ] reject malformed glob weights in MIME package XML.
 * [ ] trim catalog install hint values when loading.
 
 ## Recently Completed
+
+* [x] reject encrypted ZIP members during extraction (2026-12-21):
+    * [x] check the general-purpose encryption flag before extracting a member;
+    * [x] test an encrypted-flag member is refused in the clue unit test.
 
 * [x] pass an absolute path to the file manager when revealing a relative path (2026-12-21):
     * [x] share an absolute-path helper between file URI construction and file-manager reveal;
