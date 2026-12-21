@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] report detached-process exec failures instead of returning a pid.
 * [ ] clamp the About probe curl timeout to at least one second.
 * [ ] reject About probe URLs containing whitespace or control characters.
 * [ ] resolve `env -S` command strings when finding desktop `Exec` executables.
 * [ ] fall back to the account home directory when `HOME` is unset.
 
 ## Recently Completed
+
+* [x] report detached-process exec failures (2026-12-21):
+    * [x] pass an exec error pipe with close-on-exec so the parent learns when `execvp` fails and returns no pid;
+    * [x] test spawning a nonexistent program fails with an error in the process unit test.
 
 * [x] reject missing or empty `--catalog` values in `catalog-enrich` (2026-12-21):
     * [x] return a usage error when `--catalog` is empty or followed by another option;

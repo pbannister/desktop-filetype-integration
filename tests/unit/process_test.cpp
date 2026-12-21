@@ -16,6 +16,12 @@ int main() {
 
     EXPECT_TRUE(util::spawn_detached({"/bin/sh", "-c", "exit 0"}, i_pid, s_error));
     EXPECT_TRUE(0 < i_pid);
+    long long i_missing_pid = 0;
+    std::string s_missing_error;
+    EXPECT_FALSE(util::spawn_detached({"/nonexistent/filetype-test-program"}, i_missing_pid,
+                                      s_missing_error));
+    EXPECT_EQ(0LL, i_missing_pid);
+    EXPECT_CONTAINS(s_missing_error, "cannot execute");
     errno = 0;
     int i_wait_status = 0;
     const int i_wait =
