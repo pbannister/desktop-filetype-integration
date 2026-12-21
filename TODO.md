@@ -2,6 +2,13 @@
 
 ## Open
 
+* [ ] require at least one valid install hint when validating the catalog.
+* [ ] search `mimeapps.list` files in the XDG-specified order, including application data directories.
+* [ ] make CLI text truncation and padding UTF-8 aware.
+* [ ] fix `format_size` scaling for exbibyte values and negative sizes.
+* [ ] classify About URLs by host suffix instead of loose substring matches.
+* [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
+
 ## Recently Completed
 
 * [x] verify member checksums in the ZIP reader's extraction path (2026-12-20):
