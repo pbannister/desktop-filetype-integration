@@ -590,6 +590,9 @@ bool mimeapps_editor_c::save(std::string &s_backup, const std::string &s_backup_
     }
     s_text += "\n";
     if (!util::write_text_atomic(s_path_, s_text, file_mode(s_path_))) {
+        if (!s_new_backup.empty()) {
+            ::unlink(s_new_backup.c_str());
+        }
         return false;
     }
     s_backup = s_new_backup;

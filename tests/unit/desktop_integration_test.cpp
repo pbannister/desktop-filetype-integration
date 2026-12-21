@@ -225,6 +225,22 @@ int main() {
     EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
     EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
 
+    // A mimeapps write failure removes the backup created before the write.
+    const std::string s_mimeapps_write_base = s_base + "/mimeapps-write-fail";
+    ::setenv("XDG_DATA_HOME", (s_mimeapps_write_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_mimeapps_write_base + "/config").c_str(), 1);
+    util::write_text_atomic(s_mimeapps_write_base + "/config/mimeapps.list",
+                            "[Default Applications]\n");
+    const std::string s_mimeapps_temp_dir =
+        s_mimeapps_write_base + "/config/.mimeapps.list.tmp-" + std::to_string(::getpid());
+    EXPECT_EQ(0, ::mkdir(s_mimeapps_temp_dir.c_str(), 0755));
+    const integration::install_result_o o_mimeapps_write_failed =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_FALSE(o_mimeapps_write_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_mimeapps_write_failed.o_notes, "|"), "Could not write");
+    EXPECT_FALSE(util::path_exists(s_mimeapps_write_base +
+                                   "/data/gnome-filetype-integration/backups/mimeapps.list"));
+
     // An uninstall mimeapps save failure preserves the installed files.
     const std::string s_uninstall_base = s_base + "/uninstall-fail";
     ::setenv("XDG_DATA_HOME", (s_uninstall_base + "/data").c_str(), 1);

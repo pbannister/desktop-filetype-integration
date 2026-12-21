@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] remove a mimeapps backup when the write fails.
 * [ ] expand `~` in `FILETYPE_EXECUTABLE`.
 
 ## Recently Completed
+
+* [x] remove a mimeapps backup when the write fails (2026-12-21):
+    * [x] unlink the newly created backup when the atomic mimeapps write fails;
+    * [x] test a blocked temporary path reports failure and leaves no backup in the desktop integration unit test.
 
 * [x] normalize the MIME types override path (2026-12-21):
     * [x] normalize the absolute `FILETYPE_MIME_TYPES_FILE` path before returning it;
