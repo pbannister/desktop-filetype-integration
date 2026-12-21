@@ -71,7 +71,7 @@ public:
     const std::string &path() const;
     std::string get(const std::string &s_mime) const;
     bool set(const std::string &s_mime, const std::string &s_desktop_id);
-    std::string save(const std::string &s_backup_directory = "");
+    bool save(std::string &s_backup, const std::string &s_backup_directory = "");
 
 private:
     std::string line_key(const std::string &s_line) const;

@@ -195,5 +195,32 @@ int main() {
     EXPECT_CONTAINS(util::join(o_manifest_failed.o_notes, "|"), "Could not write");
     EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
     EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
+
+    // A mimeapps save failure is reported after the handler files were written.
+    const std::string s_mimeapps_base = s_base + "/mimeapps-fail";
+    ::setenv("XDG_DATA_HOME", (s_mimeapps_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_mimeapps_base + "/config-file").c_str(), 1);
+    util::write_text_atomic(s_mimeapps_base + "/config-file", "not a directory\n");
+    const integration::install_result_o o_mimeapps_failed =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_FALSE(o_mimeapps_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_mimeapps_failed.o_notes, "|"), "Could not write");
+    EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
+    EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
+
+    // An uninstall mimeapps save failure preserves the installed files.
+    const std::string s_uninstall_base = s_base + "/uninstall-fail";
+    ::setenv("XDG_DATA_HOME", (s_uninstall_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_uninstall_base + "/config").c_str(), 1);
+    const integration::install_result_o o_uninstall_install =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_TRUE(o_uninstall_install.b_ok);
+    util::write_text_atomic(s_uninstall_base + "/data/gnome-filetype-integration/backups",
+                            "not a directory\n");
+    const integration::uninstall_result_o o_uninstall_failed = integration::uninstall_handler(false);
+    EXPECT_FALSE(o_uninstall_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_uninstall_failed.o_notes, "|"), "Could not write");
+    EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
+    EXPECT_TRUE(util::path_is_file(paths::handler_manifest_path()));
     return filetype_test::finish("desktop-integration-test");
 }

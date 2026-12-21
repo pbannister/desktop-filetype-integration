@@ -494,7 +494,8 @@ bool mimeapps_editor_c::set(const std::string &s_mime, const std::string &s_desk
     return true;
 }
 
-std::string mimeapps_editor_c::save(const std::string &s_backup_directory) {
+bool mimeapps_editor_c::save(std::string &s_backup, const std::string &s_backup_directory) {
+    s_backup.clear();
     std::vector<std::string> o_original_lines;
     {
         std::size_t u_start = 0;
@@ -517,19 +518,25 @@ std::string mimeapps_editor_c::save(const std::string &s_backup_directory) {
         }
     }
     if (o_lines_ == o_original_lines) {
-        return "";
+        return true;
     }
-    std::string s_backup;
-    if (!s_backup_directory.empty()) {
-        s_backup = backup_file(s_path_, s_backup_directory);
+    std::string s_new_backup;
+    if (!s_backup_directory.empty() && util::path_is_file(s_path_)) {
+        s_new_backup = backup_file(s_path_, s_backup_directory);
+        if (s_new_backup.empty()) {
+            return false;
+        }
     }
     std::string s_text = util::join(o_lines_, "\n");
     while (!s_text.empty() && '\n' == s_text.back()) {
         s_text.pop_back();
     }
     s_text += "\n";
-    util::write_text_atomic(s_path_, s_text);
-    return s_backup;
+    if (!util::write_text_atomic(s_path_, s_text)) {
+        return false;
+    }
+    s_backup = s_new_backup;
+    return true;
 }
 
 install_result_o install_handler(const mime::type_index_c &o_index,
@@ -660,8 +667,9 @@ install_result_o install_handler(const mime::type_index_c &o_index,
             ++i_defaults_changed;
         }
     }
-    if (!o_defaults_to_set.empty()) {
-        s_mimeapps_backup = o_editor.save(s_backups_directory);
+    if (!o_defaults_to_set.empty() &&
+        !o_editor.save(s_mimeapps_backup, s_backups_directory)) {
+        return fail_install("Could not write " + o_editor.path() + ".");
     }
     std::string s_nautilus_written;
     const std::string s_nautilus_source = source_nautilus_extension();
@@ -812,7 +820,11 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
     const std::string s_backup_directory =
         util::dirname(paths::handler_manifest_path()) + "/backups";
     if (0 < i_restored && !b_dry_run) {
-        o_editor.save(s_backup_directory);
+        std::string s_editor_backup;
+        if (!o_editor.save(s_editor_backup, s_backup_directory)) {
+            o_result.o_notes.push_back("Could not write " + o_editor.path() + ".");
+            return o_result;
+        }
     }
     std::vector<std::string> o_removed;
     std::map<std::string, std::string> o_backups;

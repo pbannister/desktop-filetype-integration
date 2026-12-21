@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] report `mimeapps.list` save failures during handler install and uninstall.
 * [ ] skip symlinked directories during desktop-entry discovery to avoid traversal cycles.
 * [ ] reject unknown or missing `--source` values in `catalog-enrich`.
 * [ ] skip recording invalid URLs in the About probe history.
 
 ## Recently Completed
+
+* [x] report `mimeapps.list` save failures (2026-12-21):
+    * [x] give the mimeapps editor a checked save path covering backup and write failures;
+    * [x] test install and uninstall save failures preserve the manifest and desktop entry where appropriate.
 
 * [x] trim whitespace around `mimeapps.list` association values (2026-12-21):
     * [x] trim each semicolon-separated desktop ID before storing defaults, added associations, and removed associations;
