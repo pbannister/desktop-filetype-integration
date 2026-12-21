@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] trim whitespace around `mimeapps.list` association values.
+* [ ] report `mimeapps.list` save failures during handler install and uninstall.
+* [ ] skip symlinked directories during desktop-entry discovery to avoid traversal cycles.
+* [ ] reject unknown or missing `--source` values in `catalog-enrich`.
+* [ ] skip recording invalid URLs in the About probe history.
+
 ## Recently Completed
 
 * [x] expand the desktop `Exec` `%i` field code (2026-12-21):
