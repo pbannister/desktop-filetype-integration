@@ -14,9 +14,7 @@ using namespace filetype;
 namespace {
 
 std::string make_temp_directory() {
-    char s_template[] = "/tmp/filetype-clue-test-XXXXXX";
-    char *p_path = ::mkdtemp(s_template);
-    return nullptr == p_path ? "" : p_path;
+    return filetype_test::make_temp_directory("filetype-clue-test");
 }
 
 std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::string>> &o_entries) {

@@ -11,12 +11,12 @@
 using namespace filetype;
 
 int main() {
-    char s_template[] = "/tmp/filetype-about-test-XXXXXX";
-    char *p_path = ::mkdtemp(s_template);
-    EXPECT_TRUE(nullptr != p_path);
-    if (nullptr == p_path) {
+    const std::string s_base = filetype_test::make_temp_directory("about");
+    EXPECT_TRUE(!s_base.empty());
+    if (s_base.empty()) {
         return filetype_test::finish("about-links-test");
     }
+    const char *p_path = s_base.c_str();
     ::setenv("HOME", (std::string(p_path) + "/home").c_str(), 1);
     ::setenv("XDG_DATA_HOME", (std::string(p_path) + "/data").c_str(), 1);
     ::setenv("XDG_CONFIG_HOME", (std::string(p_path) + "/config").c_str(), 1);

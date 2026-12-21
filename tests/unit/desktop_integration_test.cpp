@@ -12,9 +12,7 @@ using namespace filetype;
 namespace {
 
 std::string make_temp_directory() {
-    char s_template[] = "/tmp/filetype-integration-test-XXXXXX";
-    char *p_path = ::mkdtemp(s_template);
-    return nullptr == p_path ? "" : p_path;
+    return filetype_test::make_temp_directory("filetype-integration-test");
 }
 
 }  // namespace

@@ -8,7 +8,9 @@
 # the real desktop.
 
 filetype_sandbox() {
-    DIRECTORY_TEST=$(mktemp -d)
+    name_test=$(basename -- "$0" .sh)
+    DIRECTORY_TEST="$REPOSITORY_ROOT/tests.out/$name_test"
+    rm -rf "$DIRECTORY_TEST"
     mkdir -p "$DIRECTORY_TEST/home" "$DIRECTORY_TEST/data" "$DIRECTORY_TEST/config" \
              "$DIRECTORY_TEST/cache" "$DIRECTORY_TEST/xdg" "$DIRECTORY_TEST/xdgconfig"
     cp -R "$REPOSITORY_ROOT/dataflow.in/mime/." "$DIRECTORY_TEST/xdg/mime/"
@@ -24,14 +26,16 @@ filetype_sandbox() {
     XDG_CONFIG_DIRS="$DIRECTORY_TEST/xdgconfig"
     XDG_DATA_DIRS="$DIRECTORY_TEST/xdg"
     XDG_CURRENT_DESKTOP=
+    TMPDIR="$DIRECTORY_TEST"
     FILETYPE_MIME_TYPES_FILE="$DIRECTORY_TEST/xdg/mime/mime.types"
     FILETYPE_INTEGRATION_NO_GIO=1
     FILETYPE_EXECUTABLE="$REPOSITORY_ROOT/dataflow.out/build/program/bin/filetype"
     FILETYPE_INTEGRATION_REQUIRE_SANDBOX=1
+    FILETYPE_TEST_DIR="$DIRECTORY_TEST"
     export HOME XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_CONFIG_DIRS \
-           XDG_DATA_DIRS XDG_CURRENT_DESKTOP FILETYPE_MIME_TYPES_FILE \
+           XDG_DATA_DIRS XDG_CURRENT_DESKTOP TMPDIR FILETYPE_MIME_TYPES_FILE \
            FILETYPE_INTEGRATION_NO_GIO FILETYPE_EXECUTABLE \
-           FILETYPE_INTEGRATION_REQUIRE_SANDBOX
+           FILETYPE_INTEGRATION_REQUIRE_SANDBOX FILETYPE_TEST_DIR
 
     case "$HOME:$XDG_DATA_HOME:$XDG_CONFIG_HOME" in
         "$DIRECTORY_TEST"/*:"$DIRECTORY_TEST"/*:"$DIRECTORY_TEST"/*) ;;
@@ -51,7 +55,9 @@ filetype_sandbox() {
 }
 
 filetype_cleanup() {
-    if [ -n "${DIRECTORY_TEST:-}" ] && [ -d "$DIRECTORY_TEST" ]; then
+    status_cleanup=$?
+    if [ -n "${DIRECTORY_TEST:-}" ] && [ -d "$DIRECTORY_TEST" ] &&
+            [ "$status_cleanup" -eq 0 ]; then
         rm -rf "$DIRECTORY_TEST"
     fi
 }

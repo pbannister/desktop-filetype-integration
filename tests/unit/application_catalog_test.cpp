@@ -320,13 +320,14 @@ int main() {
 
         // Project context ranking: a CMakeLists.txt marker promotes TeX Live.
         const std::string s_base = util::dirname(s_fixture_dir);
-        const std::string s_project = "/tmp/filetype-project-context-test";
+        const std::string s_project_root = filetype_test::temp_root() + "/project-context";
+        const std::string s_project = s_project_root + "/project";
+        const std::string s_plain_paper = s_project_root + "/plain-paper.tex";
         util::write_text_atomic(s_project + "/CMakeLists.txt", "project(x)\n");
         util::write_text_atomic(s_project + "/paper.tex", "\\documentclass{article}\n");
-        util::write_text_atomic("/tmp/filetype-project-plain-paper.tex",
-                                "\\documentclass{article}\n");
+        util::write_text_atomic(s_plain_paper, "\\documentclass{article}\n");
         const identify::identification_o o_outside_id =
-            identify::identify("/tmp/filetype-project-plain-paper.tex", o_index);
+            identify::identify(s_plain_paper, o_index);
         const identify::identification_o o_inside_id =
             identify::identify(s_project + "/paper.tex", o_index);
         const catalog::recommendation_o o_outside =
@@ -379,7 +380,8 @@ int main() {
         o_vector_desktop.s_executable = "/bin/true";
         o_vector_desktop.s_exec_line = "/bin/true %f";
         o_vector_desktop.o_mime_types = {"image/png"};
-        o_vector_desktop.s_source_path = "/tmp/test-vector.desktop";
+        o_vector_desktop.s_source_path =
+            filetype_test::temp_root() + "/test-vector.desktop";
         std::map<std::string, desktop::installed_application_o> o_after_entries;
         o_after_entries["test-vector.desktop"] = o_vector_desktop;
         desktop::mime_defaults_o o_before_defaults;

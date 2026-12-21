@@ -11,9 +11,7 @@ using namespace filetype;
 namespace {
 
 std::string make_temp_directory() {
-    char s_template[] = "/tmp/filetype-desktop-test-XXXXXX";
-    char *p_path = ::mkdtemp(s_template);
-    return nullptr == p_path ? "" : p_path;
+    return filetype_test::make_temp_directory("filetype-desktop-test");
 }
 
 void setup_environment(const std::string &s_base) {

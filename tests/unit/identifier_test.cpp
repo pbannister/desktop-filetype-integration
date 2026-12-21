@@ -145,9 +145,12 @@ int main() {
                 "signature:appimage" == o_appimage_renamed.o_clues[0].token());
 
     // Broken symlink.
-    const std::string s_link = "/tmp/filetype-broken-link-test.txt";
+    const std::string s_link =
+        filetype_test::temp_root() + "/filetype-broken-link-test.txt";
+    const std::string s_target =
+        filetype_test::temp_root() + "/filetype-nonexistent-target.txt";
     ::unlink(s_link.c_str());
-    if (0 == ::symlink("/tmp/filetype-nonexistent-target.txt", s_link.c_str())) {
+    if (0 == ::symlink(s_target.c_str(), s_link.c_str())) {
         const identify::identification_o o_link = identify::identify(s_link, o_index);
         EXPECT_EQ(std::string("inode/symlink"), o_link.s_mime);
         EXPECT_EQ(std::string("link"), o_link.s_category);

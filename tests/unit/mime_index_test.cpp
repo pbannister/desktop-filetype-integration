@@ -12,9 +12,7 @@ using namespace filetype::mime;
 namespace {
 
 std::string make_temp_directory() {
-    char s_template[] = "/tmp/filetype-mime-test-XXXXXX";
-    char *p_path = ::mkdtemp(s_template);
-    return nullptr == p_path ? "" : p_path;
+    return filetype_test::make_temp_directory("filetype-mime-test");
 }
 
 void write(const std::string &s_path, const std::string &s_text) {

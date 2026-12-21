@@ -1,10 +1,29 @@
 #pragma once
 
+#include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <unistd.h>
+#include <vector>
 
 namespace filetype_test {
+
+inline std::string temp_root() {
+    const char *p_base = std::getenv("FILETYPE_TEST_DIR");
+    if (nullptr == p_base || '\0' == p_base[0]) {
+        return "/tmp";
+    }
+    return std::string(p_base);
+}
+
+inline std::string make_temp_directory(const char *s_name) {
+    const std::string s_template = temp_root() + "/" + s_name + "-XXXXXX";
+    std::vector<char> o_buffer(s_template.begin(), s_template.end());
+    o_buffer.push_back('\0');
+    const char *p_created = ::mkdtemp(o_buffer.data());
+    return (nullptr == p_created) ? "" : std::string(p_created);
+}
 
 inline int &failures() {
     static int i_failures = 0;

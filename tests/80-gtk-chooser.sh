@@ -18,6 +18,9 @@ fi
 
 filetype_sandbox
 trap filetype_cleanup EXIT HUP INT TERM
+MESA_SHADER_CACHE_DISABLE=true
+MESA_GLSL_CACHE_DISABLE=true
+export MESA_SHADER_CACHE_DISABLE MESA_GLSL_CACHE_DISABLE
 
 fail() {
     echo "80-gtk-chooser: $1" >&2

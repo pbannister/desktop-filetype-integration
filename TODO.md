@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
-
 ## Recently Completed
+
+* [x] run test working directories under `tests.out/<test-name>/` (2026-12-21):
+    * [x] create the sandbox and unit-test temporary roots under the test's own `tests.out` directory and export `FILETYPE_TEST_DIR`, with `TMPDIR` inside the sandbox;
+    * [x] remove working directories only on success so failing runs stay inspectable, and adapt the unit tests and shell wrappers.
 
 * [x] classify About URLs by host suffix (2026-12-21):
     * [x] replace loose host substring checks with exact or dot-separated domain matching and forge-host prefixes;
