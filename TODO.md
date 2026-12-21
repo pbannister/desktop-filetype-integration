@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject conflicting CLI flags for `identify` and `open`.
 * [ ] require `xdg-open` before offering a download install command.
 * [ ] reject non-regular files in the bounded ZIP loader.
 
 ## Recently Completed
+
+* [x] reject conflicting CLI flags for `identify` and `open` (2026-12-21):
+    * [x] reject `--apps` with `--no-apps` and `--default` with `--app` as usage errors;
+    * [x] test both combinations through the command-line test.
 
 * [x] fail uninstall and keep the manifest when a backup cannot be restored (2026-12-21):
     * [x] mark uninstall as failed on a restore error and keep the manifest and backup directory for recovery;

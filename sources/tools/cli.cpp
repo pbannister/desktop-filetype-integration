@@ -247,6 +247,10 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_no_apps = parse_flag(o_arguments, "--no-apps");
     const bool b_apps = parse_flag(o_arguments, "--apps");
+    if (b_apps && b_no_apps) {
+        std::cerr << "filetype identify: --apps and --no-apps cannot be combined\n";
+        return EXIT_USAGE;
+    }
     std::vector<std::string> o_paths;
     bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
@@ -437,6 +441,10 @@ int command_open(const std::vector<std::string> &o_arguments) {
     const bool b_print_only = parse_flag(o_arguments, "--print");
     bool b_has_app = false;
     const std::string s_app_argument = option_value(o_arguments, "--app", b_has_app);
+    if (b_default && b_has_app) {
+        std::cerr << "filetype open: --default and --app cannot be combined\n";
+        return EXIT_USAGE;
+    }
     if (b_has_app && (s_app_argument.empty() || util::starts_with(s_app_argument, "-"))) {
         std::cerr << "filetype open: --app requires an application name\n";
         return EXIT_USAGE;
