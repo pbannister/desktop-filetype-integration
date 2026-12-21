@@ -111,5 +111,32 @@ jq -e '.applications[] | select(.id == "org.example.Existing") |
        .homepage == "https://existing.example/"' "$FILE_CATALOG" >/dev/null \
     || fail 'an existing homepage was changed'
 
+if [ "$(id -u)" -ne 0 ]; then
+    DIRECTORY_READONLY="$DIRECTORY_TEST/readonly"
+    mkdir -p "$DIRECTORY_READONLY"
+    FILE_RO_CATALOG="$DIRECTORY_READONLY/catalog.json"
+    cat > "$FILE_RO_CATALOG" <<'JSON'
+{"schema": 1, "applications": [
+  {"id": "org.example.Ro", "name": "RO", "purpose": "Views example files.", "kind": "gui",
+   "maturity": "stable", "popularity": 50, "usefulness": "general", "roles": ["view"],
+   "handles": {"categories": ["text"]}, "install": {"flatpak": "org.example.Ro"}}
+]}
+JSON
+    cp "$FILE_RO_CATALOG" "$DIRECTORY_TEST/readonly-before.json"
+    chmod 555 "$DIRECTORY_READONLY"
+    set +e
+    PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_RO_CATALOG" \
+        --workers 1 --json > "$DIRECTORY_TEST/readonly.out" 2>&1
+    status_readonly=$?
+    set -e
+    chmod 755 "$DIRECTORY_READONLY"
+    [ "$status_readonly" -ne 0 ] || fail 'enrichment claimed success without writing the catalog'
+    grep -q 'cannot write catalog' "$DIRECTORY_TEST/readonly.out" \
+        || fail 'the write failure was not reported'
+    if ! cmp -s "$FILE_RO_CATALOG" "$DIRECTORY_TEST/readonly-before.json"; then
+        fail 'the catalog changed despite the write failure'
+    fi
+fi
+
 echo '32-catalog-enrich: ok'
 exit 0

@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] report catalog enrichment write failures instead of claiming success.
 * [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
 
 ## Recently Completed
+
+* [x] report catalog enrichment write failures (2026-12-21):
+    * [x] fail enrichment when the updated catalog cannot be written atomically;
+    * [x] test a read-only catalog directory refuses the write without changing the file.
 
 * [x] validate catalog handle fields and values (2026-12-21):
     * [x] reject unknown `handles` fields and empty handle lists, and validate raw extension entries and MIME patterns;

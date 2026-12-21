@@ -202,7 +202,9 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             o_new_applications.append_item(o_entry);
         }
         o_document.set_member("applications", o_new_applications);
-        util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n");
+        if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n")) {
+            throw std::runtime_error("cannot write catalog " + s_catalog_path);
+        }
     }
     json::value_c o_report = json::value_c::make_object();
     o_report.set_member("candidates", json::value_c::make_int(o_targets.size()));
