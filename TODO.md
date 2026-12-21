@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] reject shebang interpreter names that only share a prefix with `python` or `pypy`.
 * [ ] match only exact `mime-type` tags when parsing MIME package XML.
 * [ ] parse bracketed IPv6 hosts in About URLs.
 * [ ] reject `scan --depth` values below `-1`.
 
 ## Recently Completed
+
+* [x] reject shebang interpreter names that only share a Python prefix (2026-12-21):
+    * [x] accept `python` and `pypy` names only when the remainder is digits or dots;
+    * [x] test `python3.11`, `pythonista`, and `pypyfoo` in the clue unit test.
 
 * [x] return `/` from `basename` for root paths (2026-12-21):
     * [x] keep the root slash instead of returning an empty name for `/` and repeated slashes;

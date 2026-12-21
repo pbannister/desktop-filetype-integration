@@ -135,6 +135,15 @@ int main() {
     const auto o_python = clues::collect_clues(write("script", "#!/usr/bin/env python3\nprint(1)\n"),
                                                "text/plain", "");
     EXPECT_TRUE(has_token(o_python, "shebang:python"));
+    const auto o_python_version = clues::collect_clues(
+        write("script-version", "#!/usr/bin/python3.11\n"), "text/plain", "");
+    EXPECT_TRUE(has_token(o_python_version, "shebang:python"));
+    for (const std::string &s_program : {std::string("pythonista"), std::string("pypyfoo")}) {
+        const auto o_lookalike = clues::collect_clues(
+            write("lookalike-" + s_program, "#!/usr/bin/" + s_program + "\n"), "text/plain", "");
+        EXPECT_TRUE(!has_token(o_lookalike, "shebang:python"));
+        EXPECT_TRUE(1u == o_lookalike.size() && o_lookalike[0].s_mime.empty());
+    }
     const auto o_shell = clues::collect_clues(write("shell", "#!/bin/sh\necho hi\n"), "text/plain", "");
     EXPECT_TRUE(has_token(o_shell, "shebang:shell"));
     for (const std::string &s_body : {std::string("#!/usr/bin/env\n"), std::string("#!/usr/bin/env -i\n"),

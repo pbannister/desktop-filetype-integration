@@ -5,6 +5,7 @@
 #include "util/zip_reader.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -143,11 +144,25 @@ struct shebang_family_o {
     std::string s_label;
 };
 
+bool is_versioned_interpreter(const std::string &s_name, const std::string &s_base) {
+    if (!util::starts_with(s_name, s_base)) {
+        return false;
+    }
+    for (std::size_t u_at = s_base.size(); u_at < s_name.size(); ++u_at) {
+        const char c = s_name[u_at];
+        if (!std::isdigit(static_cast<unsigned char>(c)) && '.' != c) {
+            return false;
+        }
+    }
+    return true;
+}
+
 shebang_family_o shebang_family(const std::string &s_program) {
     const std::string s_lower = util::to_lower(s_program);
     static const std::set<std::string> SHELLS = {"bash", "sh", "dash", "zsh", "ksh", "mksh",
                                                  "fish", "csh", "tcsh", "ash"};
-    if (util::starts_with(s_lower, "python") || util::starts_with(s_lower, "pypy")) {
+    if (is_versioned_interpreter(s_lower, "python") ||
+        is_versioned_interpreter(s_lower, "pypy")) {
         return {"python", "text/x-python", "Python script"};
     }
     if (SHELLS.count(s_lower) > 0) {
