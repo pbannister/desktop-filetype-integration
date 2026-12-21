@@ -225,6 +225,20 @@ int main() {
     EXPECT_TRUE(o_kde_visible.count("test-not-gnome.desktop") > 0);
     ::setenv("XDG_CURRENT_DESKTOP", "", 1);
 
+    // Symlinked directories are skipped while symlinked desktop files still work.
+    const std::string s_cycle_xdg = s_base + "/cycle-xdg";
+    util::write_text_atomic(
+        s_cycle_xdg + "/applications/cycle.desktop",
+        "[Desktop Entry]\nType=Application\nName=Cycle App\nExec=/bin/true %f\n");
+    EXPECT_EQ(0, ::symlink(".", (s_cycle_xdg + "/applications/loop").c_str()));
+    EXPECT_EQ(0, ::symlink("cycle.desktop",
+                           (s_cycle_xdg + "/applications/alias.desktop").c_str()));
+    const auto o_cycle_entries =
+        desktop::discover_desktop_entries({s_cycle_xdg}, s_base + "/cycle-home");
+    EXPECT_EQ(2u, o_cycle_entries.size());
+    EXPECT_TRUE(o_cycle_entries.count("cycle.desktop") > 0);
+    EXPECT_TRUE(o_cycle_entries.count("alias.desktop") > 0);
+
     // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
     const std::string s_locale_xdg = s_base + "/locale-xdg";
     util::write_text_atomic(

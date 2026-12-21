@@ -129,7 +129,17 @@ void collect_desktop_files(const std::string &s_directory, std::vector<std::stri
     for (const std::string &s_name : o_names) {
         const std::string s_path = s_directory + "/" + s_name;
         struct stat o_status;
-        if (0 != ::stat(s_path.c_str(), &o_status)) {
+        if (0 != ::lstat(s_path.c_str(), &o_status)) {
+            continue;
+        }
+        if (S_ISLNK(o_status.st_mode)) {
+            struct stat o_target;
+            if (0 != ::stat(s_path.c_str(), &o_target) || S_ISDIR(o_target.st_mode)) {
+                continue;
+            }
+            if (util::ends_with(s_name, ".desktop")) {
+                o_files.push_back(s_path);
+            }
             continue;
         }
         if (S_ISDIR(o_status.st_mode)) {
