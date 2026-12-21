@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] honor the `--` end-of-options marker in CLI option and positional parsing.
 * [ ] route the `catalog enrich` alias and list the catalog helper commands in the CLI usage.
 * [ ] verify member checksums in the ZIP reader's extraction path.
 
 ## Recently Completed
+
+* [x] honor the `--` end-of-options marker in CLI parsing (2026-12-20):
+    * [x] stop flag and option lookup at `--` and keep dash-prefixed operands in positional parsing;
+    * [x] test dash-prefixed and double-dash-prefixed file names through identify and apps.
 
 * [x] preserve `OnlyShowIn` and `NotShowIn` in visible application listings (2026-12-20):
     * [x] retain both desktop-entry fields on discovered applications and pass them to `entry_is_visible`;

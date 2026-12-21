@@ -30,6 +30,22 @@ jq -e '.schema == 1 and .files[0].mime == "image/png" and
        .files[0].applications.default == null' "$DIRECTORY_TEST/id.json" >/dev/null \
     || fail 'the identification document is wrong'
 
+# 1.1 `--` ends option parsing, so dash-prefixed paths are operands.
+printf 'hello\n' > "$DIRECTORY_TEST/-dash-sample.txt"
+printf 'hello\n' > "$DIRECTORY_TEST/--json"
+(cd "$DIRECTORY_TEST" && "$FILETYPE" identify --json -- -dash-sample.txt) \
+    > "$DIRECTORY_TEST/dash.json" || fail 'identify -- -dash-sample.txt failed'
+jq -e '.files[0].name == "-dash-sample.txt"' "$DIRECTORY_TEST/dash.json" >/dev/null \
+    || fail 'the dash-prefixed path was not identified'
+(cd "$DIRECTORY_TEST" && "$FILETYPE" identify --json -- --json) \
+    > "$DIRECTORY_TEST/dash-json.json" || fail 'identify -- --json failed'
+jq -e '.files[0].name == "--json"' "$DIRECTORY_TEST/dash-json.json" >/dev/null \
+    || fail 'the double-dash prefixed path was not identified'
+(cd "$DIRECTORY_TEST" && "$FILETYPE" apps --json -- --json) \
+    > "$DIRECTORY_TEST/dash-apps.json" || fail 'apps -- --json failed'
+jq -e '.path == "--json"' "$DIRECTORY_TEST/dash-apps.json" >/dev/null \
+    || fail 'the double-dash prefixed path was not used by apps'
+
 # 2. The global --json flag and the subcommand flag are equivalent.
 "$FILETYPE" --json identify "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/global.json" \
     || fail 'global --json failed'

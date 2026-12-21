@@ -212,7 +212,15 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
 }
 
 bool parse_flag(const std::vector<std::string> &o_arguments, const std::string &s_flag) {
-    return std::find(o_arguments.begin(), o_arguments.end(), s_flag) != o_arguments.end();
+    for (const std::string &s_argument : o_arguments) {
+        if ("--" == s_argument) {
+            break;
+        }
+        if (s_flag == s_argument) {
+            return true;
+        }
+    }
+    return false;
 }
 
 std::string option_value(const std::vector<std::string> &o_arguments,
@@ -220,6 +228,9 @@ std::string option_value(const std::vector<std::string> &o_arguments,
     b_present = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
+        if ("--" == s_argument) {
+            break;
+        }
         if (s_argument == s_option) {
             if (u_index + 1 < o_arguments.size()) {
                 b_present = true;
@@ -258,9 +269,16 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     const bool b_no_apps = parse_flag(o_arguments, "--no-apps");
     const bool b_apps = parse_flag(o_arguments, "--apps");
     std::vector<std::string> o_paths;
+    bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
-        if (!s_argument.empty() && '-' == s_argument[0] && "--" != s_argument) {
-            continue;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (!s_argument.empty() && '-' == s_argument[0]) {
+                continue;
+            }
         }
         o_paths.push_back(s_argument);
     }
@@ -321,24 +339,26 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     bool b_has_mime = false;
     const std::string s_mime_option = option_value(o_arguments, "--mime", b_has_mime);
     std::string s_path;
+    bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
-        if ("--mime" == s_argument) {
-            ++u_index;
-            continue;
-        }
-        if (util::starts_with(s_argument, "--mime=") ||
-            util::starts_with(s_argument, "--")) {
-            continue;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if ("--mime" == s_argument) {
+                ++u_index;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--mime=") ||
+                util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
         if (s_path.empty()) {
             s_path = s_argument;
         }
-    }
-    if (b_has_mime && !s_mime_option.empty()) {
-        // okay
-    } else if (!b_has_mime) {
-        b_has_mime = false;
     }
     const mime::type_index_c o_index = mime::type_index_c::load();
     const desktop::application_index_c o_installed(o_index);
@@ -435,14 +455,22 @@ int command_open(const std::vector<std::string> &o_arguments) {
     bool b_has_app = false;
     const std::string s_app_argument = option_value(o_arguments, "--app", b_has_app);
     std::string s_path;
+    bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
-        if ("--app" == s_argument) {
-            ++u_index;
-            continue;
-        }
-        if (util::starts_with(s_argument, "--")) {
-            continue;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if ("--app" == s_argument) {
+                ++u_index;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--app=") ||
+                util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
         s_path = s_argument;
         break;
@@ -562,11 +590,19 @@ int command_open(const std::vector<std::string> &o_arguments) {
 int command_choose(const std::vector<std::string> &o_arguments) {
     const bool b_self_test = parse_flag(o_arguments, "--self-test");
     std::string s_path;
+    bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
-        if (!util::starts_with(s_argument, "--")) {
-            s_path = s_argument;
-            break;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
+        s_path = s_argument;
+        break;
     }
     if (s_path.empty()) {
         std::cerr << "filetype choose: a FILE is required\n";
@@ -583,11 +619,19 @@ int command_choose(const std::vector<std::string> &o_arguments) {
 int command_handle(const std::vector<std::string> &o_arguments) {
     const bool b_self_test = parse_flag(o_arguments, "--self-test");
     std::string s_path;
+    bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
-        if (!util::starts_with(s_argument, "--")) {
-            s_path = s_argument;
-            break;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
+        s_path = s_argument;
+        break;
     }
     if (s_path.empty()) {
         std::cerr << "filetype handle: a FILE is required\n";
@@ -670,14 +714,21 @@ int command_scan(const std::vector<std::string> &o_arguments) {
         return EXIT_USAGE;
     }
     std::vector<std::string> o_directories;
+    bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
-        if ("--depth" == s_argument || "--limit" == s_argument) {
-            ++u_index;
-            continue;
-        }
-        if (util::starts_with(s_argument, "--")) {
-            continue;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if ("--depth" == s_argument || "--limit" == s_argument) {
+                ++u_index;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
         o_directories.push_back(util::expand_user(s_argument));
     }
@@ -810,11 +861,19 @@ int command_handler(const std::vector<std::string> &o_arguments) {
     const bool b_no_defaults = parse_flag(o_arguments, "--no-defaults");
     const bool b_no_nautilus = parse_flag(o_arguments, "--no-nautilus");
     std::string s_action;
+    bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
-        if (!util::starts_with(s_argument, "--")) {
-            s_action = s_argument;
-            break;
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
+        s_action = s_argument;
+        break;
     }
     if ("status" == s_action) {
         const mime::type_index_c o_index = mime::type_index_c::load();
@@ -903,10 +962,18 @@ int command_handler(const std::vector<std::string> &o_arguments) {
 int command_catalog(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     std::vector<std::string> o_positional;
+    bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
-        if (!util::starts_with(s_argument, "--")) {
-            o_positional.push_back(s_argument);
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
         }
+        o_positional.push_back(s_argument);
     }
     const std::string s_action = o_positional.empty() ? "" : o_positional[0];
     const std::string s_target = 1 < o_positional.size() ? o_positional[1] : "";
