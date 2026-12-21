@@ -76,6 +76,8 @@ int main() {
               integration::desktop_quote("/opt/100%/filetype"));
     EXPECT_EQ(std::string("\"/opt/my app/100%%/filetype\""),
               integration::desktop_quote("/opt/my app/100%/filetype"));
+    EXPECT_EQ(std::string("\"line\\nbreak\""), integration::desktop_quote("line\nbreak"));
+    EXPECT_EQ(std::string("\"tab\\there\""), integration::desktop_quote("tab\there"));
     const std::string s_entry = integration::desktop_entry_text(
         "/opt/my app/filetype", {"text/plain"});
     EXPECT_CONTAINS(s_entry, "Exec=\"/opt/my app/filetype\" handle %f\n");

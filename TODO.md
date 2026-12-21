@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] escape control characters when quoting desktop `Exec` arguments.
 * [ ] strip a trailing dot from About URL hosts.
 * [ ] expand `~` in `catalog-enrich --catalog` paths.
 * [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
 
 ## Recently Completed
+
+* [x] escape control characters when quoting desktop `Exec` arguments (2026-12-21):
+    * [x] quote and escape newline, carriage return, and tab characters as desktop escape sequences;
+    * [x] test newline and tab quoting in the desktop integration unit test.
 
 * [x] preserve backslashes before ordinary characters inside double quotes in `shell_split` (2026-12-21):
     * [x] treat backslash as an escape inside double quotes only before `"`, `\`, `$`, `` ` ``, and newline;

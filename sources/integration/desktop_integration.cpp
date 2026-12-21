@@ -237,8 +237,8 @@ std::string desktop_quote(const std::string &s_value) {
     std::string s_escaped = util::replace_all(s_value, "%", "%%");
     bool b_needs_quote = false;
     for (const char c : s_escaped) {
-        if (' ' == c || '\t' == c || '"' == c || '\'' == c || '\\' == c || '$' == c ||
-            '`' == c) {
+        if (' ' == c || '\t' == c || '\n' == c || '\r' == c || '"' == c || '\'' == c ||
+            '\\' == c || '$' == c || '`' == c) {
             b_needs_quote = true;
             break;
         }
@@ -246,11 +246,36 @@ std::string desktop_quote(const std::string &s_value) {
     if (!b_needs_quote) {
         return s_escaped;
     }
-    s_escaped = util::replace_all(s_escaped, "\\", "\\\\");
-    s_escaped = util::replace_all(s_escaped, "\"", "\\\"");
-    s_escaped = util::replace_all(s_escaped, "$", "\\$");
-    s_escaped = util::replace_all(s_escaped, "`", "\\`");
-    return "\"" + s_escaped + "\"";
+    std::string s_quoted;
+    for (const char c : s_escaped) {
+        switch (c) {
+            case '\\':
+                s_quoted += "\\\\";
+                break;
+            case '"':
+                s_quoted += "\\\"";
+                break;
+            case '$':
+                s_quoted += "\\$";
+                break;
+            case '`':
+                s_quoted += "\\`";
+                break;
+            case '\n':
+                s_quoted += "\\n";
+                break;
+            case '\r':
+                s_quoted += "\\r";
+                break;
+            case '\t':
+                s_quoted += "\\t";
+                break;
+            default:
+                s_quoted.push_back(c);
+                break;
+        }
+    }
+    return "\"" + s_quoted + "\"";
 }
 
 std::string desktop_entry_text(const std::string &s_executable,
