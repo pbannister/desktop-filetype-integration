@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] make CLI text truncation and padding UTF-8 aware.
 * [ ] fix `format_size` scaling for exbibyte values and negative sizes.
 * [ ] classify About URLs by host suffix instead of loose substring matches.
 * [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
 
 ## Recently Completed
+
+* [x] make CLI text truncation and padding UTF-8 aware (2026-12-21):
+    * [x] move truncation into `util::truncate_text` with code-point counting and add `util::utf8_length` for padding;
+    * [x] test UTF-8 lengths, truncation, whitespace collapse, and edge widths with a new text utility test.
 
 * [x] search `mimeapps.list` files in XDG order (2026-12-21):
     * [x] order config home, config directories, data home applications, and data directory applications, including desktop-specific names;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -37,5 +38,7 @@ std::string html_escape(const std::string &s_text);
 std::string slugify(const std::string &s_text);
 std::string format_size(long long i_size);
 std::string format_fixed(double d_value, int i_decimals);
+std::size_t utf8_length(const std::string &s_text);
+std::string truncate_text(const std::string &s_text, int i_width);
 
 }  // namespace filetype::util

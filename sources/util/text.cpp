@@ -475,4 +475,72 @@ std::string format_fixed(double d_value, int i_decimals) {
     return o_stream.str();
 }
 
+static std::size_t utf8_sequence_length(const std::string &s_text, std::size_t u_at) {
+    const unsigned char u_first = static_cast<unsigned char>(s_text[u_at]);
+    std::size_t u_length = 1;
+    if (0xc0 <= u_first && 0xe0 > u_first) {
+        u_length = 2;
+    } else if (0xe0 <= u_first && 0xf0 > u_first) {
+        u_length = 3;
+    } else if (0xf0 <= u_first && 0xf8 > u_first) {
+        u_length = 4;
+    } else if (0x80 <= u_first) {
+        return 1;
+    }
+    if (s_text.size() - u_at < u_length) {
+        return 1;
+    }
+    for (std::size_t u_index = 1; u_index < u_length; ++u_index) {
+        if (0x80 != (static_cast<unsigned char>(s_text[u_at + u_index]) & 0xc0)) {
+            return 1;
+        }
+    }
+    return u_length;
+}
+
+std::size_t utf8_length(const std::string &s_text) {
+    std::size_t u_count = 0;
+    std::size_t u_at = 0;
+    while (u_at < s_text.size()) {
+        u_at += utf8_sequence_length(s_text, u_at);
+        ++u_count;
+    }
+    return u_count;
+}
+
+std::string truncate_text(const std::string &s_text, int i_width) {
+    std::string s_clean;
+    bool b_space = false;
+    for (const char c : s_text) {
+        if (std::isspace(static_cast<unsigned char>(c))) {
+            if (!b_space) {
+                s_clean.push_back(' ');
+            }
+            b_space = true;
+        } else {
+            s_clean.push_back(c);
+            b_space = false;
+        }
+    }
+    s_clean = trim(s_clean);
+    if (0 > i_width) {
+        return s_clean;
+    }
+    const std::size_t u_width = static_cast<std::size_t>(i_width);
+    if (0 == u_width) {
+        return "";
+    }
+    if (utf8_length(s_clean) <= u_width) {
+        return s_clean;
+    }
+    const std::size_t u_keep = u_width - 1;
+    std::size_t u_at = 0;
+    std::size_t u_chars = 0;
+    while (u_at < s_clean.size() && u_chars < u_keep) {
+        u_at += utf8_sequence_length(s_clean, u_at);
+        ++u_chars;
+    }
+    return s_clean.substr(0, u_at) + "…";
+}
+
 }  // namespace filetype::util

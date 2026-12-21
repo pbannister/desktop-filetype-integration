@@ -43,34 +43,13 @@ struct cli_context_o {
     catalog::application_catalog_c o_catalog;
 };
 
-std::string truncate_text(const std::string &s_value, int i_width) {
-    std::string s_clean;
-    bool b_space = false;
-    for (const char c : s_value) {
-        if (std::isspace(static_cast<unsigned char>(c))) {
-            if (!b_space) {
-                s_clean.push_back(' ');
-            }
-            b_space = true;
-        } else {
-            s_clean.push_back(c);
-            b_space = false;
-        }
-    }
-    s_clean = util::trim(s_clean);
-    if (0 <= i_width && static_cast<std::size_t>(i_width) < s_clean.size()) {
-        const std::size_t u_cut = static_cast<std::size_t>(std::max(0, i_width - 1));
-        s_clean = s_clean.substr(0, u_cut) + "…";
-    }
-    return s_clean;
-}
-
 std::string pad_right(const std::string &s_value, int i_width) {
-    const std::string s_truncated = truncate_text(s_value, i_width);
+    const std::string s_truncated = util::truncate_text(s_value, i_width);
     std::string s_result = s_truncated;
     const std::size_t u_target = static_cast<std::size_t>(std::max(0, i_width));
-    if (s_result.size() < u_target) {
-        s_result.append(u_target - s_result.size(), ' ');
+    const std::size_t u_length = util::utf8_length(s_result);
+    if (u_length < u_target) {
+        s_result.append(u_target - u_length, ' ');
     }
     return s_result;
 }
