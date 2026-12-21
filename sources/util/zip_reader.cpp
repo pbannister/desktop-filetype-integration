@@ -217,6 +217,14 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
         s_error = "unsupported compression method";
         return false;
     }
+    const uLong u_initial = ::crc32(0L, Z_NULL, 0);
+    const uLong u_actual =
+        ::crc32(u_initial, reinterpret_cast<const Bytef *>(s_out.data()),
+                static_cast<uInt>(s_out.size()));
+    if (static_cast<std::uint32_t>(u_actual) != o_entry.u_crc32) {
+        s_error = "the member checksum does not match";
+        return false;
+    }
     return true;
 }
 

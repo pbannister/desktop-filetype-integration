@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] verify member checksums in the ZIP reader's extraction path.
-
 ## Recently Completed
+
+* [x] verify member checksums in the ZIP reader's extraction path (2026-12-20):
+    * [x] compare the extracted bytes against the entry CRC-32 and reject a mismatch;
+    * [x] compute valid checksums in the clue fixtures and test both extraction and corruption rejection.
 
 * [x] route the `catalog enrich` alias and update the CLI usage (2026-12-20):
     * [x] dispatch `catalog enrich` before the generic catalog handler and list `catalog-export` and `catalog-enrich` in usage;

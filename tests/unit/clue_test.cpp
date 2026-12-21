@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <unistd.h>
 #include <vector>
+#include <zlib.h>
 
 using namespace filetype;
 
@@ -36,6 +37,12 @@ std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::str
         s_out.push_back(static_cast<char>((u_value >> 16) & 0xff));
         s_out.push_back(static_cast<char>((u_value >> 24) & 0xff));
     };
+    auto crc_of = [](const std::string &s_content) {
+        return static_cast<std::uint32_t>(
+            ::crc32(::crc32(0L, Z_NULL, 0),
+                    reinterpret_cast<const Bytef *>(s_content.data()),
+                    static_cast<uInt>(s_content.size())));
+    };
     for (const auto &o_entry : o_entries) {
         central_o o_item;
         o_item.s_name = o_entry.first;
@@ -47,7 +54,7 @@ std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::str
         append_u16(s_zip, 0);
         append_u16(s_zip, 0);
         append_u16(s_zip, 0);
-        append_u32(s_zip, 0);
+        append_u32(s_zip, crc_of(o_entry.second));
         append_u32(s_zip, static_cast<std::uint32_t>(o_entry.second.size()));
         append_u32(s_zip, static_cast<std::uint32_t>(o_entry.second.size()));
         append_u16(s_zip, static_cast<std::uint16_t>(o_entry.first.size()));
@@ -65,7 +72,7 @@ std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::str
         append_u16(s_zip, 0);
         append_u16(s_zip, 0);
         append_u16(s_zip, 0);
-        append_u32(s_zip, 0);
+        append_u32(s_zip, crc_of(o_item.s_content));
         append_u32(s_zip, static_cast<std::uint32_t>(o_item.s_content.size()));
         append_u32(s_zip, static_cast<std::uint32_t>(o_item.s_content.size()));
         append_u16(s_zip, static_cast<std::uint16_t>(o_item.s_name.size()));
@@ -207,6 +214,13 @@ int main() {
     util::zip_archive_c o_zip;
     std::string s_zip_error;
     EXPECT_TRUE(o_zip.load_bytes(s_good_zip, 10, s_zip_error));
+    const auto *p_good_entry = o_zip.find("a.txt");
+    EXPECT_TRUE(nullptr != p_good_entry);
+    if (nullptr != p_good_entry) {
+        std::string s_extracted;
+        EXPECT_TRUE(o_zip.extract(*p_good_entry, s_extracted, s_zip_error));
+        EXPECT_EQ(std::string("one"), s_extracted);
+    }
     auto find_signature = [](const std::string &s_data, char c_third, char c_fourth) {
         for (std::size_t u_at = 0; u_at + 4 <= s_data.size(); ++u_at) {
             if ('P' == s_data[u_at] && 'K' == s_data[u_at + 1] &&
@@ -231,6 +245,17 @@ int main() {
         put_u16(s_bad_comment, u_central + 32, 0xffff);
         EXPECT_FALSE(o_zip.load_bytes(s_bad_comment, 10, s_zip_error));
         EXPECT_CONTAINS(s_zip_error, "central directory");
+        std::string s_bad_crc = s_good_zip;
+        s_bad_crc[u_central + 16] = static_cast<char>(s_bad_crc[u_central + 16] ^ 0xff);
+        util::zip_archive_c o_bad_crc_zip;
+        EXPECT_TRUE(o_bad_crc_zip.load_bytes(s_bad_crc, 10, s_zip_error));
+        const auto *p_bad_entry = o_bad_crc_zip.find("a.txt");
+        EXPECT_TRUE(nullptr != p_bad_entry);
+        if (nullptr != p_bad_entry) {
+            std::string s_bad_out;
+            EXPECT_FALSE(o_bad_crc_zip.extract(*p_bad_entry, s_bad_out, s_zip_error));
+            EXPECT_CONTAINS(s_zip_error, "checksum");
+        }
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");
