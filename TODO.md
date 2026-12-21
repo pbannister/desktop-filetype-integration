@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] exclude `Hidden=true` desktop entries and let them suppress lower-priority entries with the same desktop ID.
+* [ ] report handler install backup, write, and manifest failures instead of returning success.
+* [ ] validate catalog `handles` fields, handle lists, MIME patterns, and raw extension entries.
+* [ ] report catalog enrichment write failures instead of claiming success.
+* [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
+
 ## Recently Completed
 
 * [x] run test working directories under `tests.out/<test-name>/` (2026-12-21):
