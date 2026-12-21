@@ -2,6 +2,8 @@
 
 ## Open
 
+* [ ] use a workspace-relative CMake source path in VS Code settings.
+
 ## Recently Completed
 
 * [x] trim catalog install hint values when loading (2026-12-21):
