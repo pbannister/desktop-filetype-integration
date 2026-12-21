@@ -109,6 +109,7 @@ int main() {
         "/opt/my app/filetype", {"text/plain"});
     EXPECT_CONTAINS(s_entry, "Exec=\"/opt/my app/filetype\" handle %f\n");
     EXPECT_CONTAINS(s_entry, "TryExec=/opt/my app/filetype\n");
+    EXPECT_CONTAINS(s_entry, "StartupWMClass=filetype\n");
     EXPECT_CONTAINS(s_entry, "MimeType=text/plain;\n");
     const std::string s_escaped_entry =
         integration::desktop_entry_text("/opt/a\\b\nc/filetype", {"text/plain"});

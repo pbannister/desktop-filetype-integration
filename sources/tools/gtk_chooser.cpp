@@ -6,6 +6,7 @@
 #include "identify/file_identifier.h"
 #include "launch/file_launcher.h"
 #include "mime/mime_index.h"
+#include "util/paths.h"
 #include "util/text.h"
 #include "version/version.h"
 
@@ -21,6 +22,9 @@
 
 #ifdef HAVE_GTK4
 #include <gtk/gtk.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/wayland/gdkwayland.h>
+#endif
 #endif
 
 namespace filetype::tools {
@@ -950,6 +954,17 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
     gtk_window_set_default_size(GTK_WINDOW(p_window), 820, 700);
     gtk_window_set_title(GTK_WINDOW(p_window),
                          ("Discover Applications — " + p_state->o_identification.name()).c_str());
+    gtk_window_set_icon_name(GTK_WINDOW(p_window), paths::HANDLER_ICON_NAME);
+#ifdef GDK_WINDOWING_WAYLAND
+    if (GDK_IS_WAYLAND_DISPLAY(gdk_display_get_default())) {
+        gtk_widget_realize(p_window);
+        GdkSurface *p_surface = gtk_native_get_surface(GTK_NATIVE(p_window));
+        if (nullptr != p_surface && GDK_IS_WAYLAND_TOPLEVEL(p_surface)) {
+            gdk_wayland_toplevel_set_application_id(GDK_TOPLEVEL(p_surface),
+                                                    "filetype-handler");
+        }
+    }
+#endif
     auto *p_holder = new std::shared_ptr<chooser_state_o>(p_state);
     g_object_set_data_full(G_OBJECT(p_window), "filetype-state", p_holder, free_state_holder);
     GtkWidget *p_header = gtk_header_bar_new();
@@ -1228,7 +1243,13 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
     g_signal_connect(p_key_controller, "key-pressed", G_CALLBACK(on_key_pressed), p_state.get());
     gtk_widget_add_controller(p_window, p_key_controller);
     if (b_self_test) {
-        std::cerr << "filetype: chooser window built\n";
+        const gchar *s_icon_name = gtk_window_get_icon_name(GTK_WINDOW(p_window));
+        if (nullptr == s_icon_name ||
+            0 != g_strcmp0(s_icon_name, paths::HANDLER_ICON_NAME)) {
+            std::cerr << "filetype: chooser window has no icon\n";
+        } else {
+            std::cerr << "filetype: chooser window built\n";
+        }
         g_timeout_add(500, [](gpointer p_data) -> gboolean {
             auto *p_chooser = static_cast<chooser_state_o *>(p_data);
             GtkApplication *p_application =
