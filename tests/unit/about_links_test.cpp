@@ -217,6 +217,24 @@ int main() {
     EXPECT_CONTAINS(o_no_curl.s_error, "curl is not available");
 
     util::write_text_atomic(s_base + "/cache-file", "not a directory\n");
+    const std::string s_dup_log = s_base + "/dup-calls.txt";
+    util::write_text_atomic(
+        s_fakebin + "/curl",
+        "#!/bin/sh\necho call >> \"$FILETYPE_FAKE_CURL_LOG\"\nprintf '500'\n", 0755);
+    util::write_text_atomic(s_dup_log, "");
+    ::setenv("FILETYPE_FAKE_CURL_LOG", s_dup_log.c_str(), 1);
+    ::setenv("PATH", s_fakebin.c_str(), 1);
+    ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
+    const std::string s_dup_url = about::find_first_available(
+        {"https://example.test/dup", "https://example.test/dup"}, 1.0);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(s_dup_url.empty());
+    EXPECT_EQ(1u, util::read_lines(s_dup_log).size());
+    ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);

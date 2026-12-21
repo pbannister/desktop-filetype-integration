@@ -8,6 +8,7 @@
 #include <chrono>
 #include <ctime>
 #include <future>
+#include <set>
 #include <unistd.h>
 
 namespace filetype::about {
@@ -424,8 +425,9 @@ std::map<std::string, probe_result_o> check_about_urls(
 }
 
 std::string find_first_available(const std::vector<std::string> &o_urls, double d_timeout) {
+    std::set<std::string> o_seen;
     for (const std::string &s_url : o_urls) {
-        if (s_url.empty()) {
+        if (s_url.empty() || !o_seen.insert(s_url).second) {
             continue;
         }
         if (probe_url(s_url, d_timeout).b_ok) {

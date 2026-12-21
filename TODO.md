@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] skip duplicate URLs in About availability checks.
-
 ## Recently Completed
+
+* [x] skip duplicate URLs in About availability checks (2026-12-21):
+    * [x] track seen URLs in `find_first_available` so repeated entries are probed once;
+    * [x] test duplicate failing URLs with a fake curl in the About links unit test.
 
 * [x] normalize XDG path values before use (2026-12-21):
     * [x] normalize absolute `HOME`, XDG home, and XDG directory-list entries so duplicates and trailing slashes collapse;
