@@ -2,7 +2,12 @@
 
 ## Open
 
-No open TODO items.
+* [ ] make the JSON parser reject malformed numbers, unescaped control characters, and invalid UTF-16 surrogate escapes, and serialize non-finite numbers safely.
+* [ ] validate ZIP central-directory and member bounds before reading entries in the clue container reader.
+* [ ] bound catalog enrichment concurrency to `--workers` and reject non-positive worker counts.
+* [ ] reap detached helper processes without leaving zombies and close the output pipe when setup fails.
+* [ ] honor the About probe cache flag and record probe visits in the About history.
+* [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
 
