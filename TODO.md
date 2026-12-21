@@ -2,9 +2,10 @@
 
 ## Open
 
-* [ ] use a workspace-relative CMake source path in VS Code settings.
-
 ## Recently Completed
+
+* [x] use a workspace-relative CMake source path in VS Code settings (2026-12-21):
+    * [x] replace the absolute home path with `${workspaceFolder}/sources` in the committed VS Code configuration.
 
 * [x] trim catalog install hint values when loading (2026-12-21):
     * [x] trim each install hint value while parsing a catalog application;

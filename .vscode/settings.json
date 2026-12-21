@@ -1,4 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/preston/work/gnome-filetype-integration-cpp/sources",
+    "cmake.sourceDirectory": "${workspaceFolder}/sources",
     "python.terminal.useEnvFile": true
 }
