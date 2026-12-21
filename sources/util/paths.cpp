@@ -181,25 +181,27 @@ std::string nautilus_extension_path() {
 
 std::vector<std::string> mimeapps_files() {
     const std::string s_desktop = first_desktop_name();
+    const std::string s_desktop_file =
+        s_desktop.empty() ? "" : util::to_lower(s_desktop) + "-mimeapps.list";
     std::vector<std::string> o_files;
-    std::vector<std::string> o_bases;
-    o_bases.push_back(config_home());
-    o_bases.push_back(data_home());
-    for (const std::string &s_base : config_dirs()) {
-        o_bases.push_back(s_base);
-    }
-    for (const std::string &s_base : o_bases) {
-        if (!s_desktop.empty()) {
-            const std::string s_candidate =
-                s_base + "/" + util::to_lower(s_desktop) + "-mimeapps.list";
-            if (std::find(o_files.begin(), o_files.end(), s_candidate) == o_files.end()) {
-                o_files.push_back(s_candidate);
-            }
-        }
-        const std::string s_candidate = s_base + "/mimeapps.list";
+    auto add_file = [&o_files](const std::string &s_candidate) {
         if (std::find(o_files.begin(), o_files.end(), s_candidate) == o_files.end()) {
             o_files.push_back(s_candidate);
         }
+    };
+    auto add_base = [&add_file, &s_desktop_file](const std::string &s_base) {
+        if (!s_desktop_file.empty()) {
+            add_file(s_base + "/" + s_desktop_file);
+        }
+        add_file(s_base + "/mimeapps.list");
+    };
+    add_base(config_home());
+    for (const std::string &s_directory : config_dirs()) {
+        add_base(s_directory);
+    }
+    add_base(data_home() + "/applications");
+    for (const std::string &s_directory : data_dirs()) {
+        add_base(s_directory + "/applications");
     }
     return o_files;
 }

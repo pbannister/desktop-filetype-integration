@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] search `mimeapps.list` files in the XDG-specified order, including application data directories.
 * [ ] make CLI text truncation and padding UTF-8 aware.
 * [ ] fix `format_size` scaling for exbibyte values and negative sizes.
 * [ ] classify About URLs by host suffix instead of loose substring matches.
 * [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
 
 ## Recently Completed
+
+* [x] search `mimeapps.list` files in XDG order (2026-12-21):
+    * [x] order config home, config directories, data home applications, and data directory applications, including desktop-specific names;
+    * [x] add a path-resolution unit test covering desktop-specific and generic search orders.
 
 * [x] require valid catalog install hints (2026-12-21):
     * [x] reject catalogs with no install hint, an unknown install method, or an empty install value;
