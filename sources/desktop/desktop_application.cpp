@@ -160,6 +160,16 @@ std::string desktop_id_for(const std::string &s_path, const std::string &s_root)
     return util::replace_all(s_relative, "/", "-");
 }
 
+std::string xml_unescape(const std::string &s_text) {
+    std::string s_result = s_text;
+    s_result = util::replace_all(s_result, "&lt;", "<");
+    s_result = util::replace_all(s_result, "&gt;", ">");
+    s_result = util::replace_all(s_result, "&quot;", "\"");
+    s_result = util::replace_all(s_result, "&apos;", "'");
+    s_result = util::replace_all(s_result, "&amp;", "&");
+    return s_result;
+}
+
 std::string local_xml_name(const std::string &s_tag) {
     const std::size_t u_colon = s_tag.rfind(':');
     std::string s_name = (std::string::npos == u_colon) ? s_tag : s_tag.substr(u_colon + 1);
@@ -495,8 +505,8 @@ std::map<std::string, std::string> appstream_homepages() {
                     std::string::npos == s_tag.find('/')) {
                     const std::size_t u_close = s_xml.find("</" + s_name, u_end + 1);
                     if (std::string::npos != u_close) {
-                        const std::string s_text = util::trim(
-                            s_xml.substr(u_end + 1, u_close - u_end - 1));
+                        const std::string s_text = util::trim(xml_unescape(
+                            s_xml.substr(u_end + 1, u_close - u_end - 1)));
                         if ("id" == s_name && s_identifier.empty()) {
                             s_identifier = s_text;
                         } else if ("url" == s_name && s_homepage.empty() &&

@@ -114,6 +114,14 @@ int main() {
     EXPECT_EQ(std::string("/bin/true"), o_entries.at("test-editor.desktop").s_executable);
     EXPECT_EQ(std::string("https://example.org/test-editor"),
               desktop::application_homepage(o_entries.at("test-editor.desktop")));
+    util::write_text_atomic(
+        s_base + "/data/metainfo/test-amp.metainfo.xml",
+        "<?xml version=\"1.0\"?><component><id>test-amp.desktop</id>"
+        "<url type=\"homepage\">https://example.org/?a=1&amp;b=2</url></component>\n");
+    desktop::installed_application_o o_amp;
+    o_amp.s_desktop_id = "test-amp.desktop";
+    EXPECT_EQ(std::string("https://example.org/?a=1&b=2"),
+              desktop::application_homepage(o_amp));
 
     // A Hidden=true override in the user directory suppresses the system entry.
     util::write_text_atomic(s_base + "/data/applications/test-editor.desktop",

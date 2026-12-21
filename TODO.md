@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] decode XML entities in AppStream homepage URLs.
 * [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
 
 ## Recently Completed
+
+* [x] decode XML entities in AppStream homepage URLs (2026-12-21):
+    * [x] unescape the standard XML entities in AppStream id and URL text;
+    * [x] test a homepage URL containing `&amp;` in the desktop application unit test.
 
 * [x] strip query and fragment from the About URL host (2026-12-21):
     * [x] split the authority at `/`, `?`, or `#` and keep only a slash-prefixed path;
