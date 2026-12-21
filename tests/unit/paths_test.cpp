@@ -62,6 +62,10 @@ int main() {
     if (nullptr != p_entry && nullptr != p_entry->pw_dir) {
         EXPECT_EQ(std::string(p_entry->pw_dir), paths::home());
     }
+    ::setenv("HOME", "relative/home", 1);
+    if (nullptr != p_entry && nullptr != p_entry->pw_dir) {
+        EXPECT_EQ(util::path_normalize(p_entry->pw_dir), paths::home());
+    }
     ::setenv("HOME", "/home/tester", 1);
     return filetype_test::finish("paths-test");
 }

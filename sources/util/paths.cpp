@@ -60,8 +60,8 @@ std::string first_desktop_name() {
 
 std::string home() {
     const std::string s_home = environment_value("HOME");
-    if (!s_home.empty()) {
-        return util::path_is_absolute(s_home) ? util::path_normalize(s_home) : s_home;
+    if (!s_home.empty() && util::path_is_absolute(s_home)) {
+        return util::path_normalize(s_home);
     }
     const struct passwd *p_entry = ::getpwuid(::getuid());
     if (nullptr != p_entry && nullptr != p_entry->pw_dir && '\0' != p_entry->pw_dir[0]) {

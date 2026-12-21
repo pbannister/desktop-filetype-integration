@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] ignore a relative `HOME` value and fall back to the password database.
 * [ ] pass an absolute path to the file manager when revealing a relative path.
 
 ## Recently Completed
+
+* [x] ignore a relative `HOME` value and fall back to the password database (2026-12-21):
+    * [x] accept `HOME` only when it is absolute, otherwise resolve the account home directory;
+    * [x] test a relative `HOME` value in the paths unit test.
 
 * [x] remove the trailing blank line from multi-file `identify` output (2026-12-21):
     * [x] end each recommendation and plain identification block with one newline and separate multiple files with a blank line;
