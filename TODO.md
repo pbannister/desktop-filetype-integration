@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject `scan --depth` values below `-1`.
-
 ## Recently Completed
+
+* [x] reject `scan --depth` values below `-1` (2026-12-21):
+    * [x] accept `-1` for unlimited depth and return a usage error for smaller values;
+    * [x] test both values through the command-line test.
 
 * [x] parse bracketed IPv6 hosts in About URLs (2026-12-21):
     * [x] keep a bracketed host intact instead of truncating it at the first colon;

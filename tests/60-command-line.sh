@@ -273,6 +273,9 @@ expect_usage "$FILETYPE" types --mime
 expect_usage "$FILETYPE" types --mime --json
 expect_usage "$FILETYPE" types --ext
 expect_usage "$FILETYPE" types --ext=
+expect_usage "$FILETYPE" scan --depth -2 "$FIXTURES"
+"$FILETYPE" scan --depth -1 --limit 1 "$FIXTURES" >/dev/null \
+    || fail 'scan --depth -1 failed'
 
 echo '60-command-line: ok'
 exit 0

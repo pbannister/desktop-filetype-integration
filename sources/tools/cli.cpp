@@ -690,6 +690,10 @@ int command_scan(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype scan: invalid --depth\n";
         return EXIT_USAGE;
     }
+    if (-1 > i_depth) {
+        std::cerr << "filetype scan: --depth must be -1 or non-negative\n";
+        return EXIT_USAGE;
+    }
     long long i_limit = 0;
     bool b_limit_present = false;
     if (!parse_int_option(o_arguments, "--limit", i_limit, b_limit_present)) {
