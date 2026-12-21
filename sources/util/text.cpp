@@ -117,6 +117,9 @@ std::string basename(const std::string &s_path) {
     while (1 < s_clean.size() && '/' == s_clean.back()) {
         s_clean.pop_back();
     }
+    if ("/" == s_clean) {
+        return "/";
+    }
     const std::size_t u_slash = s_clean.rfind('/');
     if (std::string::npos == u_slash) {
         return s_clean;

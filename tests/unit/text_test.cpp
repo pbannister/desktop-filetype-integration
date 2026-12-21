@@ -27,6 +27,10 @@ int main() {
     EXPECT_TRUE(util::write_text_atomic(s_target, ""));
     EXPECT_EQ(std::string(""), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);
+    EXPECT_EQ(std::string("/"), util::basename("/"));
+    EXPECT_EQ(std::string("/"), util::basename("///"));
+    EXPECT_EQ(std::string("file.txt"), util::basename("/tmp/file.txt"));
+    EXPECT_EQ(std::string(""), util::basename(""));
     EXPECT_EQ(5u, util::utf8_length("héllo"));
     EXPECT_EQ(1u, util::utf8_length("\xf0\x9f\x98\x80"));
     EXPECT_EQ(2u, util::utf8_length("\xff\xfe"));
