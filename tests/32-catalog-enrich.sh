@@ -3,7 +3,7 @@
 # Test catalog homepage enrichment: worker concurrency, usage errors, and
 # writing homepages into the catalog. A fake curl records concurrent workers.
 #
-# Tier: portable (jq and the staged program; the fake curl is on PATH).
+# Tier: tool-gated (jq, flock, and the staged program; the fake curl is on PATH).
 set -eu
 
 DIRECTORY_SCRIPT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -11,6 +11,7 @@ REPOSITORY_ROOT=$(CDPATH= cd -- "$DIRECTORY_SCRIPT/.." && pwd)
 . "$DIRECTORY_SCRIPT/lib/filetype_env.sh"
 . "$DIRECTORY_SCRIPT/lib/test_helpers.sh"
 skip_unless_tool jq
+skip_unless_tool flock
 
 filetype_sandbox
 trap filetype_cleanup EXIT HUP INT TERM
@@ -34,9 +35,8 @@ done
 id=${url##*/}
 state=${FILETYPE_FAKE_CURL_STATE:?}
 : > "$state/requests/$$"
-while ! mkdir "$state/lock" 2>/dev/null; do
-    sleep 0.01
-done
+exec 9>> "$state/lock"
+flock 9
 touch "$state/active/$$"
 count=$(find "$state/active" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
 maximum=0
@@ -46,13 +46,11 @@ fi
 if [ "$count" -gt "$maximum" ]; then
     echo "$count" > "$state/max"
 fi
-rmdir "$state/lock"
+flock -u 9
 sleep 0.3
-while ! mkdir "$state/lock" 2>/dev/null; do
-    sleep 0.01
-done
+flock 9
 rm -f "$state/active/$$"
-rmdir "$state/lock"
+flock -u 9
 printf '"homepage":"https://example.org/%s"\n' "$id"
 SH
 chmod 755 "$DIRECTORY_FAKEBIN/curl"
