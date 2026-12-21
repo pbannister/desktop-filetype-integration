@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] expand `~` in `catalog-enrich --catalog` paths.
 * [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
 
 ## Recently Completed
+
+* [x] expand `~` in `catalog-enrich --catalog` paths (2026-12-21):
+    * [x] expand a leading `~` in the resolved catalog path before reading or reporting it;
+    * [x] test a quoted `~/...` catalog path in the enrichment test.
 
 * [x] strip a trailing dot from About URL hosts (2026-12-21):
     * [x] remove one trailing dot from a parsed host so absolute domain names match categories and labels;

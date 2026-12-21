@@ -160,5 +160,11 @@ JSON
     fi
 fi
 
+printf '{"schema": 1, "applications": []}\n' > "$HOME/tilde-catalog.json"
+"$FILETYPE" catalog-enrich --catalog "~/tilde-catalog.json" --dry-run --json \
+    > "$DIRECTORY_TEST/tilde.json" || fail 'catalog-enrich with a ~ path failed'
+jq -e '.dry_run == true and .candidates == 0 and (.path | endswith("/tilde-catalog.json"))' \
+    "$DIRECTORY_TEST/tilde.json" >/dev/null || fail 'the ~ catalog path was not expanded'
+
 echo '32-catalog-enrich: ok'
 exit 0

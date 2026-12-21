@@ -1486,6 +1486,9 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
             }
         }
     }
+    if (!s_catalog.empty()) {
+        s_catalog = util::expand_user(s_catalog);
+    }
     if (s_catalog.empty()) {
         std::cerr << "filetype catalog-enrich: no catalog file; pass --catalog PATH\n";
         return EXIT_FAILURE;
