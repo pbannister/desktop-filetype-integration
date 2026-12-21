@@ -1109,7 +1109,10 @@ int command_about_history(const std::vector<std::string> &o_arguments) {
         json::value_c o_history = json::value_c::make_object();
         o_history.set_member("version", json::value_c::make_int(1));
         o_history.set_member("sites", json::value_c::make_object());
-        about::save_history(o_history);
+        if (!about::save_history(o_history)) {
+            std::cerr << "filetype about-history: cannot write " << about::state_path() << "\n";
+            return EXIT_FAILURE;
+        }
         if (b_json) {
             json::value_c o_document = json::value_c::make_object();
             o_document.set_member("cleared", json::value_c::make_boolean(true));

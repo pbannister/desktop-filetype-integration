@@ -251,8 +251,8 @@ json::value_c load_history() {
     return o_history;
 }
 
-void save_history(const json::value_c &o_history) {
-    util::write_text_atomic(state_path(), o_history.to_text() + "\n");
+bool save_history(const json::value_c &o_history) {
+    return util::write_text_atomic(state_path(), o_history.to_text() + "\n");
 }
 
 std::vector<json::value_c> history_entries() {

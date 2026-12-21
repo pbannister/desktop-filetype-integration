@@ -207,6 +207,15 @@ jq -e '.schema == 1 and (.history | type) == "array" and (.path | endswith("abou
     || fail 'about-history --clear failed'
 jq -e '.cleared == true and .history == []' "$DIRECTORY_TEST/about-clear.json" >/dev/null \
     || fail 'the cleared About history document is wrong'
+printf 'not a directory\n' > "$DIRECTORY_TEST/cache-file"
+set +e
+XDG_CACHE_HOME="$DIRECTORY_TEST/cache-file" "$FILETYPE" about-history --clear \
+    > "$DIRECTORY_TEST/about-clear-fail.out" 2>&1
+status=$?
+set -e
+[ "$status" -eq 1 ] || fail "about-history --clear failure exited $status, expected 1"
+grep -q 'cannot write' "$DIRECTORY_TEST/about-clear-fail.out" \
+    || fail 'the About history write failure was not reported'
 
 # 10. Doctor reports machine checks without failing on warnings.
 "$FILETYPE" doctor --json > "$DIRECTORY_TEST/doctor.json" || fail 'doctor failed'

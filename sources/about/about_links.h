@@ -34,7 +34,7 @@ std::vector<std::pair<std::string, std::vector<about_link_o>>> group_links(
     const std::vector<about_link_o> &o_links);
 std::string state_path();
 json::value_c load_history();
-void save_history(const json::value_c &o_history);
+bool save_history(const json::value_c &o_history);
 std::vector<json::value_c> history_entries();
 
 probe_result_o probe_url(const std::string &s_url, double d_timeout = 4.0,

@@ -152,7 +152,12 @@ int main() {
     json::value_c o_empty = json::value_c::make_object();
     o_empty.set_member("version", json::value_c::make_int(1));
     o_empty.set_member("sites", json::value_c::make_object());
-    about::save_history(o_empty);
+    EXPECT_TRUE(about::save_history(o_empty));
     EXPECT_TRUE(about::history_entries().empty());
+
+    util::write_text_atomic(s_base + "/cache-file", "not a directory\n");
+    ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
+    EXPECT_FALSE(about::save_history(o_empty));
+    ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
     return filetype_test::finish("about-links-test");
 }

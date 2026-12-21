@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] report About history save failures when clearing history.
 * [ ] strip query and fragment from the URL host in About URL parsing.
 * [ ] decode XML entities in AppStream homepage URLs.
 * [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
 
 ## Recently Completed
+
+* [x] report About history save failures when clearing history (2026-12-21):
+    * [x] return the write result from `save_history` and make `about-history --clear` fail with a message when the history cannot be written;
+    * [x] test the failure through the About links unit test and the command-line test.
 
 * [x] create `write_text_atomic` temporary files exclusively (2026-12-21):
     * [x] open the temporary file with `O_EXCL` and `O_NOFOLLOW`, reject a zero-length write, and check `fchmod` and `close`;
