@@ -9,6 +9,7 @@
 #include <regex>
 #include <set>
 #include <stdexcept>
+#include <sys/stat.h>
 #include <thread>
 #include <vector>
 
@@ -204,7 +205,12 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             o_new_applications.append_item(o_entry);
         }
         o_document.set_member("applications", o_new_applications);
-        if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n")) {
+        unsigned int u_mode = 0644;
+        struct stat o_status;
+        if (0 == ::stat(s_catalog_path.c_str(), &o_status)) {
+            u_mode = static_cast<unsigned int>(o_status.st_mode & 0777);
+        }
+        if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n", u_mode)) {
             throw std::runtime_error("cannot write catalog " + s_catalog_path);
         }
     }

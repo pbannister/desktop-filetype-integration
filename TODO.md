@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] preserve the catalog file mode during enrichment writes.
 * [ ] remove the trailing blank line from multi-file `identify` output.
 * [ ] ignore a relative `HOME` value and fall back to the password database.
 * [ ] pass an absolute path to the file manager when revealing a relative path.
 
 ## Recently Completed
+
+* [x] preserve the catalog file mode during enrichment writes (2026-12-21):
+    * [x] pass the existing catalog file mode to the atomic write;
+    * [x] test a 0600 catalog keeps its mode after enrichment in the enrichment test.
 
 * [x] scan XML tags past `>` characters inside quoted attribute values (2026-12-21):
     * [x] find tag ends while skipping quoted attribute values in the AppStream and MIME package parsers;

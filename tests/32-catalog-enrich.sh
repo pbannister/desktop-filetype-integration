@@ -121,9 +121,12 @@ set -e
 
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
+chmod 600 "$FILE_CATALOG"
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
     --workers 6 --json > "$DIRECTORY_TEST/report-write.json" \
     || fail 'catalog-enrich write failed'
+[ "$(stat -c '%a' "$FILE_CATALOG")" = "600" ] \
+    || fail 'the catalog file mode changed during enrichment'
 jq -e '.dry_run == false and .found == 6' "$DIRECTORY_TEST/report-write.json" >/dev/null \
     || fail 'the write report is wrong'
 jq -e '.applications[] | select(.id == "org.example.App1") |
