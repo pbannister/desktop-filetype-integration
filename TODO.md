@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] omit query and fragment text from About link labels.
 * [ ] reject combined `--mime` and `--ext` options in `types`.
 
 ## Recently Completed
+
+* [x] omit query and fragment text from About link labels (2026-12-21):
+    * [x] truncate the parsed path before `?` or `#` before trimming trailing slashes;
+    * [x] test path, root, query, and fragment labels in the About links unit test.
 
 * [x] include the byte offset in JSON trailing-content errors (2026-12-21):
     * [x] report the reader position in the trailing-content parse error;

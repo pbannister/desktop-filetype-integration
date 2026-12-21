@@ -219,6 +219,10 @@ std::string link_label(const std::string &s_url) {
         s_host = s_host.substr(4);
     }
     std::string s_path = o_parts.s_path;
+    const std::size_t u_end = s_path.find_first_of("?#");
+    if (std::string::npos != u_end) {
+        s_path = s_path.substr(0, u_end);
+    }
     while (!s_path.empty() && '/' == s_path.back()) {
         s_path.pop_back();
     }
