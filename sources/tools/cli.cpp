@@ -1554,7 +1554,7 @@ int command_catalog_export(const std::vector<std::string> &o_arguments) {
 void print_usage() {
     std::cout << "usage: filetype [--json] [--version] <command> [arguments]\n";
     std::cout << "commands: identify apps open choose handle scan handler catalog "
-                 "about-history types doctor version\n";
+                 "about-history types doctor version catalog-export catalog-enrich\n";
 }
 
 }  // namespace
@@ -1623,6 +1623,11 @@ int run_cli(int i_argc, char **p_argv) {
             return command_handler(o_rest);
         }
         if ("catalog" == s_command) {
+            if (!o_rest.empty() && "enrich" == o_rest[0]) {
+                const std::vector<std::string> o_enrich_arguments(o_rest.begin() + 1,
+                                                                  o_rest.end());
+                return command_catalog_enrich(o_enrich_arguments);
+            }
             return command_catalog(o_rest);
         }
         if ("about-history" == s_command) {
@@ -1635,9 +1640,6 @@ int run_cli(int i_argc, char **p_argv) {
             return command_catalog_export(o_rest);
         }
         if ("catalog-enrich" == s_command) {
-            return command_catalog_enrich(o_rest);
-        }
-        if ("catalog" == s_command && !o_rest.empty() && "enrich" == o_rest[0]) {
             return command_catalog_enrich(o_rest);
         }
         if ("doctor" == s_command) {

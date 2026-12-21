@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] route the `catalog enrich` alias and list the catalog helper commands in the CLI usage.
 * [ ] verify member checksums in the ZIP reader's extraction path.
 
 ## Recently Completed
+
+* [x] route the `catalog enrich` alias and update the CLI usage (2026-12-20):
+    * [x] dispatch `catalog enrich` before the generic catalog handler and list `catalog-export` and `catalog-enrich` in usage;
+    * [x] test the alias report and the usage output through the command-line test.
 
 * [x] honor the `--` end-of-options marker in CLI parsing (2026-12-20):
     * [x] stop flag and option lookup at `--` and keep dash-prefixed operands in positional parsing;

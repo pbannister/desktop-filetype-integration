@@ -158,7 +158,26 @@ jq -e 'any(.applications[]; .id == "org.gimp.GIMP")' "$DIRECTORY_TEST/search.jso
 "$FILETYPE" catalog show org.gimp.GIMP | grep -q 'Raster image editor' \
     || fail 'catalog show did not print the purpose'
 
-# 9.1 The About history is inspectable and clearable.
+# 9.1 The catalog enrich alias and usage list the catalog helper commands.
+cat > "$DIRECTORY_TEST/empty-catalog.json" <<'JSON'
+{"schema": 1, "applications": []}
+JSON
+"$FILETYPE" catalog enrich --catalog "$DIRECTORY_TEST/empty-catalog.json" --dry-run --json \
+    > "$DIRECTORY_TEST/enrich-alias.json" || fail 'catalog enrich alias failed'
+jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
+    "$DIRECTORY_TEST/enrich-alias.json" >/dev/null \
+    || fail 'the catalog enrich alias report is wrong'
+set +e
+usage_output=$("$FILETYPE" 2>&1)
+usage_status=$?
+set -e
+[ "$usage_status" -eq 2 ] || fail "usage exited $usage_status, expected 2"
+printf '%s\n' "$usage_output" | grep -q 'catalog-enrich' \
+    || fail 'usage omits catalog-enrich'
+printf '%s\n' "$usage_output" | grep -q 'catalog-export' \
+    || fail 'usage omits catalog-export'
+
+# 9.2 The About history is inspectable and clearable.
 "$FILETYPE" about-history --json > "$DIRECTORY_TEST/about-history.json" \
     || fail 'about-history --json failed'
 jq -e '.schema == 1 and (.history | type) == "array" and (.path | endswith("about-sites.json"))' \
