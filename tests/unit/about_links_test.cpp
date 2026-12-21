@@ -193,6 +193,19 @@ int main() {
     }
     EXPECT_TRUE(b_timeout_one);
 
+    const std::string s_emptybin = s_base + "/emptybin";
+    util::write_text_atomic(s_emptybin + "/.keep", "");
+    ::setenv("PATH", s_emptybin.c_str(), 1);
+    const about::probe_result_o o_no_curl =
+        about::probe_url("https://example.test/nocurl", 1.0, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_FALSE(o_no_curl.b_ok);
+    EXPECT_CONTAINS(o_no_curl.s_error, "curl is not available");
+
     util::write_text_atomic(s_base + "/cache-file", "not a directory\n");
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));

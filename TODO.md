@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] preserve curl failure messages in About probe errors.
 * [ ] fail uninstall and keep the manifest when a backup cannot be restored.
 * [ ] reject conflicting CLI flags for `identify` and `open`.
 * [ ] require `xdg-open` before offering a download install command.
 * [ ] reject non-regular files in the bounded ZIP loader.
 
 ## Recently Completed
+
+* [x] preserve curl failure messages in About probe errors (2026-12-21):
+    * [x] keep the message after the status line when curl fails with status zero instead of replacing it with `HTTP status 0`;
+    * [x] test a missing curl reports `curl is not available` in the About links unit test.
 
 * [x] fall back to the account home directory when `HOME` is unset (2026-12-21):
     * [x] resolve the home directory from the password database when `HOME` is empty or absent;

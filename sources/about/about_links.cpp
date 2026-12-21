@@ -120,34 +120,37 @@ probe_result_o probe_internal(const std::string &s_url, double d_timeout) {
         o_result.s_error = "not an HTTP(S) URL";
         return o_result;
     }
-    std::string s_response = probe_via_curl(s_url, "HEAD", d_timeout);
     int i_status = 0;
-    const std::size_t u_newline = s_response.find('\n');
-    if (std::string::npos != u_newline) {
+    std::string s_message;
+    auto parse_response = [&i_status, &s_message](const std::string &s_response) {
+        const std::size_t u_newline = s_response.find('\n');
+        if (std::string::npos == u_newline) {
+            i_status = 0;
+            s_message.clear();
+            return;
+        }
         try {
             i_status = std::stoi(s_response.substr(0, u_newline));
         } catch (...) {
             i_status = 0;
         }
-    }
+        s_message = util::trim(s_response.substr(u_newline + 1));
+    };
+    std::string s_response = probe_via_curl(s_url, "HEAD", d_timeout);
+    parse_response(s_response);
     bool b_ok = 200 <= i_status && 400 > i_status;
     if (!b_ok && (0 == i_status || 400 == i_status || 403 == i_status || 405 == i_status ||
                   501 == i_status)) {
         s_response = probe_via_curl(s_url, "GET", d_timeout);
-        const std::size_t u_second = s_response.find('\n');
-        if (std::string::npos != u_second) {
-            try {
-                i_status = std::stoi(s_response.substr(0, u_second));
-            } catch (...) {
-                i_status = 0;
-            }
-        }
+        parse_response(s_response);
         b_ok = 200 <= i_status && 400 > i_status;
     }
     o_result.b_ok = b_ok;
     o_result.i_status = i_status;
     if (!b_ok) {
-        o_result.s_error = "HTTP status " + std::to_string(i_status);
+        o_result.s_error = (0 == i_status && !s_message.empty())
+                               ? s_message
+                               : ("HTTP status " + std::to_string(i_status));
     }
     return o_result;
 }
