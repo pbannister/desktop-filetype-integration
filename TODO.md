@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] identify FIFOs and other special files without invoking libmagic.
+* [ ] parse quoted `env -S` shebang interpreters.
+* [ ] include the byte offset in JSON trailing-content errors.
+* [ ] omit query and fragment text from About link labels.
+* [ ] reject combined `--mime` and `--ext` options in `types`.
+
 ## Recently Completed
 
 * [x] support inline `env --split-string=...` desktop commands (2026-12-21):
