@@ -1354,6 +1354,10 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: invalid --workers\n";
         return EXIT_USAGE;
     }
+    if (1 > i_workers) {
+        std::cerr << "filetype catalog-enrich: --workers must be a positive integer\n";
+        return EXIT_USAGE;
+    }
     if (!b_catalog_present) {
         const char *s_env = std::getenv("FILETYPE_CATALOG_FILE");
         if (nullptr != s_env && '\0' != s_env[0]) {

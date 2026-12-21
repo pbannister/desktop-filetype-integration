@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] bound catalog enrichment concurrency to `--workers` and reject non-positive worker counts.
 * [ ] reap detached helper processes without leaving zombies and close the output pipe when setup fails.
 * [ ] honor the About probe cache flag and record probe visits in the About history.
 * [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
+
+* [x] bound catalog enrichment concurrency to `--workers` (2026-12-20):
+    * [x] replace the unbounded futures with a fixed worker pool sized to `--workers` and the request count;
+    * [x] reject non-positive worker counts with a usage error and test concurrency, dry runs, and catalog writes.
 
 * [x] validate ZIP central-directory and member bounds before reading entries (2026-12-20):
     * [x] require every central-directory record and its extra and comment fields to fit inside the declared directory;

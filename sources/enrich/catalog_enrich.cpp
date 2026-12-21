@@ -4,11 +4,12 @@
 #include "util/text.h"
 
 #include <algorithm>
-#include <future>
+#include <atomic>
 #include <map>
 #include <regex>
 #include <set>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 namespace filetype::enrich {
@@ -115,7 +116,6 @@ std::string extract_flathub_homepage(const std::string &s_html) {
 
 json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
                              int i_workers, bool b_dry_run) {
-    (void)i_workers;
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
@@ -149,20 +149,41 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
         o_ids.push_back(o_entry.string_or("id"));
         o_urls.push_back(std::string(s_url_prefix) + url_quote_all(s_token));
     }
-    std::vector<std::future<std::pair<std::string, std::string>>> o_futures;
-    for (std::size_t u_index = 0; u_index < o_urls.size(); ++u_index) {
-        o_futures.push_back(std::async(std::launch::async, [this_url = o_urls[u_index],
-                                                            b_debian]() {
-            const std::string s_html = fetch_url(this_url);
-            return std::make_pair(this_url,
+    int i_worker_count = 0;
+    if (!o_urls.empty()) {
+        i_worker_count = 1;
+        if (0 < i_workers && i_workers < static_cast<int>(o_urls.size())) {
+            i_worker_count = i_workers;
+        } else if (0 < i_workers) {
+            i_worker_count = static_cast<int>(o_urls.size());
+        }
+    }
+    std::vector<std::pair<std::string, std::string>> o_results(o_urls.size());
+    std::atomic<std::size_t> u_next{0};
+    auto worker = [&]() {
+        for (;;) {
+            const std::size_t u_index = u_next.fetch_add(1);
+            if (u_index >= o_urls.size()) {
+                break;
+            }
+            const std::string s_html = fetch_url(o_urls[u_index]);
+            o_results[u_index] = {o_urls[u_index],
                                   b_debian ? extract_debian_homepage(s_html)
-                                           : extract_flathub_homepage(s_html));
-        }));
+                                           : extract_flathub_homepage(s_html)};
+        }
+    };
+    std::vector<std::thread> o_threads;
+    o_threads.reserve(static_cast<std::size_t>(i_worker_count));
+    for (int i_index = 0; i_index < i_worker_count; ++i_index) {
+        o_threads.emplace_back(worker);
+    }
+    for (std::thread &o_thread : o_threads) {
+        o_thread.join();
     }
     std::map<std::string, std::string> o_found;
     std::vector<std::string> o_failed;
-    for (std::size_t u_index = 0; u_index < o_futures.size(); ++u_index) {
-        const std::string s_homepage = o_futures[u_index].get().second;
+    for (std::size_t u_index = 0; u_index < o_results.size(); ++u_index) {
+        const std::string &s_homepage = o_results[u_index].second;
         if (!s_homepage.empty()) {
             o_found[o_ids[u_index]] = s_homepage;
         } else {
