@@ -81,6 +81,9 @@ url_parts_o parse_url(const std::string &s_url) {
             o_parts.s_host = o_parts.s_host.substr(0, u_colon);
         }
     }
+    if (1 < o_parts.s_host.size() && '.' == o_parts.s_host.back()) {
+        o_parts.s_host.pop_back();
+    }
     if (std::string::npos != u_slash && '/' == s_rest[u_slash]) {
         o_parts.s_path = s_rest.substr(u_slash);
     }

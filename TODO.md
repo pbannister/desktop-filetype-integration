@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] strip a trailing dot from About URL hosts.
 * [ ] expand `~` in `catalog-enrich --catalog` paths.
 * [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
 
 ## Recently Completed
+
+* [x] strip a trailing dot from About URL hosts (2026-12-21):
+    * [x] remove one trailing dot from a parsed host so absolute domain names match categories and labels;
+    * [x] test trailing-dot hosts in the About links unit test.
 
 * [x] escape control characters when quoting desktop `Exec` arguments (2026-12-21):
     * [x] quote and escape newline, carriage return, and tab characters as desktop escape sequences;

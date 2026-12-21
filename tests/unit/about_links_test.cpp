@@ -58,6 +58,10 @@ int main() {
     EXPECT_EQ(std::string("example.org/path"),
               about::link_label("https://www.example.org/path/?x=1#top"));
     EXPECT_EQ(std::string("example.org"), about::link_label("https://www.example.org/?x=1"));
+    EXPECT_EQ(std::string("Repository"),
+              about::category_for_url("https://github.com./pbannister/x"));
+    EXPECT_EQ(std::string("example.org/path"),
+              about::link_label("https://www.example.org./path"));
 
     // Enrichment extractors.
     EXPECT_EQ(std::string("https://example.org/deb"),
