@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] ignore XML comments when parsing MIME package files.
 * [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
 
 ## Recently Completed
+
+* [x] ignore XML comments when parsing MIME package files (2026-12-21):
+    * [x] strip XML comments before scanning package files for MIME type declarations;
+    * [x] test a commented-out `mime-type` element is not loaded in the MIME index unit test.
 
 * [x] match XML attribute names exactly in AppStream homepage parsing (2026-12-21):
     * [x] parse tag attributes by name instead of searching for an attribute substring;

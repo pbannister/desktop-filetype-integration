@@ -72,6 +72,25 @@ const std::vector<template_type_o> AI_MODEL_TYPES = {
     {"application/x-pytorch", "PyTorch model", {"pth"}},
     {"application/x-torch-checkpoint", "PyTorch checkpoint", {"ckpt"}}};
 
+std::string strip_xml_comments(const std::string &s_text) {
+    std::string s_result;
+    std::size_t u_at = 0;
+    while (u_at < s_text.size()) {
+        const std::size_t u_open = s_text.find("<!--", u_at);
+        if (std::string::npos == u_open) {
+            s_result.append(s_text, u_at, s_text.size() - u_at);
+            break;
+        }
+        s_result.append(s_text, u_at, u_open - u_at);
+        const std::size_t u_close = s_text.find("-->", u_open + 4);
+        if (std::string::npos == u_close) {
+            break;
+        }
+        u_at = u_close + 3;
+    }
+    return s_result;
+}
+
 std::string local_name(const std::string &s_tag) {
     const std::size_t u_colon = s_tag.rfind(':');
     return (std::string::npos == u_colon) ? s_tag : s_tag.substr(u_colon + 1);
@@ -431,10 +450,11 @@ void type_index_c::load_packages(const std::vector<std::string> &o_directories) 
         for (const std::string &s_path : o_files) {
             record_source(s_path);
             bool b_ok = false;
-            const std::string s_xml = util::read_text_file(s_path, b_ok);
+            const std::string s_xml_raw = util::read_text_file(s_path, b_ok);
             if (!b_ok) {
                 continue;
             }
+            const std::string s_xml = strip_xml_comments(s_xml_raw);
             std::size_t u_at = 0;
             while (true) {
                 const std::string s_tag = "<mime-type";

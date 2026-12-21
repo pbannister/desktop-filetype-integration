@@ -50,6 +50,9 @@ int main() {
           "  <mime-type-extra type=\"application/x-bogus\">\n"
           "    <comment>Not a MIME type</comment>\n"
           "  </mime-type-extra>\n"
+          "  <!-- <mime-type type=\"application/x-commented\">\n"
+          "    <comment>Ignored</comment>\n"
+          "  </mime-type> -->\n"
           "  <mime-type type=\"image/png\">\n"
           "    <comment>PNG image</comment>\n"
           "    <icon name=\"image-png\"/>\n"
@@ -76,6 +79,7 @@ int main() {
         type_index_c::load_from({s_first, s_second}, {s_first + "/mime.types"});
     EXPECT_TRUE(o_index.type_count() >= 8u);
     EXPECT_TRUE(o_index.types().count("application/x-bogus") == 0);
+    EXPECT_TRUE(o_index.types().count("application/x-commented") == 0);
     const auto o_png = o_index.lookup_extension("photo.png");
     EXPECT_FALSE(o_png.empty());
     if (!o_png.empty()) {
