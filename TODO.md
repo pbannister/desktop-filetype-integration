@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] reject malformed `--mime` values in `apps` and `types`.
 * [ ] preserve existing file modes in `mimeapps.list` edits and backup restore.
 * [ ] normalize XDG path values before use.
 * [ ] skip duplicate URLs in About availability checks.
 
 ## Recently Completed
+
+* [x] reject malformed `--mime` values in `apps` and `types` (2026-12-21):
+    * [x] validate the MIME syntax with `is_valid_mime` before use and return a usage error on failure;
+    * [x] test a malformed MIME value through both command-line commands.
 
 * [x] honor `--installed-only` in JSON application listings (2026-12-21):
     * [x] clear the available application list in the JSON document when `--installed-only` is set;

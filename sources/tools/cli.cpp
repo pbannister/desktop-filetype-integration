@@ -325,6 +325,10 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype apps: --mime requires a MIME type\n";
         return EXIT_USAGE;
     }
+    if (b_has_mime && !mime::is_valid_mime(s_mime_option)) {
+        std::cerr << "filetype apps: invalid MIME type " << s_mime_option << "\n";
+        return EXIT_USAGE;
+    }
     std::string s_path;
     bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
@@ -1189,6 +1193,10 @@ int command_types(const std::vector<std::string> &o_arguments) {
     }
     if (b_mime_present && (s_mime.empty() || util::starts_with(s_mime, "-"))) {
         std::cerr << "filetype types: --mime requires a MIME type\n";
+        return EXIT_USAGE;
+    }
+    if (b_mime_present && !mime::is_valid_mime(s_mime)) {
+        std::cerr << "filetype types: invalid MIME type " << s_mime << "\n";
         return EXIT_USAGE;
     }
     if (b_ext_present && (s_extension.empty() || util::starts_with(s_extension, "-"))) {

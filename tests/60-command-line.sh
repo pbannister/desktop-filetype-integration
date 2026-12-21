@@ -283,6 +283,8 @@ expect_usage() {
 }
 expect_usage "$FILETYPE" apps --mime --json
 expect_usage "$FILETYPE" apps --mime= --json
+expect_usage "$FILETYPE" apps --mime not-a-mime --json
+expect_usage "$FILETYPE" types --mime not-a-mime
 expect_usage "$FILETYPE" open --app --print "$FIXTURES/sample.txt"
 expect_usage "$FILETYPE" open --app= --print "$FIXTURES/sample.txt"
 expect_usage "$FILETYPE" types --mime
