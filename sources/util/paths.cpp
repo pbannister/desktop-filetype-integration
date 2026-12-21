@@ -32,8 +32,9 @@ std::vector<std::string> absolute_environment_paths(const char *s_name,
         if (!util::path_is_absolute(s_path)) {
             continue;
         }
-        if (std::find(o_result.begin(), o_result.end(), s_path) == o_result.end()) {
-            o_result.push_back(s_path);
+        const std::string s_normalized = util::path_normalize(s_path);
+        if (std::find(o_result.begin(), o_result.end(), s_normalized) == o_result.end()) {
+            o_result.push_back(s_normalized);
         }
     }
     return o_result;
@@ -44,7 +45,7 @@ std::string xdg_home(const char *s_variable, const std::string &s_fallback) {
     if (!s_value.empty()) {
         const std::string s_path = util::expand_user(s_value);
         if (util::path_is_absolute(s_path)) {
-            return s_path;
+            return util::path_normalize(s_path);
         }
     }
     return home() + "/" + s_fallback;
@@ -60,11 +61,11 @@ std::string first_desktop_name() {
 std::string home() {
     const std::string s_home = environment_value("HOME");
     if (!s_home.empty()) {
-        return s_home;
+        return util::path_is_absolute(s_home) ? util::path_normalize(s_home) : s_home;
     }
     const struct passwd *p_entry = ::getpwuid(::getuid());
     if (nullptr != p_entry && nullptr != p_entry->pw_dir && '\0' != p_entry->pw_dir[0]) {
-        return p_entry->pw_dir;
+        return util::path_normalize(p_entry->pw_dir);
     }
     return "/";
 }

@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] normalize XDG path values before use.
 * [ ] skip duplicate URLs in About availability checks.
 
 ## Recently Completed
+
+* [x] normalize XDG path values before use (2026-12-21):
+    * [x] normalize absolute `HOME`, XDG home, and XDG directory-list entries so duplicates and trailing slashes collapse;
+    * [x] test trailing slashes and duplicate directory entries in the paths unit test.
 
 * [x] preserve existing file modes in `mimeapps.list` edits and backup restore (2026-12-21):
     * [x] reuse the existing file mode for mimeapps writes, backup copies, and restored backups;

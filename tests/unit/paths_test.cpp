@@ -39,6 +39,20 @@ int main() {
         "/usr/local/share/applications/mimeapps.list\n"
         "/usr/share/applications/mimeapps.list";
     EXPECT_EQ(s_generic, util::join(paths::mimeapps_files(), "\n"));
+    ::setenv("HOME", "/home/tester/", 1);
+    ::setenv("XDG_CONFIG_HOME", "/cfg/", 1);
+    ::setenv("XDG_CONFIG_DIRS", "/xdgconfig1/:/xdgconfig1", 1);
+    ::setenv("XDG_DATA_HOME", "/data/", 1);
+    ::setenv("XDG_DATA_DIRS", "/usr/local/share/:/usr/share/:/usr/share", 1);
+    EXPECT_EQ(std::string("/home/tester"), paths::home());
+    EXPECT_EQ(std::string("/data"), paths::data_home());
+    EXPECT_EQ(std::string("/cfg/mimeapps.list\n"
+                          "/xdgconfig1/mimeapps.list\n"
+                          "/data/applications/mimeapps.list\n"
+                          "/usr/local/share/applications/mimeapps.list\n"
+                          "/usr/share/applications/mimeapps.list"),
+              util::join(paths::mimeapps_files(), "\n"));
+    ::setenv("HOME", "/home/tester", 1);
     EXPECT_EQ(std::string("/home/tester"), paths::home());
     ::unsetenv("HOME");
     const struct passwd *p_entry = ::getpwuid(::getuid());
