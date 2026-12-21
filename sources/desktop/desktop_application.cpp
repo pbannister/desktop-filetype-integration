@@ -15,8 +15,53 @@ namespace filetype::desktop {
 
 namespace {
 
+std::vector<std::string> locale_candidates() {
+    const char *p_locale = std::getenv("LC_ALL");
+    if (nullptr == p_locale || '\0' == p_locale[0]) {
+        p_locale = std::getenv("LC_MESSAGES");
+    }
+    if (nullptr == p_locale || '\0' == p_locale[0]) {
+        p_locale = std::getenv("LANG");
+    }
+    std::string s_locale = (nullptr == p_locale) ? "" : p_locale;
+    const std::size_t u_dot = s_locale.find('.');
+    if (std::string::npos != u_dot) {
+        s_locale = s_locale.substr(0, u_dot);
+    }
+    const std::size_t u_at = s_locale.find('@');
+    const std::string s_base =
+        (std::string::npos == u_at) ? s_locale : s_locale.substr(0, u_at);
+    const std::string s_modifier =
+        (std::string::npos == u_at) ? "" : s_locale.substr(u_at + 1);
+    if (s_base.empty() || "c" == util::to_lower(s_base) ||
+        "posix" == util::to_lower(s_base)) {
+        return {};
+    }
+    const std::size_t u_underscore = s_base.find('_');
+    const std::string s_language =
+        (std::string::npos == u_underscore) ? s_base : s_base.substr(0, u_underscore);
+    std::vector<std::string> o_candidates;
+    if (!s_modifier.empty()) {
+        o_candidates.push_back(s_base + "@" + s_modifier);
+    }
+    o_candidates.push_back(s_base);
+    if (!s_modifier.empty() && s_language != s_base) {
+        o_candidates.push_back(s_language + "@" + s_modifier);
+    }
+    if (s_language != s_base) {
+        o_candidates.push_back(s_language);
+    }
+    return o_candidates;
+}
+
 std::string localized(const std::map<std::string, std::string> &o_values,
                       const std::string &s_key) {
+    for (const std::string &s_candidate : locale_candidates()) {
+        auto o_value = o_values.find(s_key + "[" + s_candidate + "]");
+        if (o_value != o_values.end()) {
+            return o_value->second;
+        }
+    }
     auto o_value = o_values.find(s_key);
     if (o_value != o_values.end()) {
         return o_value->second;

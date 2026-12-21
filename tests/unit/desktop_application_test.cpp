@@ -155,5 +155,29 @@ int main() {
     o_alias_defaults.o_defaults["application/x-pdf"] = "missing-viewer.desktop";
     const desktop::application_index_c o_alias_apps(o_index, o_entries, o_alias_defaults, false);
     EXPECT_EQ(std::string("missing-viewer.desktop"), o_alias_apps.default_id_for("application/pdf"));
+
+    // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
+    const std::string s_locale_xdg = s_base + "/locale-xdg";
+    util::write_text_atomic(
+        s_locale_xdg + "/applications/test-localized.desktop",
+        "[Desktop Entry]\nType=Application\nName=English name\nName[fr]=Nom français\n"
+        "Name[fr_FR]=Nom France\nComment=English comment\nComment[fr]=Commentaire français\n"
+        "Comment[fr_FR]=Commentaire France\nExec=/bin/true %f\n");
+    ::setenv("LC_ALL", "fr_FR.UTF-8", 1);
+    const auto o_fr =
+        desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
+    EXPECT_EQ(std::string("Nom France"), o_fr.at("test-localized.desktop").s_name);
+    EXPECT_EQ(std::string("Commentaire France"), o_fr.at("test-localized.desktop").s_comment);
+    ::setenv("LC_ALL", "fr_CA.UTF-8", 1);
+    const auto o_fr_ca =
+        desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
+    EXPECT_EQ(std::string("Nom français"), o_fr_ca.at("test-localized.desktop").s_name);
+    EXPECT_EQ(std::string("Commentaire français"),
+              o_fr_ca.at("test-localized.desktop").s_comment);
+    ::setenv("LC_ALL", "de_DE.UTF-8", 1);
+    const auto o_de =
+        desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
+    EXPECT_EQ(std::string("English name"), o_de.at("test-localized.desktop").s_name);
+    ::setenv("LC_ALL", "C", 1);
     return filetype_test::finish("desktop-application-test");
 }

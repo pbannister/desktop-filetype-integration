@@ -2,7 +2,6 @@
 
 ## Open
 
-* [ ] select localized desktop entry names and comments from the active locale.
 * [ ] apply the `Added Associations` and `Removed Associations` sections of `mimeapps.list` when discovering handlers.
 * [ ] preserve `OnlyShowIn` and `NotShowIn` when listing visible desktop applications.
 * [ ] honor the `--` end-of-options marker in CLI option and positional parsing.
@@ -10,6 +9,10 @@
 * [ ] verify member checksums in the ZIP reader's extraction path.
 
 ## Recently Completed
+
+* [x] select localized desktop entry names and comments from the active locale (2026-12-20):
+    * [x] resolve `LC_ALL`, `LC_MESSAGES`, and `LANG` locale candidates with modifier and language fallbacks;
+    * [x] cover exact-country, language, and untranslated fallbacks in the desktop application unit test.
 
 * [x] align the installer's default repository and library path with the project (2026-12-20):
     * [x] use the project repository in the installer URL and default `REPOSITORY`, and report the actual `lib/gnome-filetype-integration` directory;
