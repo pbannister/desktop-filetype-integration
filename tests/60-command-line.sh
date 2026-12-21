@@ -75,6 +75,10 @@ output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
     || fail 'open --print failed'
 printf '%s' "$output" | grep -q '/bin/true' || fail 'the printed command is missing the executable'
 printf '%s' "$output" | grep -q 'sample.txt' || fail 'the printed command is missing the file'
+output=$("$FILETYPE" open --print --app "TEST-EDITOR.DESKTOP" "$FIXTURES/sample.txt") \
+    || fail 'open --print with an uppercase desktop ID failed'
+printf '%s' "$output" | grep -q '/bin/true' \
+    || fail 'the desktop ID did not match the installed application'
 
 # 4.1 An Exec line without a file field code still receives the file operand,
 #     even when it carries an icon field code.

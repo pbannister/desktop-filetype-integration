@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] match `--app` desktop IDs case-insensitively.
-
 ## Recently Completed
+
+* [x] match `--app` desktop IDs case-insensitively (2026-12-21):
+    * [x] compare the lowercased desktop ID alongside names and identifiers;
+    * [x] test an uppercase desktop ID through the command-line open path.
 
 * [x] trim whitespace around desktop `Categories` entries (2026-12-21):
     * [x] trim each semicolon-separated category before storing it on the discovered application;
