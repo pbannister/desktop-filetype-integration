@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] validate the EOCD comment length when locating the ZIP end record.
+* [ ] report a usage error for an unmatched `--app` on an unhandled file.
+* [ ] preserve JSON number precision when serializing.
+* [ ] escape `TryExec` values in generated desktop entries.
+* [ ] handle backslash-newline continuations in `shell_split`.
+
 ## Recently Completed
 
 * [x] match `--app` desktop IDs case-insensitively (2026-12-21):
