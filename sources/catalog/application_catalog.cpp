@@ -414,6 +414,14 @@ ranked_application_o installed_application(
     } else if ("exact" == o_application.s_match_kind) {
         d_score += 220;
         o_reasons.push_back("Registers " + o_application.s_match_mime);
+    } else if ("added" == o_application.s_match_kind) {
+        d_score += 200;
+        o_reasons.push_back("Associated with " + o_application.s_match_mime +
+                            " by mimeapps.list");
+    } else if ("added-ancestor" == o_application.s_match_kind) {
+        d_score += 100;
+        o_reasons.push_back("Associated with the related type " + o_application.s_match_mime +
+                            " by mimeapps.list");
     } else {
         d_score += 80;
         o_reasons.push_back("Handles the related type " + o_application.s_match_mime);

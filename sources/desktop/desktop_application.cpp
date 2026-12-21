@@ -760,8 +760,12 @@ const installed_application_o *application_index_c::entry(
 std::vector<std::string> application_index_c::default_candidates(
     const std::string &s_mime) const {
     const std::string s_normalized = mime::normalize_mime(s_mime);
-    std::vector<std::string> o_candidates = {s_normalized};
-    for (const std::string &s_alias : o_types_.aliases_for(s_normalized)) {
+    const std::string s_canonical = o_types_.canonical(s_normalized);
+    std::vector<std::string> o_candidates = {s_canonical};
+    if (s_normalized != s_canonical) {
+        o_candidates.push_back(s_normalized);
+    }
+    for (const std::string &s_alias : o_types_.aliases_for(s_canonical)) {
         if (std::find(o_candidates.begin(), o_candidates.end(), s_alias) == o_candidates.end()) {
             o_candidates.push_back(s_alias);
         }
@@ -811,43 +815,87 @@ std::vector<installed_application_o> application_index_c::for_mime(
     const std::string s_default_id = default_id_for(s_normalized);
     std::set<std::string> o_seen;
     std::vector<installed_application_o> o_result;
-    for (const std::string &s_family_mime : o_types_.handler_family(s_normalized)) {
+    auto is_removed = [&](const std::string &s_desktop_id) {
+        for (const std::string &s_candidate : default_candidates(s_normalized)) {
+            auto o_removed = o_defaults_.o_removed.find(s_candidate);
+            if (o_removed != o_defaults_.o_removed.end() &&
+                std::find(o_removed->second.begin(), o_removed->second.end(), s_desktop_id) !=
+                    o_removed->second.end()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    auto append_application = [&](const std::string &s_family_mime,
+                                  const std::string &s_desktop_id, bool b_added) {
+        if (paths::HANDLER_DESKTOP_ID == s_desktop_id || o_seen.count(s_desktop_id) > 0 ||
+            is_removed(s_desktop_id)) {
+            return;
+        }
+        const installed_application_o *p_application = entry(s_desktop_id);
+        if (nullptr == p_application) {
+            return;
+        }
+        if (!b_include_unavailable && !p_application->b_executable_available) {
+            return;
+        }
+        o_seen.insert(s_desktop_id);
+        installed_application_o o_copy = *p_application;
+        o_copy.s_match_mime = s_family_mime;
+        const bool b_exact = (s_family_mime == s_normalized);
+        if (s_desktop_id == s_default_id) {
+            o_copy.s_match_kind = "default";
+        } else if (b_added) {
+            o_copy.s_match_kind = b_exact ? "added" : "added-ancestor";
+        } else {
+            o_copy.s_match_kind = b_exact ? "exact" : "ancestor";
+        }
+        o_result.push_back(o_copy);
+    };
+    const std::vector<std::string> o_family = o_types_.handler_family(s_normalized);
+    for (const std::string &s_family_mime : o_family) {
         auto o_matches = o_by_mime_.find(s_family_mime);
         if (o_matches == o_by_mime_.end()) {
             continue;
         }
         for (const std::string &s_desktop_id : o_matches->second) {
-            if (paths::HANDLER_DESKTOP_ID == s_desktop_id || o_seen.count(s_desktop_id) > 0) {
-                continue;
-            }
-            o_seen.insert(s_desktop_id);
-            const installed_application_o *p_application = entry(s_desktop_id);
-            if (nullptr == p_application) {
-                continue;
-            }
-            if (!b_include_unavailable && !p_application->b_executable_available) {
-                continue;
-            }
-            installed_application_o o_copy = *p_application;
-            o_copy.s_match_mime = s_family_mime;
-            o_copy.s_match_kind = (s_family_mime == s_normalized) ? "exact" : "ancestor";
-            if (s_desktop_id == s_default_id) {
-                o_copy.s_match_kind = "default";
-            }
-            o_result.push_back(o_copy);
+            append_application(s_family_mime, s_desktop_id, false);
         }
     }
+    for (const std::string &s_family_mime : o_family) {
+        auto o_added = o_defaults_.o_added.find(s_family_mime);
+        if (o_added == o_defaults_.o_added.end()) {
+            continue;
+        }
+        for (const std::string &s_desktop_id : o_added->second) {
+            append_application(s_family_mime, s_desktop_id, true);
+        }
+    }
+    auto kind_rank = [](const std::string &s_kind) {
+        if ("default" == s_kind) {
+            return 5;
+        }
+        if ("exact" == s_kind) {
+            return 4;
+        }
+        if ("added" == s_kind) {
+            return 3;
+        }
+        if ("added-ancestor" == s_kind) {
+            return 2;
+        }
+        if ("ancestor" == s_kind) {
+            return 1;
+        }
+        return 0;
+    };
     std::sort(o_result.begin(), o_result.end(),
-              [](const installed_application_o &o_left, const installed_application_o &o_right) {
-                  const bool b_left_default = "default" == o_left.s_match_kind;
-                  const bool b_right_default = "default" == o_right.s_match_kind;
-                  if (b_left_default != b_right_default) {
-                      return b_left_default;
-                  }
-                  const bool b_left_exact = "exact" == o_left.s_match_kind;
-                  const bool b_right_exact = "exact" == o_right.s_match_kind;
-                  if (b_left_exact != b_right_exact) {
-                      return b_left_exact;
+              [&kind_rank](const installed_application_o &o_left,
+                           const installed_application_o &o_right) {
+                  const int i_left_rank = kind_rank(o_left.s_match_kind);
+                  const int i_right_rank = kind_rank(o_right.s_match_kind);
+                  if (i_left_rank != i_right_rank) {
+                      return i_left_rank > i_right_rank;
                   }
                   if (o_left.b_executable_available != o_right.b_executable_available) {
                       return o_left.b_executable_available;

@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] apply the `Added Associations` and `Removed Associations` sections of `mimeapps.list` when discovering handlers.
 * [ ] preserve `OnlyShowIn` and `NotShowIn` when listing visible desktop applications.
 * [ ] honor the `--` end-of-options marker in CLI option and positional parsing.
 * [ ] route the `catalog enrich` alias and list the catalog helper commands in the CLI usage.
 * [ ] verify member checksums in the ZIP reader's extraction path.
 
 ## Recently Completed
+
+* [x] apply `mimeapps.list` associations when discovering handlers (2026-12-20):
+    * [x] honor `Added Associations` and `Removed Associations` in `for_mime`, including canonical and alias default candidates;
+    * [x] rank added associations distinctly in the catalog ranking and cover both sections in the desktop application unit test.
 
 * [x] select localized desktop entry names and comments from the active locale (2026-12-20):
     * [x] resolve `LC_ALL`, `LC_MESSAGES`, and `LANG` locale candidates with modifier and language fallbacks;

@@ -64,7 +64,10 @@ int main() {
     util::write_text_atomic(
         s_base + "/config/mimeapps.list",
         "[Default Applications]\ntext/plain=test-editor.desktop;\n"
-        "image/png=test-broken.desktop;\n[Added Associations]\ntext/plain=test-editor.desktop;\n");
+        "image/png=test-broken.desktop;\n"
+        "[Added Associations]\ntext/plain=test-editor.desktop;\n"
+        "image/png=test-debugger.desktop;\n"
+        "[Removed Associations]\nimage/png=test-image-viewer.desktop;\n");
 
     const auto o_values = desktop::parse_desktop_entry(
         s_xdg + "/applications/test-editor.desktop");
@@ -140,6 +143,19 @@ int main() {
     const auto *p_broken = o_apps.default_for("image/png");
     EXPECT_TRUE(nullptr != p_broken && "test-broken.desktop" == p_broken->s_desktop_id);
     EXPECT_TRUE(nullptr != p_broken && !p_broken->b_executable_available);
+    bool b_png_viewer = false;
+    bool b_png_added = false;
+    for (const auto &o_application : o_apps.for_mime("image/png")) {
+        if ("test-image-viewer.desktop" == o_application.s_desktop_id) {
+            b_png_viewer = true;
+        }
+        if ("test-debugger.desktop" == o_application.s_desktop_id) {
+            b_png_added = true;
+            EXPECT_EQ(std::string("added"), o_application.s_match_kind);
+        }
+    }
+    EXPECT_FALSE(b_png_viewer);
+    EXPECT_TRUE(b_png_added);
     EXPECT_TRUE(nullptr == o_apps.default_for("application/pdf"));
     EXPECT_FALSE(o_apps.has_any_handler("application/pdf"));
     EXPECT_TRUE(o_apps.has_any_handler("image/png"));
@@ -155,6 +171,12 @@ int main() {
     o_alias_defaults.o_defaults["application/x-pdf"] = "missing-viewer.desktop";
     const desktop::application_index_c o_alias_apps(o_index, o_entries, o_alias_defaults, false);
     EXPECT_EQ(std::string("missing-viewer.desktop"), o_alias_apps.default_id_for("application/pdf"));
+    desktop::mime_defaults_o o_canonical_defaults;
+    o_canonical_defaults.o_defaults["application/pdf"] = "test-editor.desktop";
+    const desktop::application_index_c o_canonical_apps(o_index, o_entries,
+                                                        o_canonical_defaults, false);
+    EXPECT_EQ(std::string("test-editor.desktop"),
+              o_canonical_apps.default_id_for("application/x-pdf"));
 
     // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
     const std::string s_locale_xdg = s_base + "/locale-xdg";
