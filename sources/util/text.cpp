@@ -33,6 +33,15 @@ std::string trim(const std::string &s_text) {
     return s_text.substr(u_start, u_end - u_start);
 }
 
+std::string strip_utf8_bom(const std::string &s_text) {
+    if (3 <= s_text.size() && 0xef == static_cast<unsigned char>(s_text[0]) &&
+        0xbb == static_cast<unsigned char>(s_text[1]) &&
+        0xbf == static_cast<unsigned char>(s_text[2])) {
+        return s_text.substr(3);
+    }
+    return s_text;
+}
+
 std::string to_lower(const std::string &s_text) {
     std::string s_result = s_text;
     std::transform(s_result.begin(), s_result.end(), s_result.begin(),

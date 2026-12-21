@@ -70,6 +70,18 @@ int main() {
     const auto o_values = desktop::parse_desktop_entry(
         s_xdg + "/applications/test-editor.desktop");
     EXPECT_EQ(std::string("Test Editor"), o_values.at("Name"));
+    const std::string s_bom_entry = s_base + "/bom.desktop";
+    util::write_text_atomic(
+        s_bom_entry,
+        "\xef\xbb\xbf[Desktop Entry]\nType=Application\nName=BOM App\nExec=/bin/true %f\n");
+    EXPECT_EQ(std::string("BOM App"), desktop::parse_desktop_entry(s_bom_entry).at("Name"));
+    const std::string s_bom_mimeapps = s_base + "/bom-mimeapps.list";
+    util::write_text_atomic(
+        s_bom_mimeapps,
+        "\xef\xbb\xbf[Default Applications]\ntext/plain=bom.desktop;\n");
+    const auto o_bom_sections = desktop::read_mimeapps(s_bom_mimeapps);
+    EXPECT_EQ(std::string("bom.desktop"),
+              o_bom_sections.at("Default Applications").at("text/plain").at(0));
     EXPECT_EQ(std::string("text/plain;"), o_values.at("MimeType"));
     EXPECT_EQ(std::string("/usr/bin/vlc"),
               desktop::executable_from_command("env QT_QPA_PLATFORM=xcb /usr/bin/vlc %U"));

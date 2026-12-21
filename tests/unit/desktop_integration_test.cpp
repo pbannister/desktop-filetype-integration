@@ -60,6 +60,12 @@ int main() {
     util::write_text_atomic(
         s_base + "/editor.list",
         "[Default Applications]\nImage/PNG = old.desktop;\ntext/plain = editor.desktop;\n");
+    const std::string s_bom_list = s_base + "/bom-editor.list";
+    util::write_text_atomic(
+        s_bom_list,
+        "\xef\xbb\xbf[Default Applications]\ntext/plain=bom.desktop;\n");
+    integration::mimeapps_editor_c o_bom_editor(s_bom_list);
+    EXPECT_EQ(std::string("bom.desktop"), o_bom_editor.get("text/plain"));
     integration::mimeapps_editor_c o_editor(s_base + "/editor.list");
     EXPECT_EQ(std::string("old.desktop"), o_editor.get("image/png"));
     EXPECT_EQ(std::string("editor.desktop"), o_editor.get("text/plain"));

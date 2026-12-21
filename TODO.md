@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] strip a UTF-8 BOM from desktop entry and mimeapps files.
 * [ ] accept single-quoted attributes in enrichment homepage extractors.
 * [ ] merge duplicate Added and Removed association keys in one mimeapps file.
 * [ ] recognize env assignments only when the name is an identifier in shebang lines.
 
 ## Recently Completed
+
+* [x] strip a UTF-8 BOM from desktop entry and mimeapps files (2026-12-21):
+    * [x] add a shared `strip_utf8_bom` helper and use it when parsing desktop entries, mimeapps lists, and the editable mimeapps file;
+    * [x] test BOM-prefixed desktop entry, mimeapps list, and editor files in the unit tests.
 
 * [x] fall back to `xdg-open` when `gio` cannot start (2026-12-21):
     * [x] try `xdg-open` when spawning `gio open` fails, preserving the `gio` error only when no fallback exists;

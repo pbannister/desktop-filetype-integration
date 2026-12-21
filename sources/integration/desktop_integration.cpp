@@ -392,6 +392,7 @@ void mimeapps_editor_c::load() {
     if (!b_ok) {
         s_original_.clear();
     }
+    s_original_ = util::strip_utf8_bom(s_original_);
     o_lines_.clear();
     std::size_t u_start = 0;
     while (u_start <= s_original_.size()) {

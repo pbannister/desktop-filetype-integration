@@ -7,6 +7,7 @@
 namespace filetype::util {
 
 std::string trim(const std::string &s_text);
+std::string strip_utf8_bom(const std::string &s_text);
 std::string to_lower(const std::string &s_text);
 std::string to_upper(const std::string &s_text);
 bool starts_with(const std::string &s_text, const std::string &s_prefix);

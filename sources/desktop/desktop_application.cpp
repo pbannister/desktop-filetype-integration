@@ -318,10 +318,11 @@ json::value_c installed_application_o::to_json() const {
 std::map<std::string, std::string> parse_desktop_entry(const std::string &s_path) {
     std::map<std::string, std::string> o_values;
     bool b_ok = false;
-    const std::string s_text = util::read_text_file(s_path, b_ok);
+    const std::string s_raw = util::read_text_file(s_path, b_ok);
     if (!b_ok) {
         return o_values;
     }
+    const std::string s_text = util::strip_utf8_bom(s_raw);
     bool b_in_group = false;
     for (const std::string &s_line : util::split(s_text, '\n')) {
         std::string s_clean = s_line;
@@ -774,10 +775,11 @@ std::map<std::string, std::map<std::string, std::vector<std::string>>> read_mime
     const std::string &s_path) {
     std::map<std::string, std::map<std::string, std::vector<std::string>>> o_sections;
     bool b_ok = false;
-    const std::string s_text = util::read_text_file(s_path, b_ok);
+    const std::string s_raw = util::read_text_file(s_path, b_ok);
     if (!b_ok) {
         return o_sections;
     }
+    const std::string s_text = util::strip_utf8_bom(s_raw);
     std::string s_current;
     for (const std::string &s_raw_line : util::split(s_text, '\n')) {
         std::string s_line = s_raw_line;
