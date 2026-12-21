@@ -536,6 +536,10 @@ int command_open(const std::vector<std::string> &o_arguments) {
         }
     }
     if (nullptr == p_application) {
+        if (!s_app_argument.empty()) {
+            std::cerr << "filetype open: no application matched " << s_app_argument << ".\n";
+            return EXIT_USAGE;
+        }
         if (o_recommendation.b_unhandled) {
             std::cout << "filetype open: no installed application can open this file.\n";
             std::cout << "Run 'filetype apps' to see what could be installed, or 'filetype "

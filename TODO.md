@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] report a usage error for an unmatched `--app` on an unhandled file.
 * [ ] preserve JSON number precision when serializing.
 * [ ] escape `TryExec` values in generated desktop entries.
 * [ ] handle backslash-newline continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] report a usage error for an unmatched `--app` on an unhandled file (2026-12-21):
+    * [x] report the unmatched application name and exit with the usage status before the unhandled-file branch;
+    * [x] test an unmatched `--app` against an unhandled fixture through the command-line test.
 
 * [x] validate the EOCD comment length when locating the ZIP end record (2026-12-21):
     * [x] accept an end-of-central-directory candidate only when its declared comment length reaches the end of the file;
