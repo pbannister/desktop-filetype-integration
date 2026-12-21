@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] require `xdg-open` before offering a download install command.
 * [ ] reject non-regular files in the bounded ZIP loader.
 
 ## Recently Completed
+
+* [x] require `xdg-open` before offering a download install command (2026-12-21):
+    * [x] return no install command for a download when `xdg-open` is absent from `PATH`;
+    * [x] test the missing-`xdg-open` case in the application catalog unit test.
 
 * [x] reject conflicting CLI flags for `identify` and `open` (2026-12-21):
     * [x] reject `--apps` with `--no-apps` and `--default` with `--app` as usage errors;

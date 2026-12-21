@@ -63,6 +63,17 @@ int main() {
         }
     }
     EXPECT_TRUE(b_apt && b_flatpak);
+    const char *p_old_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_old_path) ? "" : p_old_path;
+    ::setenv("PATH", "/nonexistent", 1);
+    const auto o_download = catalog::install_argv(
+        {{"method", "download"}, {"package", "https://example.org/app"}});
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_download.empty());
 
     // About candidates: every application has at least two distinct HTTP(S)
     // URLs and no search pages.

@@ -1417,6 +1417,9 @@ std::vector<std::string> install_argv(const std::map<std::string, std::string> &
         return {"sudo", "-n", s_tool, "install", s_package};
     }
     if ("download" == s_method) {
+        if (util::find_in_path("xdg-open").empty()) {
+            return {};
+        }
         return {"xdg-open", s_package};
     }
     return {};
