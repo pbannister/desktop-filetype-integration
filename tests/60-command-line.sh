@@ -204,6 +204,12 @@ JSON
 jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
     "$DIRECTORY_TEST/enrich-alias.json" >/dev/null \
     || fail 'the catalog enrich alias report is wrong'
+"$FILETYPE" catalog --json enrich --catalog "$DIRECTORY_TEST/empty-catalog.json" --dry-run \
+    > "$DIRECTORY_TEST/enrich-alias-option.json" \
+    || fail 'catalog --json enrich alias failed'
+jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
+    "$DIRECTORY_TEST/enrich-alias-option.json" >/dev/null \
+    || fail 'the catalog enrich alias with a leading option is wrong'
 set +e
 usage_output=$("$FILETYPE" 2>&1)
 usage_status=$?

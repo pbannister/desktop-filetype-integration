@@ -1671,9 +1671,28 @@ int run_cli(int i_argc, char **p_argv) {
             return command_handler(o_rest);
         }
         if ("catalog" == s_command) {
-            if (!o_rest.empty() && "enrich" == o_rest[0]) {
-                const std::vector<std::string> o_enrich_arguments(o_rest.begin() + 1,
-                                                                  o_rest.end());
+            std::size_t u_enrich = std::string::npos;
+            for (std::size_t u_index = 0; u_index < o_rest.size(); ++u_index) {
+                const std::string &s_argument = o_rest[u_index];
+                if ("--" == s_argument) {
+                    break;
+                }
+                if (util::starts_with(s_argument, "--")) {
+                    continue;
+                }
+                if ("enrich" == s_argument) {
+                    u_enrich = u_index;
+                }
+                break;
+            }
+            if (std::string::npos != u_enrich) {
+                std::vector<std::string> o_enrich_arguments;
+                o_enrich_arguments.reserve(o_rest.size() - 1);
+                for (std::size_t u_index = 0; u_index < o_rest.size(); ++u_index) {
+                    if (u_index != u_enrich) {
+                        o_enrich_arguments.push_back(o_rest[u_index]);
+                    }
+                }
                 return command_catalog_enrich(o_enrich_arguments);
             }
             return command_catalog(o_rest);

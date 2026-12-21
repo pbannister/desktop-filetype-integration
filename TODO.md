@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
-
 ## Recently Completed
+
+* [x] dispatch the `catalog enrich` alias when options precede `enrich` (2026-12-21):
+    * [x] find the first positional argument before dispatching the catalog enrich alias;
+    * [x] test `catalog --json enrich` through the command-line test.
 
 * [x] expand `~` in `catalog-enrich --catalog` paths (2026-12-21):
     * [x] expand a leading `~` in the resolved catalog path before reading or reporting it;
