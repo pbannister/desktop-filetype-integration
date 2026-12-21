@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] exclude `Hidden=true` desktop entries and let them suppress lower-priority entries with the same desktop ID.
 * [ ] report handler install backup, write, and manifest failures instead of returning success.
 * [ ] validate catalog `handles` fields, handle lists, MIME patterns, and raw extension entries.
 * [ ] report catalog enrichment write failures instead of claiming success.
 * [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
 
 ## Recently Completed
+
+* [x] exclude `Hidden=true` desktop entries (2026-12-21):
+    * [x] track desktop IDs as entries are resolved and let a hidden user entry suppress the system entry without appearing in the index;
+    * [x] test that a name-less hidden override removes the system entry from discovery.
 
 * [x] run test working directories under `tests.out/<test-name>/` (2026-12-21):
     * [x] create the sandbox and unit-test temporary roots under the test's own `tests.out` directory and export `FILETYPE_TEST_DIR`, with `TMPDIR` inside the sandbox;

@@ -104,6 +104,13 @@ int main() {
     EXPECT_EQ(std::string("https://example.org/test-editor"),
               desktop::application_homepage(o_entries.at("test-editor.desktop")));
 
+    // A Hidden=true override in the user directory suppresses the system entry.
+    util::write_text_atomic(s_base + "/data/applications/test-editor.desktop",
+                            "[Desktop Entry]\nType=Application\nHidden=true\n");
+    const auto o_after_hidden = desktop::discover_desktop_entries();
+    EXPECT_EQ(5u, o_after_hidden.size());
+    EXPECT_TRUE(o_after_hidden.count("test-editor.desktop") == 0);
+
     const auto o_defaults = desktop::read_mime_defaults();
     EXPECT_EQ(std::string("test-editor.desktop"), o_defaults.default_for("text/plain"));
     EXPECT_EQ(std::string("test-broken.desktop"), o_defaults.default_for("image/png"));

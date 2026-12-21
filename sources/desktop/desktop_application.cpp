@@ -525,6 +525,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
         o_application_dirs = paths::applications_dirs();
     }
     std::map<std::string, installed_application_o> o_entries;
+    std::set<std::string> o_seen_ids;
     for (const std::string &s_root : o_application_dirs) {
         if (!util::path_is_dir(s_root)) {
             continue;
@@ -533,10 +534,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
         collect_desktop_files(s_root, o_files);
         for (const std::string &s_path : o_files) {
             const std::string s_desktop_id = desktop_id_for(s_path, s_root);
-            if (paths::HANDLER_DESKTOP_ID == s_desktop_id) {
-                continue;
-            }
-            if (o_entries.count(s_desktop_id) > 0) {
+            if (paths::HANDLER_DESKTOP_ID == s_desktop_id || o_seen_ids.count(s_desktop_id) > 0) {
                 continue;
             }
             const std::map<std::string, std::string> o_values = parse_desktop_entry(s_path);
@@ -544,10 +542,16 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
             if (o_type != o_values.end() && "Application" != o_type->second) {
                 continue;
             }
+            auto o_hidden = o_values.find("Hidden");
+            if (o_hidden != o_values.end() && "true" == util::to_lower(o_hidden->second)) {
+                o_seen_ids.insert(s_desktop_id);
+                continue;
+            }
             const std::string s_name = localized(o_values, "Name");
             if (s_name.empty()) {
                 continue;
             }
+            o_seen_ids.insert(s_desktop_id);
             installed_application_o o_app;
             o_app.s_desktop_id = s_desktop_id;
             o_app.s_name = s_name;
@@ -595,8 +599,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
             auto no_display = o_values.find("NoDisplay");
             o_app.b_no_display = no_display != o_values.end() &&
                                  "true" == util::to_lower(no_display->second);
-            auto hidden = o_values.find("Hidden");
-            o_app.b_hidden = hidden != o_values.end() && "true" == util::to_lower(hidden->second);
+            o_app.b_hidden = false;
             auto only_show = o_values.find("OnlyShowIn");
             o_app.s_only_show_in = (only_show == o_values.end()) ? "" : only_show->second;
             auto not_show = o_values.find("NotShowIn");
@@ -604,9 +607,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
             o_app.s_source_path = s_path;
             auto flatpak = o_values.find("X-Flatpak");
             o_app.s_flatpak_id = (flatpak == o_values.end()) ? "" : flatpak->second;
-            if (o_entries.count(s_desktop_id) == 0) {
-                o_entries.emplace(s_desktop_id, o_app);
-            }
+            o_entries.emplace(s_desktop_id, o_app);
         }
     }
     return o_entries;
