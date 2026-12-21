@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] preserve existing file modes in `mimeapps.list` edits and backup restore.
 * [ ] normalize XDG path values before use.
 * [ ] skip duplicate URLs in About availability checks.
 
 ## Recently Completed
+
+* [x] preserve existing file modes in `mimeapps.list` edits and backup restore (2026-12-21):
+    * [x] reuse the existing file mode for mimeapps writes, backup copies, and restored backups;
+    * [x] test a 0600 mimeapps file stays 0600 across install and uninstall and a restored desktop entry keeps its mode.
 
 * [x] reject malformed `--mime` values in `apps` and `types` (2026-12-21):
     * [x] validate the MIME syntax with `is_valid_mime` before use and return a usage error on failure;

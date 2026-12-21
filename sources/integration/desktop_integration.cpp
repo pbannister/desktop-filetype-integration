@@ -51,6 +51,14 @@ std::string sandbox_refusal() {
            "directory: HOME=" + s_home_resolved;
 }
 
+unsigned int file_mode(const std::string &s_path, unsigned int u_default = 0644) {
+    struct stat o_status;
+    if (0 == ::stat(s_path.c_str(), &o_status)) {
+        return static_cast<unsigned int>(o_status.st_mode & 0777);
+    }
+    return u_default;
+}
+
 std::string backup_file(const std::string &s_path, const std::string &s_directory) {
     if (!util::path_is_file(s_path)) {
         return "";
@@ -75,7 +83,7 @@ std::string backup_file(const std::string &s_path, const std::string &s_director
     }
     bool b_ok = false;
     const std::string s_data = util::read_text_file(s_path, b_ok);
-    if (!b_ok || !util::write_text_atomic(s_target, s_data)) {
+    if (!b_ok || !util::write_text_atomic(s_target, s_data, file_mode(s_path))) {
         return "";
     }
     return s_target;
@@ -532,7 +540,7 @@ bool mimeapps_editor_c::save(std::string &s_backup, const std::string &s_backup_
         s_text.pop_back();
     }
     s_text += "\n";
-    if (!util::write_text_atomic(s_path_, s_text)) {
+    if (!util::write_text_atomic(s_path_, s_text, file_mode(s_path_))) {
         return false;
     }
     s_backup = s_new_backup;
@@ -872,7 +880,7 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
             }
             bool b_ok = false;
             const std::string s_data = util::read_text_file(o_pair.second, b_ok);
-            if (b_ok && util::write_text_atomic(o_pair.first, s_data)) {
+            if (b_ok && util::write_text_atomic(o_pair.first, s_data, file_mode(o_pair.second))) {
                 o_removed.push_back("restored " + o_pair.first);
                 remove_backup(o_pair.second);
             } else {

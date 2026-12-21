@@ -5,6 +5,7 @@
 #include "util/text.h"
 
 #include <cstdlib>
+#include <sys/stat.h>
 #include <unistd.h>
 
 using namespace filetype;
@@ -50,6 +51,7 @@ int main() {
         s_base + "/config/mimeapps.list",
         "[Default Applications]\ntext/plain=test-editor.desktop;\n"
         "image/png=test-broken.desktop;\n");
+    EXPECT_EQ(0, ::chmod((s_base + "/config/mimeapps.list").c_str(), 0600));
 
     // MimeAppsEditor behavior.
     util::write_text_atomic(
@@ -116,6 +118,9 @@ int main() {
     EXPECT_CONTAINS(s_desktop, "MimeType=");
     EXPECT_NOT_CONTAINS(s_desktop, "inode/directory");
     const std::string s_mimeapps = util::read_text_file(paths::writable_mimeapps_path(), b_has_custom);
+    struct stat o_mimeapps_status;
+    EXPECT_EQ(0, ::stat(paths::writable_mimeapps_path().c_str(), &o_mimeapps_status));
+    EXPECT_EQ(0600, static_cast<int>(o_mimeapps_status.st_mode & 0777));
     EXPECT_CONTAINS(s_mimeapps, "text/plain=test-editor.desktop;\n");
     EXPECT_CONTAINS(s_mimeapps, "image/png=filetype-handler.desktop;\n");
     EXPECT_CONTAINS(s_mimeapps, "application/pdf=filetype-handler.desktop;\n");
@@ -145,7 +150,7 @@ int main() {
     s_modified = util::replace_all(
         s_modified, "application/x-custom-format=filetype-handler.desktop;",
         "application/x-custom-format=test-editor.desktop;");
-    util::write_text_atomic(paths::writable_mimeapps_path(), s_modified);
+    util::write_text_atomic(paths::writable_mimeapps_path(), s_modified, 0600);
     const integration::uninstall_result_o o_uninstalled = integration::uninstall_handler(false);
     EXPECT_TRUE(o_uninstalled.b_ok);
     EXPECT_TRUE(o_uninstalled.i_restored_defaults >= 1);
@@ -154,6 +159,8 @@ int main() {
     EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
     EXPECT_FALSE(util::path_exists(util::dirname(paths::handler_manifest_path()) + "/backups"));
     const std::string s_after = util::read_text_file(paths::writable_mimeapps_path(), b_has_custom);
+    EXPECT_EQ(0, ::stat(paths::writable_mimeapps_path().c_str(), &o_mimeapps_status));
+    EXPECT_EQ(0600, static_cast<int>(o_mimeapps_status.st_mode & 0777));
     EXPECT_CONTAINS(s_after, "application/x-custom-format=test-editor.desktop;");
     EXPECT_CONTAINS(s_after, "image/png=test-broken.desktop;");
     EXPECT_NOT_CONTAINS(s_after, "application/pdf=");
@@ -250,5 +257,18 @@ int main() {
     EXPECT_CONTAINS(util::join(o_restore_failed.o_notes, "|"), "Could not restore");
     EXPECT_TRUE(util::path_is_file(s_restore_backup));
     EXPECT_TRUE(util::path_is_file(paths::handler_manifest_path()));
+
+    // A successful backup restore preserves the original file mode.
+    const std::string s_mode_base = s_base + "/mode-restore";
+    ::setenv("XDG_DATA_HOME", (s_mode_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_mode_base + "/config").c_str(), 1);
+    const std::string s_old_entry = s_mode_base + "/data/applications/filetype-handler.desktop";
+    util::write_text_atomic(s_old_entry, "[Desktop Entry]\nType=Application\nName=Old Handler\n");
+    EXPECT_EQ(0, ::chmod(s_old_entry.c_str(), 0600));
+    EXPECT_TRUE(integration::install_handler(o_index, o_apps, true, false, false).b_ok);
+    EXPECT_TRUE(integration::uninstall_handler(false).b_ok);
+    struct stat o_restored_status;
+    EXPECT_EQ(0, ::stat(s_old_entry.c_str(), &o_restored_status));
+    EXPECT_EQ(0600, static_cast<int>(o_restored_status.st_mode & 0777));
     return filetype_test::finish("desktop-integration-test");
 }
