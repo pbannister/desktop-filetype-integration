@@ -2,10 +2,14 @@
 
 ## Open
 
-* [ ] guard JSON integer conversion against non-finite and out-of-range numbers.
 * [ ] reject stored ZIP members whose compressed and uncompressed sizes disagree.
 
 ## Recently Completed
+
+* [x] guard JSON integer conversion against non-finite and out-of-range numbers (2026-12-21):
+    * [x] return the fallback from `as_int` when the number is not finite or lies outside the 64-bit integer range;
+    * [x] run the JSON utility unit test through a shell test wrapper in the suite;
+    * [x] test huge, negative, and NaN numbers through the JSON unit test.
 
 * [x] append the file operand to `Exec` lines without a file field code (2026-12-21):
     * [x] detect the `%f`, `%F`, `%u`, and `%U` file placeholders instead of treating any percent sign as one;

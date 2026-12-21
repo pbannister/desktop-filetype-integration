@@ -40,6 +40,16 @@ int main() {
               value_c::make_number(std::numeric_limits<double>::quiet_NaN()).to_text());
     EXPECT_EQ(std::string("null"),
               value_c::make_number(std::numeric_limits<double>::infinity()).to_text());
+    value_c o_huge;
+    EXPECT_TRUE(value_c::parse("1e300", o_huge, s_error));
+    EXPECT_EQ(42LL, o_huge.as_int(42));
+    EXPECT_EQ(42LL, value_c::make_number(-1e300).as_int(42));
+    EXPECT_EQ(42LL,
+              value_c::make_number(std::numeric_limits<double>::quiet_NaN()).as_int(42));
+    EXPECT_EQ(42LL, value_c::make_number(9223372036854775808.0).as_int(42));
+    value_c o_huge_member = value_c::make_object();
+    o_huge_member.set_member("n", value_c::make_number(1e300));
+    EXPECT_EQ(42LL, o_huge_member.int_or("n", 42));
 
     value_c o_built = value_c::make_object();
     o_built.set_member("schema", value_c::make_int(1));

@@ -587,7 +587,15 @@ double value_c::as_number(double d_fallback) const {
 }
 
 long long value_c::as_int(long long i_fallback) const {
-    return is_number() ? static_cast<long long>(d_number_) : i_fallback;
+    if (!is_number() || !std::isfinite(d_number_)) {
+        return i_fallback;
+    }
+    // 2^63 is the first double above LLONG_MAX and is itself out of range.
+    constexpr double d_limit = 9223372036854775808.0;
+    if (d_number_ >= d_limit || d_number_ < -d_limit) {
+        return i_fallback;
+    }
+    return static_cast<long long>(d_number_);
 }
 
 const std::string &value_c::as_string() const {
