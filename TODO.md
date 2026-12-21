@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] escape `TryExec` values in generated desktop entries.
 * [ ] handle backslash-newline continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] escape `TryExec` values in generated desktop entries (2026-12-21):
+    * [x] escape backslashes and control characters in the `TryExec` value;
+    * [x] test backslash and newline escaping in the desktop integration unit test.
 
 * [x] preserve JSON number precision when serializing (2026-12-21):
     * [x] write fractional numbers with `max_digits10` significant digits;

@@ -83,6 +83,9 @@ int main() {
     EXPECT_CONTAINS(s_entry, "Exec=\"/opt/my app/filetype\" handle %f\n");
     EXPECT_CONTAINS(s_entry, "TryExec=/opt/my app/filetype\n");
     EXPECT_CONTAINS(s_entry, "MimeType=text/plain;\n");
+    const std::string s_escaped_entry =
+        integration::desktop_entry_text("/opt/a\\b\nc/filetype", {"text/plain"});
+    EXPECT_CONTAINS(s_escaped_entry, "TryExec=/opt/a\\\\b\\nc/filetype\n");
 
     const mime::type_index_c o_index = mime::type_index_c::load();
     const auto o_mime_types = integration::handler_mime_types(o_index);

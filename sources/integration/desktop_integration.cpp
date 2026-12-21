@@ -278,6 +278,30 @@ std::string desktop_quote(const std::string &s_value) {
     return "\"" + s_quoted + "\"";
 }
 
+std::string desktop_escape_value(const std::string &s_value) {
+    std::string s_result;
+    for (const char c : s_value) {
+        switch (c) {
+            case '\\':
+                s_result += "\\\\";
+                break;
+            case '\n':
+                s_result += "\\n";
+                break;
+            case '\r':
+                s_result += "\\r";
+                break;
+            case '\t':
+                s_result += "\\t";
+                break;
+            default:
+                s_result.push_back(c);
+                break;
+        }
+    }
+    return s_result;
+}
+
 std::string desktop_entry_text(const std::string &s_executable,
                                const std::vector<std::string> &o_mime_types) {
     std::vector<std::string> o_lines = {
@@ -288,7 +312,7 @@ std::string desktop_entry_text(const std::string &s_executable,
         "Comment=Inspect a file and choose the application that opens it",
         "Comment[en_GB]=Inspect a file and choose the application that opens it",
         "Exec=" + desktop_quote(s_executable) + " handle %f",
-        "TryExec=" + s_executable,
+        "TryExec=" + desktop_escape_value(s_executable),
         "Icon=" + std::string(paths::HANDLER_ICON_NAME),
         "Terminal=false",
         "NoDisplay=true",
