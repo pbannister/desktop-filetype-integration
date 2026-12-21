@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] fail uninstall and keep the manifest when a backup cannot be restored.
 * [ ] reject conflicting CLI flags for `identify` and `open`.
 * [ ] require `xdg-open` before offering a download install command.
 * [ ] reject non-regular files in the bounded ZIP loader.
 
 ## Recently Completed
+
+* [x] fail uninstall and keep the manifest when a backup cannot be restored (2026-12-21):
+    * [x] mark uninstall as failed on a restore error and keep the manifest and backup directory for recovery;
+    * [x] test a restore failure through the desktop integration unit test.
 
 * [x] preserve curl failure messages in About probe errors (2026-12-21):
     * [x] keep the message after the status line when curl fails with status zero instead of replacing it with `HTTP status 0`;

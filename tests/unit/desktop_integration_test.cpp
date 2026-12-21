@@ -227,5 +227,28 @@ int main() {
     EXPECT_CONTAINS(util::join(o_uninstall_failed.o_notes, "|"), "Could not write");
     EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
     EXPECT_TRUE(util::path_is_file(paths::handler_manifest_path()));
+
+    // A backup restore failure fails uninstall and keeps the manifest and backup.
+    const std::string s_restore_base = s_base + "/restore-fail";
+    ::setenv("XDG_DATA_HOME", (s_restore_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_restore_base + "/config").c_str(), 1);
+    util::write_text_atomic(
+        s_restore_base + "/data/applications/filetype-handler.desktop",
+        "[Desktop Entry]\nType=Application\nName=Old Handler\n");
+    const integration::install_result_o o_restore_install =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_TRUE(o_restore_install.b_ok);
+    const std::string s_restore_backup =
+        s_restore_base + "/data/gnome-filetype-integration/backups/filetype-handler.desktop";
+    EXPECT_TRUE(util::path_is_file(s_restore_backup));
+    ::unlink((s_restore_base + "/data/applications/filetype-handler.desktop").c_str());
+    ::unlink((s_restore_base + "/data/applications/mimeinfo.cache").c_str());
+    EXPECT_EQ(0, ::rmdir((s_restore_base + "/data/applications").c_str()));
+    EXPECT_TRUE(util::write_text_atomic(s_restore_base + "/data/applications", "not a directory\n"));
+    const integration::uninstall_result_o o_restore_failed = integration::uninstall_handler(false);
+    EXPECT_FALSE(o_restore_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_restore_failed.o_notes, "|"), "Could not restore");
+    EXPECT_TRUE(util::path_is_file(s_restore_backup));
+    EXPECT_TRUE(util::path_is_file(paths::handler_manifest_path()));
     return filetype_test::finish("desktop-integration-test");
 }

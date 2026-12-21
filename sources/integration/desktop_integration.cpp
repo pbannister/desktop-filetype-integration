@@ -855,6 +855,7 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
         ::unlink(s_path.c_str());
         o_removed.push_back(s_path);
     }
+    bool b_uninstall_ok = true;
     if (!b_dry_run) {
         auto remove_backup = [](const std::string &s_backup) {
             if (util::path_is_file(s_backup)) {
@@ -875,37 +876,40 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
                 o_removed.push_back("restored " + o_pair.first);
                 remove_backup(o_pair.second);
             } else {
+                b_uninstall_ok = false;
                 o_result.o_notes.push_back("Could not restore " + o_pair.first + " from " +
                                            o_pair.second + ".");
             }
         }
-        const json::value_c *p_mimeapps_backup = o_manifest.member("mimeapps_backup");
-        if (nullptr != p_mimeapps_backup && p_mimeapps_backup->is_string()) {
-            remove_backup(p_mimeapps_backup->as_string());
-        }
-        remove_backup(s_editor_backup);
-        DIR *p_backup_directory = ::opendir(s_backup_directory.c_str());
-        if (nullptr != p_backup_directory) {
-            while (const struct dirent *p_entry = ::readdir(p_backup_directory)) {
-                const std::string s_name = p_entry->d_name;
-                if ("." == s_name || ".." == s_name) {
-                    continue;
-                }
-                ::unlink((s_backup_directory + "/" + s_name).c_str());
+        if (b_uninstall_ok) {
+            const json::value_c *p_mimeapps_backup = o_manifest.member("mimeapps_backup");
+            if (nullptr != p_mimeapps_backup && p_mimeapps_backup->is_string()) {
+                remove_backup(p_mimeapps_backup->as_string());
             }
-            ::closedir(p_backup_directory);
-        }
-        update_desktop_database(util::dirname(s_desktop_path));
-        if (util::path_is_file(paths::handler_manifest_path())) {
-            ::unlink(paths::handler_manifest_path().c_str());
-        }
-        for (const std::string &s_directory :
-             {s_backup_directory, util::dirname(s_backup_directory),
-              util::dirname(s_icon_path), util::dirname(s_nautilus_path)}) {
-            ::rmdir(s_directory.c_str());
+            remove_backup(s_editor_backup);
+            DIR *p_backup_directory = ::opendir(s_backup_directory.c_str());
+            if (nullptr != p_backup_directory) {
+                while (const struct dirent *p_entry = ::readdir(p_backup_directory)) {
+                    const std::string s_name = p_entry->d_name;
+                    if ("." == s_name || ".." == s_name) {
+                        continue;
+                    }
+                    ::unlink((s_backup_directory + "/" + s_name).c_str());
+                }
+                ::closedir(p_backup_directory);
+            }
+            update_desktop_database(util::dirname(s_desktop_path));
+            if (util::path_is_file(paths::handler_manifest_path())) {
+                ::unlink(paths::handler_manifest_path().c_str());
+            }
+            for (const std::string &s_directory :
+                 {s_backup_directory, util::dirname(s_backup_directory),
+                  util::dirname(s_icon_path), util::dirname(s_nautilus_path)}) {
+                ::rmdir(s_directory.c_str());
+            }
         }
     }
-    o_result.b_ok = true;
+    o_result.b_ok = b_uninstall_ok;
     o_result.o_removed_files = o_removed;
     o_result.i_restored_defaults = i_restored;
     o_result.i_kept_user_defaults = i_kept;
