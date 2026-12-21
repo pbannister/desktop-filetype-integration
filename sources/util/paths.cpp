@@ -149,7 +149,7 @@ std::vector<std::string> mime_types_files() {
     if (!s_override.empty()) {
         const std::string s_candidate = util::expand_user(s_override);
         if (util::path_is_absolute(s_candidate)) {
-            o_files.push_back(s_candidate);
+            o_files.push_back(util::path_normalize(s_candidate));
         }
         return o_files;
     }

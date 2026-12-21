@@ -54,6 +54,9 @@ int main() {
               util::join(paths::mimeapps_files(), "\n"));
     ::setenv("HOME", "/home/tester", 1);
     EXPECT_EQ(std::string("/home/tester"), paths::home());
+    ::setenv("FILETYPE_MIME_TYPES_FILE", "/etc/./mime.types", 1);
+    EXPECT_EQ(std::string("/etc/mime.types"), util::join(paths::mime_types_files(), ","));
+    ::unsetenv("FILETYPE_MIME_TYPES_FILE");
     ::unsetenv("HOME");
     const struct passwd *p_entry = ::getpwuid(::getuid());
     if (nullptr != p_entry && nullptr != p_entry->pw_dir) {

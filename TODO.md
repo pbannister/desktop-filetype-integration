@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] normalize the MIME types override path.
 * [ ] remove a mimeapps backup when the write fails.
 * [ ] expand `~` in `FILETYPE_EXECUTABLE`.
 
 ## Recently Completed
+
+* [x] normalize the MIME types override path (2026-12-21):
+    * [x] normalize the absolute `FILETYPE_MIME_TYPES_FILE` path before returning it;
+    * [x] test a path containing a dot segment in the paths unit test.
 
 * [x] decode numeric XML character references in XML text (2026-12-21):
     * [x] move XML unescaping into the text utility and decode decimal, hexadecimal, and named references in one pass;
