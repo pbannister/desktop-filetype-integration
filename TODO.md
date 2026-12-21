@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] expand `~` in `FILETYPE_EXECUTABLE`.
-
 ## Recently Completed
+
+* [x] expand `~` in `FILETYPE_EXECUTABLE` (2026-12-21):
+    * [x] expand a leading `~` in the executable override before checking it is absolute;
+    * [x] test the expanded path in the desktop integration unit test.
 
 * [x] remove a mimeapps backup when the write fails (2026-12-21):
     * [x] unlink the newly created backup when the atomic mimeapps write fails;

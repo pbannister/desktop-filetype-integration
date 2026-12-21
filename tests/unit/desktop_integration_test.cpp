@@ -1,5 +1,6 @@
 #include "desktop/desktop_application.h"
 #include "integration/desktop_integration.h"
+#include "launch/file_launcher.h"
 #include "test_harness.h"
 #include "util/paths.h"
 #include "util/text.h"
@@ -30,6 +31,8 @@ int main() {
     ::setenv("XDG_CURRENT_DESKTOP", "", 1);
     ::setenv("FILETYPE_INTEGRATION_NO_GIO", "1", 1);
     ::setenv("FILETYPE_MIME_TYPES_FILE", (s_base + "/missing.types").c_str(), 1);
+    ::setenv("FILETYPE_EXECUTABLE", "~/bin/filetype", 1);
+    EXPECT_EQ(s_base + "/home/bin/filetype", launch::handler_exec_path());
     ::setenv("FILETYPE_EXECUTABLE", "/usr/bin/filetype", 1);
     ::setenv("FILETYPE_INTEGRATION_REQUIRE_SANDBOX", "1", 1);
 

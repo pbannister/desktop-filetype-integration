@@ -301,8 +301,11 @@ std::string command_text(const std::vector<std::string> &o_arguments) {
 
 std::string handler_exec_path() {
     const char *s_override = std::getenv("FILETYPE_EXECUTABLE");
-    if (nullptr != s_override && util::path_is_absolute(s_override)) {
-        return s_override;
+    if (nullptr != s_override) {
+        const std::string s_expanded = util::expand_user(s_override);
+        if (util::path_is_absolute(s_expanded)) {
+            return s_expanded;
+        }
     }
     const std::string s_which = util::find_in_path("filetype");
     if (!s_which.empty()) {
