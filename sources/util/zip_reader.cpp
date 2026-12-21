@@ -87,6 +87,10 @@ bool zip_archive_c::load_file_bounded(const std::string &s_path,
         s_error = "cannot read " + s_path;
         return false;
     }
+    if (u_max_bytes < s_data.size()) {
+        s_error = "archive is too large";
+        return false;
+    }
     return load_bytes(s_data, u_max_members, s_error);
 }
 
@@ -134,9 +138,11 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
         s_error = "the central directory runs past the end of the file";
         return false;
     }
+    const std::size_t u_directory_end =
+        static_cast<std::size_t>(u_offset_directory) + u_size_directory;
     std::size_t u_at = u_offset_directory;
     for (std::uint16_t u_index = 0; u_index < u_count; ++u_index) {
-        if (!range_ok(s_data_.size(), u_at, 46) ||
+        if (!range_ok(u_directory_end, u_at, 46) ||
             SIGNATURE_CENTRAL != read_u32(s_data_, u_at)) {
             s_error = "the central directory is malformed";
             return false;
@@ -151,8 +157,11 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
         const std::uint16_t u_size_extra = read_u16(s_data_, u_at + 30);
         const std::uint16_t u_size_comment = read_u16(s_data_, u_at + 32);
         o_entry.u_offset_local = read_u32(s_data_, u_at + 42);
-        if (!range_ok(s_data_.size(), u_at + 46, u_size_name)) {
-            s_error = "a member name runs past the end of the file";
+        const std::size_t u_record_size = 46 + static_cast<std::size_t>(u_size_name) +
+                                          static_cast<std::size_t>(u_size_extra) +
+                                          static_cast<std::size_t>(u_size_comment);
+        if (!range_ok(u_directory_end, u_at, u_record_size)) {
+            s_error = "a central directory record runs past the declared directory";
             return false;
         }
         o_entry.s_name = s_data_.substr(u_at + 46, u_size_name);
@@ -163,7 +172,7 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
             return false;
         }
         o_entries_.push_back(o_entry);
-        u_at += 46 + u_size_name + u_size_extra + u_size_comment;
+        u_at += u_record_size;
     }
     return true;
 }

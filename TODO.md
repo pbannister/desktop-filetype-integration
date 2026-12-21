@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] validate ZIP central-directory and member bounds before reading entries in the clue container reader.
 * [ ] bound catalog enrichment concurrency to `--workers` and reject non-positive worker counts.
 * [ ] reap detached helper processes without leaving zombies and close the output pipe when setup fails.
 * [ ] honor the About probe cache flag and record probe visits in the About history.
 * [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
+
+* [x] validate ZIP central-directory and member bounds before reading entries (2026-12-20):
+    * [x] require every central-directory record and its extra and comment fields to fit inside the declared directory;
+    * [x] recheck the file size after reading and reject oversized archives, with unit coverage for malformed records.
 
 * [x] enforce strict JSON parsing and safe number output (2026-12-20):
     * [x] reject malformed numbers, unescaped control characters, and invalid UTF-16 surrogate escapes in the parser;

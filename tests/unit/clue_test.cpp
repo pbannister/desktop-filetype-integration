@@ -1,6 +1,7 @@
 #include "clues/file_clues.h"
 #include "test_harness.h"
 #include "util/text.h"
+#include "util/zip_reader.h"
 
 #include <cstdint>
 #include <cstdlib>
@@ -199,5 +200,39 @@ int main() {
         "application/zip", "");
     EXPECT_TRUE(o_hostile.empty());
     EXPECT_FALSE(util::path_exists(s_base + "/../escaped-sentinel"));
+
+    // ZIP reader bounds: central-directory extra and comment lengths must fit
+    // inside the declared central directory.
+    const std::string s_good_zip = make_two_entry_zip({{"a.txt", "one"}});
+    util::zip_archive_c o_zip;
+    std::string s_zip_error;
+    EXPECT_TRUE(o_zip.load_bytes(s_good_zip, 10, s_zip_error));
+    auto find_signature = [](const std::string &s_data, char c_third, char c_fourth) {
+        for (std::size_t u_at = 0; u_at + 4 <= s_data.size(); ++u_at) {
+            if ('P' == s_data[u_at] && 'K' == s_data[u_at + 1] &&
+                c_third == s_data[u_at + 2] && c_fourth == s_data[u_at + 3]) {
+                return u_at;
+            }
+        }
+        return std::string::npos;
+    };
+    auto put_u16 = [](std::string &s_data, std::size_t u_at, std::uint16_t u_value) {
+        s_data[u_at] = static_cast<char>(u_value & 0xff);
+        s_data[u_at + 1] = static_cast<char>((u_value >> 8) & 0xff);
+    };
+    const std::size_t u_central = find_signature(s_good_zip, '\x01', '\x02');
+    EXPECT_TRUE(std::string::npos != u_central);
+    if (std::string::npos != u_central) {
+        std::string s_bad_extra = s_good_zip;
+        put_u16(s_bad_extra, u_central + 30, 0xffff);
+        EXPECT_FALSE(o_zip.load_bytes(s_bad_extra, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "central directory");
+        std::string s_bad_comment = s_good_zip;
+        put_u16(s_bad_comment, u_central + 32, 0xffff);
+        EXPECT_FALSE(o_zip.load_bytes(s_bad_comment, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "central directory");
+    }
+    EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
+    EXPECT_CONTAINS(s_zip_error, "too large");
     return filetype_test::finish("clue-test");
 }
