@@ -262,6 +262,17 @@ int main() {
         util::zip_archive_c o_bad_count_zip;
         EXPECT_FALSE(o_bad_count_zip.load_bytes(s_bad_count, 10, s_zip_error));
         EXPECT_CONTAINS(s_zip_error, "counts");
+        std::string s_with_comment = s_good_zip;
+        std::string s_comment = "PK\x05\x06";
+        s_comment.append(18, '\0');
+        s_comment += "comment";
+        put_u16(s_with_comment, u_end + 20,
+                static_cast<std::uint16_t>(s_comment.size()));
+        s_with_comment += s_comment;
+        util::zip_archive_c o_comment_zip;
+        EXPECT_TRUE(o_comment_zip.load_bytes(s_with_comment, 10, s_zip_error));
+        EXPECT_EQ(1u, o_comment_zip.entries().size());
+        EXPECT_TRUE(nullptr != o_comment_zip.find("a.txt"));
     }
     const std::size_t u_central = find_signature(s_good_zip, '\x01', '\x02');
     EXPECT_TRUE(std::string::npos != u_central);

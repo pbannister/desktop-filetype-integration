@@ -116,11 +116,16 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
         return false;
     }
     for (std::size_t u_scan = s_data_.size() - END_MINIMUM + 1; u_scan-- > u_earliest;) {
-        if (SIGNATURE_END == read_u32(s_data_, u_scan)) {
-            u_end = u_scan;
-            b_found = true;
-            break;
+        if (SIGNATURE_END != read_u32(s_data_, u_scan)) {
+            continue;
         }
+        const std::uint16_t u_comment_length = read_u16(s_data_, u_scan + 20);
+        if (u_scan + END_MINIMUM + u_comment_length != s_data_.size()) {
+            continue;
+        }
+        u_end = u_scan;
+        b_found = true;
+        break;
     }
     if (!b_found || !range_ok(s_data_.size(), u_end, END_MINIMUM)) {
         s_error = "no end-of-central-directory record";
