@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] reject encrypted ZIP members during extraction.
+* [ ] normalize `apps --mime` values in CLI output.
+* [ ] reject non-regular files and read errors in text readers.
+* [ ] reject malformed glob weights in MIME package XML.
+* [ ] trim catalog install hint values when loading.
+
 ## Recently Completed
 
 * [x] pass an absolute path to the file manager when revealing a relative path (2026-12-21):
