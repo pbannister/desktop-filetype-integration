@@ -437,7 +437,19 @@ void type_index_c::load_packages(const std::vector<std::string> &o_directories) 
             }
             std::size_t u_at = 0;
             while (true) {
-                const std::size_t u_open = s_xml.find("<mime-type", u_at);
+                const std::string s_tag = "<mime-type";
+                std::size_t u_open = s_xml.find(s_tag, u_at);
+                while (std::string::npos != u_open) {
+                    const std::size_t u_after = u_open + s_tag.size();
+                    if (u_after < s_xml.size()) {
+                        const char c_after = s_xml[u_after];
+                        if ('>' == c_after || '/' == c_after ||
+                            std::isspace(static_cast<unsigned char>(c_after))) {
+                            break;
+                        }
+                    }
+                    u_open = s_xml.find(s_tag, u_after);
+                }
                 if (std::string::npos == u_open) {
                     break;
                 }

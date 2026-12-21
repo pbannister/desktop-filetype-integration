@@ -47,6 +47,9 @@ int main() {
     write(s_first + "/packages/test.xml",
           "<?xml version=\"1.0\"?>\n"
           "<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n"
+          "  <mime-type-extra type=\"application/x-bogus\">\n"
+          "    <comment>Not a MIME type</comment>\n"
+          "  </mime-type-extra>\n"
           "  <mime-type type=\"image/png\">\n"
           "    <comment>PNG image</comment>\n"
           "    <icon name=\"image-png\"/>\n"
@@ -72,6 +75,7 @@ int main() {
     const type_index_c o_index =
         type_index_c::load_from({s_first, s_second}, {s_first + "/mime.types"});
     EXPECT_TRUE(o_index.type_count() >= 8u);
+    EXPECT_TRUE(o_index.types().count("application/x-bogus") == 0);
     const auto o_png = o_index.lookup_extension("photo.png");
     EXPECT_FALSE(o_png.empty());
     if (!o_png.empty()) {

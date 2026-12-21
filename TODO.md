@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] match only exact `mime-type` tags when parsing MIME package XML.
 * [ ] parse bracketed IPv6 hosts in About URLs.
 * [ ] reject `scan --depth` values below `-1`.
 
 ## Recently Completed
+
+* [x] match only exact `mime-type` tags when parsing MIME package XML (2026-12-21):
+    * [x] require a tag name boundary after `<mime-type` so lookalike elements are ignored;
+    * [x] test a `<mime-type-extra>` element is not loaded in the MIME index unit test.
 
 * [x] reject shebang interpreter names that only share a Python prefix (2026-12-21):
     * [x] accept `python` and `pypy` names only when the remainder is digits or dots;
