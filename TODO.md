@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
-
 ## Recently Completed
+
+* [x] expand the desktop `Exec` `%i` field code (2026-12-21):
+    * [x] replace `%i` with `--icon ICON` when the desktop entry has an icon, preserving the empty-icon behavior;
+    * [x] test both direct command construction and installed-application command generation.
 
 * [x] report catalog enrichment write failures (2026-12-21):
     * [x] fail enrichment when the updated catalog cannot be written atomically;

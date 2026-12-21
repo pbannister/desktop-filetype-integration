@@ -86,6 +86,13 @@ int main() {
               util::join(desktop::command_for_file("/bin/true %U", "/tmp/a b.txt"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a"),
               util::join(desktop::command_for_file("/bin/true %f %i", "/tmp/a"), ","));
+    EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
+              util::join(desktop::command_for_file("/bin/true %i %f", "/tmp/a", "my-icon"), ","));
+    desktop::installed_application_o o_with_icon;
+    o_with_icon.s_exec_line = "/bin/true %i %f";
+    o_with_icon.s_icon = "my-icon";
+    EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
+              util::join(o_with_icon.command_for("/tmp/a"), ","));
     std::map<std::string, std::string> o_visible;
     EXPECT_TRUE(desktop::entry_is_visible(o_visible));
     o_visible["NoDisplay"] = "true";

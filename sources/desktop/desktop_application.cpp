@@ -206,7 +206,7 @@ std::string installed_application_o::visibility() const {
 
 std::vector<std::string> installed_application_o::command_for(
     const std::string &s_path) const {
-    return command_for_file(s_exec_line, s_path);
+    return command_for_file(s_exec_line, s_path, s_icon);
 }
 
 json::value_c installed_application_o::to_json() const {
@@ -312,9 +312,10 @@ std::string executable_from_command(const std::string &s_command) {
     return "";
 }
 
-std::vector<std::string> command_template(const std::string &s_exec_line) {
+std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
     std::string s_without = util::replace_all(s_exec_line, "%%", "\x01PERCENT\x01");
-    for (const char *s_code : {"%i", "%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m"}) {
+    s_without = util::replace_all(s_without, "%i", "{icon}");
+    for (const char *s_code : {"%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m"}) {
         s_without = util::replace_all(s_without, s_code, "");
     }
     for (const char *s_code : {"%f", "%F", "%u", "%U"}) {
@@ -327,16 +328,49 @@ std::vector<std::string> command_template(const std::string &s_exec_line) {
     return o_parts;
 }
 
+std::vector<std::string> command_template(const std::string &s_exec_line) {
+    std::vector<std::string> o_result;
+    for (const std::string &s_part : split_exec_command(s_exec_line)) {
+        if ("{icon}" == s_part) {
+            continue;
+        }
+        std::string s_value = util::replace_all(s_part, "{icon}", "");
+        if (s_value.empty() && std::string::npos != s_part.find("{icon}")) {
+            continue;
+        }
+        o_result.push_back(s_value);
+    }
+    return o_result;
+}
+
 std::vector<std::string> command_for_file(const std::string &s_exec_line,
-                                          const std::string &s_path) {
-    const std::vector<std::string> o_template = command_template(s_exec_line);
+                                          const std::string &s_path,
+                                          const std::string &s_icon) {
+    const std::vector<std::string> o_template = split_exec_command(s_exec_line);
     std::vector<std::string> o_result;
     for (const std::string &s_part : o_template) {
-        if (std::string::npos != s_part.find("{file}")) {
-            o_result.push_back(util::replace_all(s_part, "{file}", s_path));
-        } else {
-            o_result.push_back(s_part);
+        if ("{icon}" == s_part) {
+            if (!s_icon.empty()) {
+                o_result.push_back("--icon");
+                o_result.push_back(s_icon);
+            }
+            continue;
         }
+        std::string s_value = s_part;
+        if (std::string::npos != s_value.find("{file}")) {
+            s_value = util::replace_all(s_value, "{file}", s_path);
+        }
+        if (std::string::npos != s_value.find("{icon}")) {
+            if (!s_icon.empty()) {
+                s_value = util::replace_all(s_value, "{icon}", s_icon);
+            } else {
+                s_value = util::replace_all(s_value, "{icon}", "");
+                if (s_value.empty()) {
+                    continue;
+                }
+            }
+        }
+        o_result.push_back(s_value);
     }
     return o_result;
 }
