@@ -59,9 +59,16 @@ url_parts_o parse_url(const std::string &s_url) {
     if (std::string::npos != u_at) {
         o_parts.s_host = o_parts.s_host.substr(u_at + 1);
     }
-    const std::size_t u_colon = o_parts.s_host.find(':');
-    if (std::string::npos != u_colon) {
-        o_parts.s_host = o_parts.s_host.substr(0, u_colon);
+    if (!o_parts.s_host.empty() && '[' == o_parts.s_host[0]) {
+        const std::size_t u_close = o_parts.s_host.find(']');
+        if (std::string::npos != u_close) {
+            o_parts.s_host = o_parts.s_host.substr(0, u_close + 1);
+        }
+    } else {
+        const std::size_t u_colon = o_parts.s_host.find(':');
+        if (std::string::npos != u_colon) {
+            o_parts.s_host = o_parts.s_host.substr(0, u_colon);
+        }
     }
     if (std::string::npos != u_slash && '/' == s_rest[u_slash]) {
         o_parts.s_path = s_rest.substr(u_slash);

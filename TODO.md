@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] parse bracketed IPv6 hosts in About URLs.
 * [ ] reject `scan --depth` values below `-1`.
 
 ## Recently Completed
+
+* [x] parse bracketed IPv6 hosts in About URLs (2026-12-21):
+    * [x] keep a bracketed host intact instead of truncating it at the first colon;
+    * [x] test bracketed IPv6 URL labels in the About links unit test.
 
 * [x] match only exact `mime-type` tags when parsing MIME package XML (2026-12-21):
     * [x] require a tag name boundary after `<mime-type` so lookalike elements are ignored;
