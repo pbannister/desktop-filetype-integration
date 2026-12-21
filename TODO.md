@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] scan XML tags past `>` characters inside quoted attribute values.
+* [ ] preserve the catalog file mode during enrichment writes.
+* [ ] remove the trailing blank line from multi-file `identify` output.
+* [ ] ignore a relative `HOME` value and fall back to the password database.
+* [ ] pass an absolute path to the file manager when revealing a relative path.
+
 ## Recently Completed
 
 * [x] recognize env assignments only when the name is an identifier in shebang lines (2026-12-21):
