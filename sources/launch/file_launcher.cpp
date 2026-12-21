@@ -11,7 +11,7 @@ namespace filetype::launch {
 
 namespace {
 
-std::string file_uri(const std::string &s_path) {
+std::string absolute_path(const std::string &s_path) {
     std::string s_absolute = s_path;
     if (!util::path_is_absolute(s_absolute)) {
         char s_buffer[4096];
@@ -19,7 +19,11 @@ std::string file_uri(const std::string &s_path) {
             s_absolute = std::string(s_buffer) + "/" + s_path;
         }
     }
-    s_absolute = util::path_normalize(s_absolute);
+    return util::path_normalize(s_absolute);
+}
+
+std::string file_uri(const std::string &s_path) {
+    const std::string s_absolute = absolute_path(s_path);
     std::string s_result = "file://";
     static const char *const s_hex = "0123456789ABCDEF";
     for (const unsigned char c : s_absolute) {
@@ -216,10 +220,7 @@ launch_result_o open_default(const std::string &s_path, bool b_dry_run) {
 
 launch_result_o reveal_in_file_manager(const std::string &s_path, bool b_dry_run) {
     launch_result_o o_result;
-    const std::string s_absolute = util::path_is_absolute(s_path) ? s_path
-                                                                  : util::path_normalize(
-                                                                        util::dirname(s_path) + "/" +
-                                                                        util::basename(s_path));
+    const std::string s_absolute = absolute_path(s_path);
     const bool b_is_dir = util::path_is_dir(s_path);
     const std::string s_directory = b_is_dir ? s_absolute : util::dirname(s_absolute);
     const std::string s_nautilus = util::find_in_path("nautilus");

@@ -35,6 +35,24 @@ int main() {
     EXPECT_EQ(s_base + "/home/bin/filetype", launch::handler_exec_path());
     ::setenv("FILETYPE_EXECUTABLE", "/usr/bin/filetype", 1);
     ::setenv("FILETYPE_INTEGRATION_REQUIRE_SANDBOX", "1", 1);
+    const std::string s_launch_bin = s_base + "/launchbin";
+    util::write_text_atomic(s_launch_bin + "/nautilus", "#!/bin/sh\nexit 0\n", 0755);
+    const char *p_old_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_old_path) ? "" : p_old_path;
+    ::setenv("PATH", (s_launch_bin + ":" + s_old_path).c_str(), 1);
+    const launch::launch_result_o o_reveal =
+        launch::reveal_in_file_manager("sub/file.txt", true);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_reveal.b_ok);
+    EXPECT_EQ(3u, o_reveal.o_command.size());
+    if (3u == o_reveal.o_command.size()) {
+        EXPECT_TRUE(util::path_is_absolute(o_reveal.o_command[2]));
+        EXPECT_TRUE(util::ends_with(o_reveal.o_command[2], "/sub/file.txt"));
+    }
 
     // Fixings for the sandbox desktop.
     util::write_text_atomic(

@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] pass an absolute path to the file manager when revealing a relative path.
-
 ## Recently Completed
+
+* [x] pass an absolute path to the file manager when revealing a relative path (2026-12-21):
+    * [x] share an absolute-path helper between file URI construction and file-manager reveal;
+    * [x] test revealing a relative path through the desktop integration unit test.
 
 * [x] ignore a relative `HOME` value and fall back to the password database (2026-12-21):
     * [x] accept `HOME` only when it is absolute, otherwise resolve the account home directory;
