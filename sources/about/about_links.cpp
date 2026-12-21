@@ -243,6 +243,12 @@ std::vector<std::pair<std::string, std::vector<about_link_o>>> group_links(
             o_result.emplace_back(s_category, o_found->second);
         }
     }
+    for (const auto &o_group : o_groups) {
+        if (std::find(CATEGORY_ORDER.begin(), CATEGORY_ORDER.end(), o_group.first) ==
+            CATEGORY_ORDER.end()) {
+            o_result.push_back(o_group);
+        }
+    }
     return o_result;
 }
 

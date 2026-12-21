@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] keep unknown link categories in About groups.
 * [ ] treat only `GNOME` and `GNOME-` desktop names as GNOME.
 * [ ] support inline `env --split-string=...` desktop commands.
 
 ## Recently Completed
+
+* [x] keep unknown link categories in About groups (2026-12-21):
+    * [x] append groups for categories outside the preferred order after the known categories;
+    * [x] test a custom category link is preserved in the About links unit test.
 
 * [x] normalize paths before building file URIs (2026-12-21):
     * [x] pass the absolute path through `path_normalize` before percent-encoding it;

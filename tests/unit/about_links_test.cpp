@@ -90,6 +90,13 @@ int main() {
               util::join(o_categories, ","));
     EXPECT_TRUE(!o_groups.empty() && !o_groups[0].second.empty() &&
                 "https://helix-editor.com/" == o_groups[0].second[0].s_url);
+    about::about_link_o o_unknown_link;
+    o_unknown_link.s_url = "https://example.org/custom";
+    o_unknown_link.s_category = "Custom";
+    o_unknown_link.s_label = "example.org/custom";
+    const auto o_unknown_groups =
+        about::group_links(std::vector<about::about_link_o>{o_unknown_link});
+    EXPECT_TRUE(1u == o_unknown_groups.size() && "Custom" == o_unknown_groups[0].first);
 
     // History load/save/clear and missing/invalid state fallback.
     EXPECT_EQ(about::state_path(), std::string(p_path) + "/cache/gnome-filetype-integration/about-sites.json");
