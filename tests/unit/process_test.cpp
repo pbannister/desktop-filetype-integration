@@ -1,14 +1,31 @@
 #include "test_harness.h"
 #include "util/process.h"
+#include "util/text.h"
 
 #include <cerrno>
+#include <cstdlib>
 #include <string>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 using namespace filetype;
 
 int main() {
+    const std::string s_directory = filetype_test::make_temp_directory("filetype-process-test");
+    EXPECT_FALSE(s_directory.empty());
+    EXPECT_EQ(0, ::mkdir((s_directory + "/fakedir").c_str(), 0755));
+    EXPECT_TRUE(util::write_text_atomic(s_directory + "/realbin", "#!/bin/sh\n", 0755));
+    const char *p_old_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_old_path) ? "" : p_old_path;
+    ::setenv("PATH", s_directory.c_str(), 1);
+    EXPECT_TRUE(util::find_in_path("fakedir").empty());
+    EXPECT_EQ(s_directory + "/realbin", util::find_in_path("realbin"));
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
     long long i_pid = 0;
     std::string s_error;
     EXPECT_FALSE(util::spawn_detached({}, i_pid, s_error));

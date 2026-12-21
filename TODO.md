@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] ignore directory entries when searching `PATH` for executables.
 * [ ] normalize paths before building file URIs.
 * [ ] keep unknown link categories in About groups.
 * [ ] treat only `GNOME` and `GNOME-` desktop names as GNOME.
 * [ ] support inline `env --split-string=...` desktop commands.
 
 ## Recently Completed
+
+* [x] ignore directory entries when searching `PATH` for executables (2026-12-21):
+    * [x] require a regular executable file in `find_in_path` for both explicit paths and `PATH` candidates;
+    * [x] test a directory named like a program is ignored and a regular executable is found.
 
 * [x] reject non-regular files in the bounded ZIP loader (2026-12-21):
     * [x] require the bounded ZIP loader's path to be a regular file before reading it;

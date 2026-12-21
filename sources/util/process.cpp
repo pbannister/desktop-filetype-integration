@@ -6,10 +6,21 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 namespace filetype::util {
+
+namespace {
+
+bool is_executable_file(const std::string &s_path) {
+    struct stat o_status;
+    return 0 == ::stat(s_path.c_str(), &o_status) && S_ISREG(o_status.st_mode) &&
+           0 == ::access(s_path.c_str(), X_OK);
+}
+
+}  // namespace
 
 bool command_exists(const std::string &s_program) {
     return !find_in_path(s_program).empty();
@@ -20,10 +31,7 @@ std::string find_in_path(const std::string &s_program) {
         return "";
     }
     if (std::string::npos != s_program.find('/')) {
-        if (0 == ::access(s_program.c_str(), X_OK)) {
-            return s_program;
-        }
-        return "";
+        return is_executable_file(s_program) ? s_program : "";
     }
     const char *s_path = std::getenv("PATH");
     if (nullptr == s_path) {
@@ -36,7 +44,7 @@ std::string find_in_path(const std::string &s_program) {
             (std::string::npos == u_colon) ? s_rest : s_rest.substr(0, u_colon);
         if (!s_directory.empty()) {
             const std::string s_candidate = s_directory + "/" + s_program;
-            if (0 == ::access(s_candidate.c_str(), X_OK)) {
+            if (is_executable_file(s_candidate)) {
                 return s_candidate;
             }
         }
