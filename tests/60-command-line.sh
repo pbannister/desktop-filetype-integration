@@ -105,6 +105,16 @@ output=$(env FILETYPE_INTEGRATION_NO_GIO=0 "$FILETYPE" open --default --print "$
     || fail 'open --default --print failed'
 printf '%s' "$output" | grep -q 'Dry run' || fail 'the dry-run message is absent'
 printf '%s' "$output" | grep -q 'gio open' || fail 'the dry-run command is absent'
+DIRECTORY_FALLBACK_BIN="$DIRECTORY_TEST/fallbackbin"
+mkdir -p "$DIRECTORY_FALLBACK_BIN"
+printf '#!/nonexistent\n' > "$DIRECTORY_FALLBACK_BIN/gio"
+printf '#!/bin/sh\nexit 0\n' > "$DIRECTORY_FALLBACK_BIN/xdg-open"
+chmod 755 "$DIRECTORY_FALLBACK_BIN/gio" "$DIRECTORY_FALLBACK_BIN/xdg-open"
+output=$(PATH="$DIRECTORY_FALLBACK_BIN:$PATH" FILETYPE_INTEGRATION_NO_GIO=0 \
+    "$FILETYPE" open --default "$FIXTURES/sample.txt" 2>&1) \
+    || fail 'open --default did not fall back to xdg-open'
+printf '%s' "$output" | grep -q 'Started xdg-open' \
+    || fail 'the xdg-open fallback was not used'
 mkdir -p "$DIRECTORY_TEST/relative/sub"
 printf 'hello\n' > "$DIRECTORY_TEST/relative/sub/file.txt"
 output=$(cd "$DIRECTORY_TEST/relative" && \

@@ -177,6 +177,7 @@ launch_result_o launch_application(const desktop::installed_application_o &o_app
 
 launch_result_o open_default(const std::string &s_path, bool b_dry_run) {
     launch_result_o o_result;
+    launch_result_o o_gio_failure;
     const std::string s_gio = util::find_in_path("gio");
     if (!no_gio() && !s_gio.empty()) {
         const std::vector<std::string> o_command = {s_gio, "open", file_uri(s_path)};
@@ -191,11 +192,15 @@ launch_result_o open_default(const std::string &s_path, bool b_dry_run) {
         if (o_spawned.b_ok) {
             o_spawned.s_method = "gio";
             o_spawned.s_message = "Opened with the default application.";
+            return o_spawned;
         }
-        return o_spawned;
+        o_gio_failure = o_spawned;
     }
     const std::string s_xdg_open = util::find_in_path("xdg-open");
     if (s_xdg_open.empty()) {
+        if (!o_gio_failure.s_message.empty()) {
+            return o_gio_failure;
+        }
         o_result.s_message = "No default-opening mechanism is available.";
         return o_result;
     }
