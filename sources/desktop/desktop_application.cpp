@@ -343,6 +343,23 @@ std::map<std::string, std::string> parse_desktop_entry(const std::string &s_path
 
 std::string executable_from_command(const std::string &s_command) {
     const std::vector<std::string> o_parts = util::shell_split(s_command);
+    auto first_command_token = [](const std::string &s_text) {
+        for (const std::string &s_token : util::shell_split(s_text)) {
+            if (!s_token.empty() && '%' == s_token[0]) {
+                continue;
+            }
+            if (!s_token.empty() && '-' == s_token[0]) {
+                continue;
+            }
+            const std::size_t u_equals = s_token.find('=');
+            if (std::string::npos != u_equals &&
+                is_identifier(s_token.substr(0, u_equals))) {
+                continue;
+            }
+            return s_token;
+        }
+        return std::string();
+    };
     bool b_skip_next = false;
     bool b_in_env = false;
     bool b_split_next = false;
@@ -360,18 +377,15 @@ std::string executable_from_command(const std::string &s_command) {
         }
         if (b_in_env && b_split_next) {
             b_split_next = false;
-            for (const std::string &s_token : util::shell_split(s_part)) {
-                if (!s_token.empty() && '%' == s_token[0]) {
-                    continue;
-                }
-                if (!s_token.empty() && '-' == s_token[0]) {
-                    continue;
-                }
-                const std::size_t u_equals = s_token.find('=');
-                if (std::string::npos != u_equals &&
-                    is_identifier(s_token.substr(0, u_equals))) {
-                    continue;
-                }
+            const std::string s_token = first_command_token(s_part);
+            if (!s_token.empty()) {
+                return s_token;
+            }
+            continue;
+        }
+        if (b_in_env && util::starts_with(s_part, "--split-string=")) {
+            const std::string s_token = first_command_token(s_part.substr(15));
+            if (!s_token.empty()) {
                 return s_token;
             }
             continue;

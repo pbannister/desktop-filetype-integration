@@ -88,6 +88,9 @@ int main() {
               desktop::executable_from_command("env -S 'python3 -u' script.py %f"));
     EXPECT_EQ(std::string("my-app"),
               desktop::executable_from_command("env -S 'FOO=1 my-app --flag' %f"));
+    EXPECT_EQ(std::string("python3"),
+              desktop::executable_from_command(
+                  "env --split-string='python3 -u' script.py %f"));
     EXPECT_EQ(std::string("/bin/true,{file}"),
               util::join(desktop::command_template("/bin/true %f"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a b.txt"),

@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] support inline `env --split-string=...` desktop commands.
-
 ## Recently Completed
+
+* [x] support inline `env --split-string=...` desktop commands (2026-12-21):
+    * [x] share the split-string token parser between `-S` and `--split-string=...`;
+    * [x] test an inline `--split-string=` command in the desktop application unit test.
 
 * [x] treat only `GNOME` and `GNOME-` desktop names as GNOME (2026-12-21):
     * [x] add the `gnome` desktop name only for `GNOME` and `GNOME-`-prefixed names;
