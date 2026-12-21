@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] fall back to `xdg-open` when `gio` cannot start.
+* [ ] strip a UTF-8 BOM from desktop entry and mimeapps files.
+* [ ] accept single-quoted attributes in enrichment homepage extractors.
+* [ ] merge duplicate Added and Removed association keys in one mimeapps file.
+* [ ] recognize env assignments only when the name is an identifier in shebang lines.
+
 ## Recently Completed
 
 * [x] expand `~` in `FILETYPE_EXECUTABLE` (2026-12-21):
