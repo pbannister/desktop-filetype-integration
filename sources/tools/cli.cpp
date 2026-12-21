@@ -386,7 +386,11 @@ int command_apps(const std::vector<std::string> &o_arguments) {
                                                      : json::value_c::make_string(s_path));
         o_document.set_member("mime", json::value_c::make_string(s_mime));
         o_document.set_member("description", json::value_c::make_string(s_description));
-        o_document.set_member("applications", o_recommendation.to_json());
+        json::value_c o_applications = o_recommendation.to_json();
+        if (b_installed_only) {
+            o_applications.set_member("available", json::value_c::make_array());
+        }
+        o_document.set_member("applications", o_applications);
         print_json_document(o_document);
         return EXIT_OK;
     }

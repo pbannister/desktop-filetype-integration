@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] honor `--installed-only` in JSON application listings.
 * [ ] reject malformed `--mime` values in `apps` and `types`.
 * [ ] preserve existing file modes in `mimeapps.list` edits and backup restore.
 * [ ] normalize XDG path values before use.
 * [ ] skip duplicate URLs in About availability checks.
 
 ## Recently Completed
+
+* [x] honor `--installed-only` in JSON application listings (2026-12-21):
+    * [x] clear the available application list in the JSON document when `--installed-only` is set;
+    * [x] test the filtered JSON document through the command-line test.
 
 * [x] reject combined `--mime` and `--ext` options in `types` (2026-12-21):
     * [x] return a usage error when both `--mime` and `--ext` are present;

@@ -64,6 +64,11 @@ jq -e '(.applications.installed | map(.name) | index("Test Broken Viewer")) != n
        .applications.unhandled == true and
        ([.applications.available[] | select(.installed == false)] | length) > 0' \
     "$DIRECTORY_TEST/apps.json" >/dev/null || fail 'the applications document is wrong'
+"$FILETYPE" apps --mime application/pdf --installed-only --json \
+    > "$DIRECTORY_TEST/apps-installed-only.json" || fail 'apps --installed-only --json failed'
+jq -e '.applications.available == [] and (.applications.installed | length) > 0' \
+    "$DIRECTORY_TEST/apps-installed-only.json" >/dev/null \
+    || fail '--installed-only did not filter the JSON applications document'
 
 # 4. A dry run prints the command without starting it.
 output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
