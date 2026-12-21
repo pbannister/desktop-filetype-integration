@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] preserve curl failure messages in About probe errors.
+* [ ] fail uninstall and keep the manifest when a backup cannot be restored.
+* [ ] reject conflicting CLI flags for `identify` and `open`.
+* [ ] require `xdg-open` before offering a download install command.
+* [ ] reject non-regular files in the bounded ZIP loader.
+
 ## Recently Completed
 
 * [x] fall back to the account home directory when `HOME` is unset (2026-12-21):
