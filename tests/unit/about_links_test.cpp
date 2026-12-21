@@ -36,6 +36,17 @@ int main() {
               about::category_for_url("https://tracker.debian.org/pkg/gimp"));
     EXPECT_EQ(std::string("Store"),
               about::category_for_url("https://flathub.org/apps/org.gimp.GIMP"));
+    EXPECT_EQ(std::string("Reference"),
+              about::category_for_url("https://en.wikipedia.org/wiki/Foo"));
+    EXPECT_EQ(std::string("Community"),
+              about::category_for_url("https://forum.example.org/topic"));
+    EXPECT_EQ(std::string("Documentation"),
+              about::category_for_url("https://project.readthedocs.io/en/latest/"));
+    EXPECT_EQ(std::string("Project"), about::category_for_url("https://notgithub.com/foo"));
+    EXPECT_EQ(std::string("Project"), about::category_for_url("https://evilgithub.com/foo"));
+    EXPECT_EQ(std::string("Project"), about::category_for_url("https://notwikipedia.org/foo"));
+    EXPECT_EQ(std::string("Project"),
+              about::category_for_url("https://tracker.debian.org.evil.example/foo"));
     EXPECT_EQ(std::string("example.org/path"), about::link_label("https://www.example.org/path/"));
 
     // Enrichment extractors.

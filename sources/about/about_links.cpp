@@ -38,6 +38,11 @@ struct url_parts_o {
     std::string s_path;
 };
 
+bool host_matches(const std::string &s_host, const std::string &s_domain) {
+    return s_host == s_domain ||
+           (s_host.size() > s_domain.size() && util::ends_with(s_host, "." + s_domain));
+}
+
 url_parts_o parse_url(const std::string &s_url) {
     url_parts_o o_parts;
     const std::size_t u_scheme = s_url.find("://");
@@ -156,30 +161,30 @@ std::string category_for_url(const std::string &s_url) {
         std::string::npos != s_host.find(".pages.gitlab.")) {
         return "Project";
     }
-    for (const char *s_marker : {"github.", "gitlab.", "bitbucket.", "codeberg.", "git.sr.ht"}) {
-        if (std::string::npos != s_host.find(s_marker)) {
-            return "Repository";
-        }
+    if (util::starts_with(s_host, "github.") || util::starts_with(s_host, "gitlab.") ||
+        util::starts_with(s_host, "bitbucket.") || util::starts_with(s_host, "codeberg.") ||
+        host_matches(s_host, "github.com") || host_matches(s_host, "gitlab.com") ||
+        host_matches(s_host, "bitbucket.org") || host_matches(s_host, "codeberg.org") ||
+        host_matches(s_host, "git.sr.ht")) {
+        return "Repository";
     }
-    if (util::starts_with(s_host, "docs.") || std::string::npos != s_host.find("readthedocs") ||
-        util::starts_with(s_host, "wiki.")) {
+    if (util::starts_with(s_host, "docs.") || util::starts_with(s_host, "wiki.") ||
+        host_matches(s_host, "readthedocs.io") || host_matches(s_host, "readthedocs.org")) {
         return "Documentation";
     }
-    if (std::string::npos != s_host.find("wikipedia.org")) {
+    if (host_matches(s_host, "wikipedia.org")) {
         return "Reference";
     }
-    if (std::string::npos != s_host.find("reddit.com") ||
-        std::string::npos != s_host.find("discourse") ||
-        std::string::npos != s_host.find("forum")) {
+    if (host_matches(s_host, "reddit.com") || host_matches(s_host, "discourse.org") ||
+        util::starts_with(s_host, "forum.") || std::string::npos != s_host.find(".forum.")) {
         return "Community";
     }
-    if (std::string::npos != s_host.find("flathub.org") ||
-        std::string::npos != s_host.find("snapcraft.io")) {
+    if (host_matches(s_host, "flathub.org") || host_matches(s_host, "snapcraft.io")) {
         return "Store";
     }
-    for (const char *s_marker : {"tracker.debian.org", "sources.debian.org", "launchpad.net",
+    for (const char *s_domain : {"tracker.debian.org", "sources.debian.org", "launchpad.net",
                                  "repology.org", "packages.ubuntu.com", "packages.debian.org"}) {
-        if (std::string::npos != s_host.find(s_marker)) {
+        if (host_matches(s_host, s_domain)) {
             return "Package";
         }
     }

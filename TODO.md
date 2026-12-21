@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] classify About URLs by host suffix instead of loose substring matches.
 * [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
 
 ## Recently Completed
+
+* [x] classify About URLs by host suffix (2026-12-21):
+    * [x] replace loose host substring checks with exact or dot-separated domain matching and forge-host prefixes;
+    * [x] test true categories plus lookalike hosts such as `notgithub.com` and `tracker.debian.org.evil.example`.
 
 * [x] fix `format_size` scaling for exbibyte values and negative sizes (2026-12-21):
     * [x] report negative sizes as `unknown` and divide through an `EiB` unit before formatting;
