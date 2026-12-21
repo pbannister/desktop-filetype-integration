@@ -161,12 +161,13 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
         }
         std::cout << "Installed applications\n";
         std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Purpose"},
-                                o_rows, {11, 28, 10, 10, 58});
+                                o_rows, {11, 28, 10, 10, 58})
+                  << "\n";
     } else {
-        std::cout << "Installed applications: none";
+        std::cout << "Installed applications: none\n";
     }
     if (b_show_available) {
-        std::cout << "\n\n";
+        std::cout << "\n";
         if (!o_recommendation.o_available.empty()) {
             std::vector<std::vector<std::string>> o_rows;
             for (const auto &o_application : o_recommendation.o_available) {
@@ -175,9 +176,10 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
             std::cout << "Applications worth installing\n";
             std::cout << table_text(
                 {"Status", "Application", "Maturity", "Popularity", "Purpose"}, o_rows,
-                {11, 28, 10, 10, 58});
+                {11, 28, 10, 10, 58})
+                      << "\n";
         } else {
-            std::cout << "Applications worth installing: no catalog suggestion";
+            std::cout << "Applications worth installing: no catalog suggestion\n";
         }
     }
     if (!o_recommendation.o_notes.empty()) {
@@ -275,6 +277,9 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     json::value_c o_documents = json::value_c::make_array();
     int i_status = EXIT_OK;
     for (std::size_t u_index = 0; u_index < o_paths.size(); ++u_index) {
+        if (0 < u_index && !b_json) {
+            std::cout << "\n";
+        }
         const std::string &s_path = o_paths[u_index];
         const identify::identification_o o_identification = identify::identify(s_path, o_index);
         if (!o_identification.b_exists) {
@@ -302,10 +307,6 @@ int command_identify(const std::vector<std::string> &o_arguments) {
             for (const std::string &s_reason : o_identification.o_reasons) {
                 std::cout << "  Why:      " << s_reason << "\n";
             }
-            std::cout << "\n";
-        }
-        if (1 < o_paths.size() && !b_json) {
-            std::cout << "\n";
         }
     }
     if (b_json) {

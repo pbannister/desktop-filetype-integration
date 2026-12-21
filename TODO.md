@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] remove the trailing blank line from multi-file `identify` output.
 * [ ] ignore a relative `HOME` value and fall back to the password database.
 * [ ] pass an absolute path to the file manager when revealing a relative path.
 
 ## Recently Completed
+
+* [x] remove the trailing blank line from multi-file `identify` output (2026-12-21):
+    * [x] end each recommendation and plain identification block with one newline and separate multiple files with a blank line;
+    * [x] test two-file `identify --no-apps` output ends with a content line.
 
 * [x] preserve the catalog file mode during enrichment writes (2026-12-21):
     * [x] pass the existing catalog file mode to the atomic write;

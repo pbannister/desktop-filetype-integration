@@ -51,6 +51,11 @@ printf 'hello\n' > "$DIRECTORY_TEST/--version"
 jq -e '.files[0].name == "--version"' "$DIRECTORY_TEST/dash-version.json" >/dev/null \
     || fail 'the --version operand was not identified'
 
+"$FILETYPE" identify --no-apps "$FIXTURES/sample.png" "$FIXTURES/sample.txt" \
+    > "$DIRECTORY_TEST/identify-two.txt" || fail 'identify --no-apps with two files failed'
+[ -n "$(tail -n 1 "$DIRECTORY_TEST/identify-two.txt")" ] \
+    || fail 'identify left a trailing blank line'
+
 # 2. The global --json flag and the subcommand flag are equivalent.
 "$FILETYPE" --json identify "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/global.json" \
     || fail 'global --json failed'
