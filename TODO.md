@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] avoid claiming install or uninstall success when the handler operation failed.
 * [ ] reject multi-disk and mismatched-entry ZIP archives.
 * [ ] reject invalid UTF-8 bytes in parsed JSON strings.
 * [ ] trim whitespace around desktop `Categories` entries.
 * [ ] match `--app` desktop IDs case-insensitively.
 
 ## Recently Completed
+
+* [x] avoid claiming install or uninstall success when the handler operation failed (2026-12-21):
+    * [x] print a failure heading and notes instead of the success summary when install or uninstall returns not ok;
+    * [x] test failed text-mode install and uninstall output in the handler install test.
 
 * [x] dispatch the `catalog enrich` alias when options precede `enrich` (2026-12-21):
     * [x] find the first positional argument before dispatching the catalog enrich alias;

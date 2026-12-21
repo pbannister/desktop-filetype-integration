@@ -121,6 +121,9 @@ set -e
 [ "$status" -eq 3 ] || fail "the second uninstall exited $status, expected 3"
 grep -q 'nothing to uninstall' "$DIRECTORY_TEST/uninstall2.out" \
     || fail 'the second uninstall did not explain the refusal'
+if grep -q '^Removed Discover Applications' "$DIRECTORY_TEST/uninstall2.out"; then
+    fail 'a failed uninstall claimed success'
+fi
 
 # 7. --no-defaults registers the entry but changes no association.
 filetype_cleanup
@@ -145,6 +148,17 @@ set -e
 [ "$status" -ne 0 ] || fail 'the sandbox guard accepted an install outside the sandbox'
 grep -q 'refuses to write outside the temporary directory' "$DIRECTORY_TEST/guard.json" \
     || fail 'the sandbox guard refusal was not reported'
+set +e
+env FILETYPE_INTEGRATION_REQUIRE_SANDBOX=1 HOME="$REPOSITORY_ROOT" \
+    "$FILETYPE" handler install --no-nautilus > "$DIRECTORY_TEST/guard-text.out" 2>&1
+status=$?
+set -e
+[ "$status" -ne 0 ] || fail 'the sandbox guard accepted a text-mode install outside the sandbox'
+grep -q 'Could not install Discover Applications' "$DIRECTORY_TEST/guard-text.out" \
+    || fail 'the failed install did not report its failure'
+if grep -q '^Installed Discover Applications' "$DIRECTORY_TEST/guard-text.out"; then
+    fail 'a failed install claimed success'
+fi
 
 echo '70-handler-install: ok'
 exit 0

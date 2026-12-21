@@ -922,7 +922,7 @@ int command_handler(const std::vector<std::string> &o_arguments) {
             json::value_c o_document = json::value_c::make_object();
             o_document.set_member("result", o_result.to_json());
             print_json_document(o_document);
-        } else {
+        } else if (o_result.b_ok) {
             std::cout << (o_result.b_dry_run ? "Would install" : "Installed")
                       << " Discover Applications…\n";
             std::cout << "  Desktop entry: " << o_result.s_desktop_entry << "\n";
@@ -939,6 +939,11 @@ int command_handler(const std::vector<std::string> &o_arguments) {
             std::cout << "\nDouble-clicking a file with no handler now opens this chooser.\n";
             std::cout << "Right-click a file and choose 'Choose Application…' when the "
                          "Nautilus extension is active.\n";
+        } else {
+            std::cout << "Could not install Discover Applications…\n";
+            for (const std::string &s_note : o_result.o_notes) {
+                std::cout << "  Note: " << s_note << "\n";
+            }
         }
         return o_result.b_ok ? EXIT_OK : EXIT_FAILURE;
     }
@@ -949,13 +954,18 @@ int command_handler(const std::vector<std::string> &o_arguments) {
             json::value_c o_document = json::value_c::make_object();
             o_document.set_member("result", o_result.to_json());
             print_json_document(o_document);
-        } else {
+        } else if (o_result.b_ok) {
             std::cout << (b_dry_run ? "Would remove" : "Removed") << " Discover Applications…\n";
             std::cout << "  Restored defaults: " << o_result.i_restored_defaults << "\n";
             std::cout << "  Kept user choices: " << o_result.i_kept_user_defaults << "\n";
             for (const std::string &s_path : o_result.o_removed_files) {
                 std::cout << "  " << s_path << "\n";
             }
+            for (const std::string &s_note : o_result.o_notes) {
+                std::cout << "  Note: " << s_note << "\n";
+            }
+        } else {
+            std::cout << "Could not remove Discover Applications…\n";
             for (const std::string &s_note : o_result.o_notes) {
                 std::cout << "  Note: " << s_note << "\n";
             }
