@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] strip XML comments when parsing AppStream metainfo files.
+* [ ] decode numeric XML character references in XML text.
+* [ ] normalize the MIME types override path.
+* [ ] remove a mimeapps backup when the write fails.
+* [ ] expand `~` in `FILETYPE_EXECUTABLE`.
+
 ## Recently Completed
 
 * [x] handle backslash-newline continuations in `shell_split` (2026-12-21):
