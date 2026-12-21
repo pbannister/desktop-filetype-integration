@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] drop unknown percent field codes from desktop `Exec` command lines.
 * [ ] match XML attribute names exactly in AppStream homepage parsing.
 * [ ] ignore XML comments when parsing MIME package files.
 * [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
 
 ## Recently Completed
+
+* [x] drop unknown percent field codes from desktop `Exec` command lines (2026-12-21):
+    * [x] remove unrecognized `%` field codes after expanding the known ones, preserving `%%` literals;
+    * [x] test an unknown `%x` code and a literal `%%` percent in the desktop application unit test.
 
 * [x] remove handler backup files during uninstall (2026-12-21):
     * [x] preserve the mimeapps backup reference across reinstalls, delete backups after restore or when the original exists, and sweep the backup directory on uninstall;

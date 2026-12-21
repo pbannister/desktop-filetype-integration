@@ -338,7 +338,17 @@ std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
     for (const char *s_code : {"%f", "%F", "%u", "%U"}) {
         s_without = util::replace_all(s_without, s_code, "{file}");
     }
-    std::vector<std::string> o_parts = util::shell_split(s_without);
+    std::string s_clean;
+    for (std::size_t u_at = 0; u_at < s_without.size(); ++u_at) {
+        if ('%' != s_without[u_at]) {
+            s_clean.push_back(s_without[u_at]);
+            continue;
+        }
+        if (u_at + 1 < s_without.size()) {
+            ++u_at;
+        }
+    }
+    std::vector<std::string> o_parts = util::shell_split(s_clean);
     for (std::string &s_part : o_parts) {
         s_part = util::replace_all(s_part, "\x01PERCENT\x01", "%");
     }

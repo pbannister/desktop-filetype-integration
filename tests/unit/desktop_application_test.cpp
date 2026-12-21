@@ -90,6 +90,10 @@ int main() {
               util::join(desktop::command_for_file("/bin/true %U", "/tmp/a b.txt"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a"),
               util::join(desktop::command_for_file("/bin/true %f %i", "/tmp/a"), ","));
+    EXPECT_EQ(std::string("/bin/true,/tmp/a"),
+              util::join(desktop::command_for_file("/bin/true %x %f", "/tmp/a"), ","));
+    EXPECT_EQ(std::string("/bin/true,100%"),
+              util::join(desktop::command_for_file("/bin/true 100%% %z", "/tmp/a"), ","));
     EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
               util::join(desktop::command_for_file("/bin/true %i %f", "/tmp/a", "my-icon"), ","));
     desktop::installed_application_o o_with_icon;
