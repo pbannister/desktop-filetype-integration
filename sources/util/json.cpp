@@ -1,5 +1,7 @@
 #include "util/json.h"
 
+#include <cerrno>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <sstream>
@@ -154,6 +156,9 @@ private:
                 ++u_at_;
                 return true;
             }
+            if (0x20 > static_cast<unsigned char>(c_next)) {
+                return fail("unescaped control character in string");
+            }
             if ('\\' == c_next) {
                 ++u_at_;
                 if (u_at_ >= s_text_.size()) {
@@ -191,22 +196,22 @@ private:
                         if (!read_hex4(u_code)) {
                             return false;
                         }
-                        // A surrogate pair is two escapes; combine them so a
-                        // non-BMP character survives as one code point.
-                        if (0xd800 <= u_code && 0xdc00 > u_code &&
-                            u_at_ + 1 < s_text_.size() && '\\' == s_text_[u_at_] &&
-                            'u' == s_text_[u_at_ + 1]) {
-                            const std::size_t u_back = u_at_;
+                        if (0xd800 <= u_code && 0xdc00 > u_code) {
+                            if (2 > s_text_.size() - u_at_ || '\\' != s_text_[u_at_] ||
+                                'u' != s_text_[u_at_ + 1]) {
+                                return fail("unpaired high surrogate");
+                            }
                             u_at_ += 2;
                             std::uint32_t u_low = 0;
                             if (!read_hex4(u_low)) {
                                 return false;
                             }
-                            if (0xdc00 <= u_low && 0xe000 > u_low) {
-                                u_code = 0x10000 + ((u_code - 0xd800) << 10) + (u_low - 0xdc00);
-                            } else {
-                                u_at_ = u_back;
+                            if (0xdc00 > u_low || 0xe000 <= u_low) {
+                                return fail("invalid low surrogate");
                             }
+                            u_code = 0x10000 + ((u_code - 0xd800) << 10) + (u_low - 0xdc00);
+                        } else if (0xdc00 <= u_code && 0xe000 > u_code) {
+                            return fail("unexpected low surrogate");
                         }
                         append_utf8(s_value, u_code);
                         break;
@@ -223,28 +228,38 @@ private:
 
     bool read_number(value_c &o_value) {
         const std::size_t u_start = u_at_;
-        if (u_at_ < s_text_.size() && ('-' == s_text_[u_at_] || '+' == s_text_[u_at_])) {
+        if (u_at_ < s_text_.size() && '-' == s_text_[u_at_]) {
             ++u_at_;
         }
-        bool b_digits = false;
-        while (u_at_ < s_text_.size() && '0' <= s_text_[u_at_] && '9' >= s_text_[u_at_]) {
+        if (u_at_ >= s_text_.size() || '0' > s_text_[u_at_] || '9' < s_text_[u_at_]) {
+            return fail("invalid number");
+        }
+        if ('0' == s_text_[u_at_]) {
             ++u_at_;
-            b_digits = true;
+            if (u_at_ < s_text_.size() && '0' <= s_text_[u_at_] && '9' >= s_text_[u_at_]) {
+                return fail("invalid number");
+            }
+        } else {
+            while (u_at_ < s_text_.size() && '0' <= s_text_[u_at_] && '9' >= s_text_[u_at_]) {
+                ++u_at_;
+            }
         }
         if (u_at_ < s_text_.size() && '.' == s_text_[u_at_]) {
             ++u_at_;
+            if (u_at_ >= s_text_.size() || '0' > s_text_[u_at_] || '9' < s_text_[u_at_]) {
+                return fail("invalid number");
+            }
             while (u_at_ < s_text_.size() && '0' <= s_text_[u_at_] && '9' >= s_text_[u_at_]) {
                 ++u_at_;
-                b_digits = true;
             }
-        }
-        if (!b_digits) {
-            return fail("invalid value");
         }
         if (u_at_ < s_text_.size() && ('e' == s_text_[u_at_] || 'E' == s_text_[u_at_])) {
             ++u_at_;
             if (u_at_ < s_text_.size() && ('-' == s_text_[u_at_] || '+' == s_text_[u_at_])) {
                 ++u_at_;
+            }
+            if (u_at_ >= s_text_.size() || '0' > s_text_[u_at_] || '9' < s_text_[u_at_]) {
+                return fail("invalid exponent");
             }
             while (u_at_ < s_text_.size() && '0' <= s_text_[u_at_] && '9' >= s_text_[u_at_]) {
                 ++u_at_;
@@ -252,7 +267,13 @@ private:
         }
 
         const std::string s_number = s_text_.substr(u_start, u_at_ - u_start);
-        o_value = value_c::make_number(std::strtod(s_number.c_str(), nullptr));
+        char *p_end = nullptr;
+        errno = 0;
+        const double d_value = std::strtod(s_number.c_str(), &p_end);
+        if (nullptr == p_end || '\0' != *p_end || !std::isfinite(d_value)) {
+            return fail("number out of range");
+        }
+        o_value = value_c::make_number(d_value);
         return true;
     }
 
@@ -374,6 +395,10 @@ void write_escaped(std::ostringstream &s_stream, const std::string &s_text) {
 }
 
 void write_number(std::ostringstream &s_stream, double d_value) {
+    if (!std::isfinite(d_value)) {
+        s_stream << "null";
+        return;
+    }
     // A whole number prints without a decimal point, so `serialNumber: 1` and
     // `formatVersion: 1` read back exactly as they were written.
     if (-1e15 < d_value && 1e15 > d_value &&

@@ -2,7 +2,6 @@
 
 ## Open
 
-* [ ] make the JSON parser reject malformed numbers, unescaped control characters, and invalid UTF-16 surrogate escapes, and serialize non-finite numbers safely.
 * [ ] validate ZIP central-directory and member bounds before reading entries in the clue container reader.
 * [ ] bound catalog enrichment concurrency to `--workers` and reject non-positive worker counts.
 * [ ] reap detached helper processes without leaving zombies and close the output pipe when setup fails.
@@ -10,6 +9,10 @@
 * [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
+
+* [x] enforce strict JSON parsing and safe number output (2026-12-20):
+    * [x] reject malformed numbers, unescaped control characters, and invalid UTF-16 surrogate escapes in the parser;
+    * [x] serialize non-finite numbers as `null` and cover both behaviors in the JSON unit test.
 
 * [x] create the C++17 implementation of GNOME File Type Integration (2026-12-20):
     * [x] port the MIME index, clues, identifier, desktop discovery, catalog and ranking, project context, launcher, About history, handler integration, CLI, and GTK4 chooser into `sources/` as C++17 with no Python implementation files;

@@ -1,6 +1,8 @@
 #include "test_harness.h"
 #include "util/json.h"
 
+#include <limits>
+
 using filetype::json::value_c;
 
 int main() {
@@ -20,6 +22,24 @@ int main() {
     value_c o_bad;
     EXPECT_FALSE(value_c::parse("{\"a\":}", o_bad, s_error));
     EXPECT_FALSE(value_c::parse("[1,2", o_bad, s_error));
+    for (const char *s_invalid :
+         {"1.", "01", "+1", ".5", "1e", "1e+", "1e9999", "[\"line\nbreak\"]",
+          "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800x\""}) {
+        value_c o_invalid;
+        EXPECT_FALSE(value_c::parse(s_invalid, o_invalid, s_error));
+        EXPECT_TRUE(!s_error.empty());
+    }
+    value_c o_valid;
+    EXPECT_TRUE(value_c::parse("-0.5e2", o_valid, s_error));
+    EXPECT_EQ(-50.0, o_valid.as_number());
+    EXPECT_TRUE(value_c::parse("\"\\u00e9\"", o_valid, s_error));
+    EXPECT_EQ(std::string("\xc3\xa9"), o_valid.as_string());
+    EXPECT_TRUE(value_c::parse("\"\\uD83D\\uDE00\"", o_valid, s_error));
+    EXPECT_EQ(std::string("\xf0\x9f\x98\x80"), o_valid.as_string());
+    EXPECT_EQ(std::string("null"),
+              value_c::make_number(std::numeric_limits<double>::quiet_NaN()).to_text());
+    EXPECT_EQ(std::string("null"),
+              value_c::make_number(std::numeric_limits<double>::infinity()).to_text());
 
     value_c o_built = value_c::make_object();
     o_built.set_member("schema", value_c::make_int(1));
