@@ -52,6 +52,12 @@ int main() {
     EXPECT_EQ(std::string(""), util::truncate_text("abc", 0));
     EXPECT_EQ(std::string("abc"), util::truncate_text("abc", -1));
     EXPECT_EQ(std::string("…"), util::truncate_text("éé", 1));
+    EXPECT_EQ(std::string("a&b<c>"), util::xml_unescape("a&amp;b&lt;c&gt;"));
+    EXPECT_EQ(std::string("&lt;"), util::xml_unescape("&amp;lt;"));
+    EXPECT_EQ(std::string("é"), util::xml_unescape("&#233;"));
+    EXPECT_EQ(std::string("é"), util::xml_unescape("&#xE9;"));
+    EXPECT_EQ(std::string("\xf0\x9f\x98\x80"), util::xml_unescape("&#x1F600;"));
+    EXPECT_EQ(std::string("&bogus;"), util::xml_unescape("&bogus;"));
     EXPECT_EQ(std::string("unknown"), util::format_size(-1));
     EXPECT_EQ(std::string("0 B"), util::format_size(0));
     EXPECT_EQ(std::string("1.0 KiB"), util::format_size(1024));

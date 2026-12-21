@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -450,6 +451,89 @@ std::string html_escape(const std::string &s_text) {
             default:
                 s_result.push_back(c);
                 break;
+        }
+    }
+    return s_result;
+}
+
+std::string xml_unescape(const std::string &s_text) {
+    std::string s_result;
+    for (std::size_t u_at = 0; u_at < s_text.size(); ++u_at) {
+        if ('&' != s_text[u_at]) {
+            s_result.push_back(s_text[u_at]);
+            continue;
+        }
+        const std::size_t u_semicolon = s_text.find(';', u_at + 1);
+        if (std::string::npos == u_semicolon) {
+            s_result.push_back('&');
+            continue;
+        }
+        const std::string s_entity = s_text.substr(u_at + 1, u_semicolon - u_at - 1);
+        bool b_decoded = false;
+        if ("amp" == s_entity) {
+            s_result.push_back('&');
+            b_decoded = true;
+        } else if ("lt" == s_entity) {
+            s_result.push_back('<');
+            b_decoded = true;
+        } else if ("gt" == s_entity) {
+            s_result.push_back('>');
+            b_decoded = true;
+        } else if ("quot" == s_entity) {
+            s_result.push_back('"');
+            b_decoded = true;
+        } else if ("apos" == s_entity) {
+            s_result.push_back('\'');
+            b_decoded = true;
+        } else if (!s_entity.empty() && '#' == s_entity[0]) {
+            const bool b_hex =
+                s_entity.size() > 1 && ('x' == s_entity[1] || 'X' == s_entity[1]);
+            const std::string s_digits = s_entity.substr(b_hex ? 2 : 1);
+            std::uint32_t u_code = 0;
+            bool b_valid = !s_digits.empty();
+            for (const char c : s_digits) {
+                int i_digit = -1;
+                if ('0' <= c && '9' >= c) {
+                    i_digit = c - '0';
+                } else if (b_hex && 'a' <= c && 'f' >= c) {
+                    i_digit = c - 'a' + 10;
+                } else if (b_hex && 'A' <= c && 'F' >= c) {
+                    i_digit = c - 'A' + 10;
+                }
+                if (0 > i_digit || i_digit >= (b_hex ? 16 : 10)) {
+                    b_valid = false;
+                    break;
+                }
+                u_code = u_code * static_cast<std::uint32_t>(b_hex ? 16 : 10) +
+                         static_cast<std::uint32_t>(i_digit);
+                if (0x10ffff < u_code) {
+                    b_valid = false;
+                    break;
+                }
+            }
+            if (b_valid && 0 != u_code && !(0xd800 <= u_code && 0xe000 > u_code)) {
+                if (0x80 > u_code) {
+                    s_result.push_back(static_cast<char>(u_code));
+                } else if (0x800 > u_code) {
+                    s_result.push_back(static_cast<char>(0xc0 | (u_code >> 6)));
+                    s_result.push_back(static_cast<char>(0x80 | (u_code & 0x3f)));
+                } else if (0x10000 > u_code) {
+                    s_result.push_back(static_cast<char>(0xe0 | (u_code >> 12)));
+                    s_result.push_back(static_cast<char>(0x80 | ((u_code >> 6) & 0x3f)));
+                    s_result.push_back(static_cast<char>(0x80 | (u_code & 0x3f)));
+                } else {
+                    s_result.push_back(static_cast<char>(0xf0 | (u_code >> 18)));
+                    s_result.push_back(static_cast<char>(0x80 | ((u_code >> 12) & 0x3f)));
+                    s_result.push_back(static_cast<char>(0x80 | ((u_code >> 6) & 0x3f)));
+                    s_result.push_back(static_cast<char>(0x80 | (u_code & 0x3f)));
+                }
+                b_decoded = true;
+            }
+        }
+        if (b_decoded) {
+            u_at = u_semicolon;
+        } else {
+            s_result.push_back('&');
         }
     }
     return s_result;

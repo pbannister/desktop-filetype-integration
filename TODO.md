@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] decode numeric XML character references in XML text.
 * [ ] normalize the MIME types override path.
 * [ ] remove a mimeapps backup when the write fails.
 * [ ] expand `~` in `FILETYPE_EXECUTABLE`.
 
 ## Recently Completed
+
+* [x] decode numeric XML character references in XML text (2026-12-21):
+    * [x] move XML unescaping into the text utility and decode decimal, hexadecimal, and named references in one pass;
+    * [x] test named, numeric, hexadecimal, and unknown references in the text utility test.
 
 * [x] strip XML comments when parsing AppStream metainfo files (2026-12-21):
     * [x] remove XML comments before scanning metainfo XML tags;

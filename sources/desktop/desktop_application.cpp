@@ -179,16 +179,6 @@ std::string strip_xml_comments(const std::string &s_text) {
     return s_result;
 }
 
-std::string xml_unescape(const std::string &s_text) {
-    std::string s_result = s_text;
-    s_result = util::replace_all(s_result, "&lt;", "<");
-    s_result = util::replace_all(s_result, "&gt;", ">");
-    s_result = util::replace_all(s_result, "&quot;", "\"");
-    s_result = util::replace_all(s_result, "&apos;", "'");
-    s_result = util::replace_all(s_result, "&amp;", "&");
-    return s_result;
-}
-
 std::string local_xml_name(const std::string &s_tag) {
     const std::size_t u_colon = s_tag.rfind(':');
     std::string s_name = (std::string::npos == u_colon) ? s_tag : s_tag.substr(u_colon + 1);
@@ -242,7 +232,7 @@ std::map<std::string, std::string> xml_attributes(const std::string &s_tag) {
             ++u_at;
         }
         o_attributes[s_name] =
-            xml_unescape(s_tag.substr(u_value_start, u_at - u_value_start));
+            util::xml_unescape(s_tag.substr(u_value_start, u_at - u_value_start));
         if (u_at < s_tag.size()) {
             ++u_at;
         }
@@ -620,7 +610,7 @@ std::map<std::string, std::string> appstream_homepages() {
                     std::string::npos == s_tag.find('/')) {
                     const std::size_t u_close = s_xml.find("</" + s_name, u_end + 1);
                     if (std::string::npos != u_close) {
-                        const std::string s_text = util::trim(xml_unescape(
+                        const std::string s_text = util::trim(util::xml_unescape(
                             s_xml.substr(u_end + 1, u_close - u_end - 1)));
                         if ("id" == s_name && s_identifier.empty()) {
                             s_identifier = s_text;

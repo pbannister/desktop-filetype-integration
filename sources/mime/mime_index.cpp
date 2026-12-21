@@ -96,16 +96,6 @@ std::string local_name(const std::string &s_tag) {
     return (std::string::npos == u_colon) ? s_tag : s_tag.substr(u_colon + 1);
 }
 
-std::string xml_unescape(const std::string &s_text) {
-    std::string s_result = s_text;
-    s_result = util::replace_all(s_result, "&amp;", "&");
-    s_result = util::replace_all(s_result, "&lt;", "<");
-    s_result = util::replace_all(s_result, "&gt;", ">");
-    s_result = util::replace_all(s_result, "&quot;", "\"");
-    s_result = util::replace_all(s_result, "&apos;", "'");
-    return s_result;
-}
-
 std::map<std::string, std::string> parse_attributes(const std::string &s_tag) {
     std::map<std::string, std::string> o_attributes;
     std::size_t u_at = 0;
@@ -146,7 +136,8 @@ std::map<std::string, std::string> parse_attributes(const std::string &s_tag) {
         while (u_at < s_tag.size() && c_quote != s_tag[u_at]) {
             ++u_at;
         }
-        o_attributes[s_name] = xml_unescape(s_tag.substr(u_value_start, u_at - u_value_start));
+        o_attributes[s_name] =
+            util::xml_unescape(s_tag.substr(u_value_start, u_at - u_value_start));
         if (u_at < s_tag.size()) {
             ++u_at;
         }
@@ -533,7 +524,7 @@ void type_index_c::load_packages(const std::vector<std::string> &o_directories) 
                             const std::string s_close = "</" + s_child_tag.substr(1, u_name_start - 1) + ">";
                             const std::size_t u_close_at = s_body.find(s_close, u_child_end + 1);
                             if (std::string::npos != u_close_at) {
-                                s_text = util::trim(xml_unescape(
+                                s_text = util::trim(util::xml_unescape(
                                     s_body.substr(u_child_end + 1, u_close_at - u_child_end - 1)));
                                 u_next = u_close_at + s_close.size();
                             }

@@ -35,6 +35,7 @@ std::vector<std::string> read_lines(const std::string &s_path);
 std::string shell_quote(const std::string &s_text);
 std::vector<std::string> shell_split(const std::string &s_text);
 std::string html_escape(const std::string &s_text);
+std::string xml_unescape(const std::string &s_text);
 std::string slugify(const std::string &s_text);
 std::string format_size(long long i_size);
 std::string format_fixed(double d_value, int i_decimals);
