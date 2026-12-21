@@ -163,6 +163,42 @@ private:
             if (0x20 > static_cast<unsigned char>(c_next)) {
                 return fail("unescaped control character in string");
             }
+            const unsigned char u_byte = static_cast<unsigned char>(c_next);
+            if (0x80 <= u_byte) {
+                std::size_t u_length = 0;
+                std::uint32_t u_code = 0;
+                if (0xc2 <= u_byte && 0xe0 > u_byte) {
+                    u_length = 2;
+                    u_code = u_byte & 0x1f;
+                } else if (0xe0 <= u_byte && 0xf0 > u_byte) {
+                    u_length = 3;
+                    u_code = u_byte & 0x0f;
+                } else if (0xf0 <= u_byte && 0xf5 > u_byte) {
+                    u_length = 4;
+                    u_code = u_byte & 0x07;
+                } else {
+                    return fail("invalid UTF-8 in string");
+                }
+                if (u_at_ + u_length > s_text_.size()) {
+                    return fail("truncated UTF-8 in string");
+                }
+                for (std::size_t u_index = 1; u_index < u_length; ++u_index) {
+                    const unsigned char u_next =
+                        static_cast<unsigned char>(s_text_[u_at_ + u_index]);
+                    if (0x80 != (u_next & 0xc0)) {
+                        return fail("invalid UTF-8 in string");
+                    }
+                    u_code = (u_code << 6) | (u_next & 0x3f);
+                }
+                if ((3 == u_length && 0x800 > u_code) ||
+                    (4 == u_length && 0x10000 > u_code) ||
+                    (0xd800 <= u_code && 0xe000 > u_code) || 0x10ffff < u_code) {
+                    return fail("invalid UTF-8 in string");
+                }
+                s_value.append(s_text_, u_at_, u_length);
+                u_at_ += u_length;
+                continue;
+            }
             if ('\\' == c_next) {
                 ++u_at_;
                 if (u_at_ >= s_text_.size()) {

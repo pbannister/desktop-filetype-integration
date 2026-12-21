@@ -26,7 +26,8 @@ int main() {
     EXPECT_CONTAINS(s_error, "byte 2");
     for (const char *s_invalid :
          {"1.", "01", "+1", ".5", "1e", "1e+", "1e9999", "[\"line\nbreak\"]",
-          "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800x\""}) {
+          "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800x\"", "\"\xff\"", "\"\xc3\"",
+          "\"\xc0\xaf\"", "\"\xed\xa0\x80\"", "\"\xf4\x90\x80\x80\""}) {
         value_c o_invalid;
         EXPECT_FALSE(value_c::parse(s_invalid, o_invalid, s_error));
         EXPECT_TRUE(!s_error.empty());
@@ -38,6 +39,8 @@ int main() {
     EXPECT_EQ(std::string("\xc3\xa9"), o_valid.as_string());
     EXPECT_TRUE(value_c::parse("\"\\uD83D\\uDE00\"", o_valid, s_error));
     EXPECT_EQ(std::string("\xf0\x9f\x98\x80"), o_valid.as_string());
+    EXPECT_TRUE(value_c::parse("\"h\xc3\xa9\"", o_valid, s_error));
+    EXPECT_EQ(std::string("h\xc3\xa9"), o_valid.as_string());
     EXPECT_EQ(std::string("null"),
               value_c::make_number(std::numeric_limits<double>::quiet_NaN()).to_text());
     EXPECT_EQ(std::string("null"),

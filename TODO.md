@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject invalid UTF-8 bytes in parsed JSON strings.
 * [ ] trim whitespace around desktop `Categories` entries.
 * [ ] match `--app` desktop IDs case-insensitively.
 
 ## Recently Completed
+
+* [x] reject invalid UTF-8 bytes in parsed JSON strings (2026-12-21):
+    * [x] validate multi-byte sequences for continuation bytes, overlong forms, surrogates, and the code-point ceiling;
+    * [x] test valid raw UTF-8 and malformed sequences in the JSON unit test.
 
 * [x] reject multi-disk and mismatched-entry ZIP archives (2026-12-21):
     * [x] reject non-zero disk numbers and a disk entry count that differs from the total entry count in the EOCD record;
