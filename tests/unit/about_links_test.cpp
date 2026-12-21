@@ -48,6 +48,11 @@ int main() {
     EXPECT_EQ(std::string("Project"),
               about::category_for_url("https://tracker.debian.org.evil.example/foo"));
     EXPECT_EQ(std::string("example.org/path"), about::link_label("https://www.example.org/path/"));
+    EXPECT_EQ(std::string("Package"),
+              about::category_for_url("https://tracker.debian.org?pkg=gimp"));
+    EXPECT_EQ(std::string("Repository"),
+              about::category_for_url("https://github.com#readme"));
+    EXPECT_EQ(std::string("example.org"), about::link_label("https://www.example.org?x=1"));
 
     // Enrichment extractors.
     EXPECT_EQ(std::string("https://example.org/deb"),

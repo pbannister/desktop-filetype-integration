@@ -51,7 +51,7 @@ url_parts_o parse_url(const std::string &s_url) {
     }
     o_parts.s_scheme = util::to_lower(s_url.substr(0, u_scheme));
     const std::string s_rest = s_url.substr(u_scheme + 3);
-    const std::size_t u_slash = s_rest.find('/');
+    const std::size_t u_slash = s_rest.find_first_of("/?#");
     const std::string s_authority =
         (std::string::npos == u_slash) ? s_rest : s_rest.substr(0, u_slash);
     o_parts.s_host = util::to_lower(s_authority);
@@ -63,7 +63,7 @@ url_parts_o parse_url(const std::string &s_url) {
     if (std::string::npos != u_colon) {
         o_parts.s_host = o_parts.s_host.substr(0, u_colon);
     }
-    if (std::string::npos != u_slash) {
+    if (std::string::npos != u_slash && '/' == s_rest[u_slash]) {
         o_parts.s_path = s_rest.substr(u_slash);
     }
     return o_parts;

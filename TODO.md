@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] strip query and fragment from the URL host in About URL parsing.
 * [ ] decode XML entities in AppStream homepage URLs.
 * [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
 
 ## Recently Completed
+
+* [x] strip query and fragment from the About URL host (2026-12-21):
+    * [x] split the authority at `/`, `?`, or `#` and keep only a slash-prefixed path;
+    * [x] test query-only and fragment-only URLs in the About links unit test.
 
 * [x] report About history save failures when clearing history (2026-12-21):
     * [x] return the write result from `save_history` and make `about-history --clear` fail with a message when the history cannot be written;
