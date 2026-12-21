@@ -43,6 +43,16 @@ bool host_matches(const std::string &s_host, const std::string &s_domain) {
            (s_host.size() > s_domain.size() && util::ends_with(s_host, "." + s_domain));
 }
 
+bool has_invalid_url_character(const std::string &s_url) {
+    for (const char c : s_url) {
+        const unsigned char u_byte = static_cast<unsigned char>(c);
+        if (0x20 >= u_byte || 0x7f == u_byte) {
+            return true;
+        }
+    }
+    return false;
+}
+
 url_parts_o parse_url(const std::string &s_url) {
     url_parts_o o_parts;
     const std::size_t u_scheme = s_url.find("://");
@@ -105,7 +115,8 @@ probe_result_o probe_internal(const std::string &s_url, double d_timeout) {
     probe_result_o o_result;
     o_result.s_url = s_url;
     const url_parts_o o_parts = parse_url(s_url);
-    if (("http" != o_parts.s_scheme && "https" != o_parts.s_scheme) || o_parts.s_host.empty()) {
+    if (("http" != o_parts.s_scheme && "https" != o_parts.s_scheme) || o_parts.s_host.empty() ||
+        has_invalid_url_character(s_url)) {
         o_result.s_error = "not an HTTP(S) URL";
         return o_result;
     }

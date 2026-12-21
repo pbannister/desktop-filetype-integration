@@ -114,6 +114,9 @@ int main() {
         EXPECT_EQ(200LL, o_entries[0].int_or("status", 0));
     }
     EXPECT_FALSE(about::probe_url("not-a-url").b_ok);
+    EXPECT_FALSE(about::probe_url("http://example.org/bad path").b_ok);
+    EXPECT_FALSE(about::probe_url("http://example.org/bad\npath").b_ok);
+    EXPECT_EQ(1u, about::history_entries().size());
     const std::string s_invalid = about::find_first_available({"", "not-a-url"});
     EXPECT_TRUE(s_invalid.empty());
 

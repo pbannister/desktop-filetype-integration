@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject About probe URLs containing whitespace or control characters.
 * [ ] resolve `env -S` command strings when finding desktop `Exec` executables.
 * [ ] fall back to the account home directory when `HOME` is unset.
 
 ## Recently Completed
+
+* [x] reject About probe URLs with whitespace or control characters (2026-12-21):
+    * [x] treat any byte at or below space, or DEL, as an invalid URL before probing or recording history;
+    * [x] test URLs containing a space or newline are refused without changing history.
 
 * [x] clamp the About probe curl timeout (2026-12-21):
     * [x] pass at least one second to `curl --max-time` for sub-second or negative timeouts;
