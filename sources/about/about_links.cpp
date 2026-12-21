@@ -84,7 +84,7 @@ std::string probe_via_curl(const std::string &s_url, const std::string &s_method
     }
     std::vector<std::string> o_command = {
         s_curl, "-s", "-o", "/dev/null", "-w", "%{http_code}",
-        "--max-time", std::to_string(static_cast<int>(d_timeout))};
+        "--max-time", std::to_string(std::max(1, static_cast<int>(d_timeout)))};
     if ("HEAD" == s_method) {
         o_command.push_back("-I");
     } else {

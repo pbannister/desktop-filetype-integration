@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] clamp the About probe curl timeout to at least one second.
 * [ ] reject About probe URLs containing whitespace or control characters.
 * [ ] resolve `env -S` command strings when finding desktop `Exec` executables.
 * [ ] fall back to the account home directory when `HOME` is unset.
 
 ## Recently Completed
+
+* [x] clamp the About probe curl timeout (2026-12-21):
+    * [x] pass at least one second to `curl --max-time` for sub-second or negative timeouts;
+    * [x] test a 0.5-second probe with a fake curl in the About links unit test.
 
 * [x] report detached-process exec failures (2026-12-21):
     * [x] pass an exec error pipe with close-on-exec so the parent learns when `execvp` fails and returns no pid;

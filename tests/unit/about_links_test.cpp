@@ -162,6 +162,34 @@ int main() {
     EXPECT_TRUE(about::save_history(o_empty));
     EXPECT_TRUE(about::history_entries().empty());
 
+    // A sub-second probe timeout is clamped to one second for curl.
+    const std::string s_fakebin = s_base + "/fakebin";
+    const std::string s_curl_args = s_base + "/curl-args.txt";
+    util::write_text_atomic(
+        s_fakebin + "/curl",
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$FILETYPE_FAKE_CURL_LOG\"\nprintf '200'\n",
+        0755);
+    ::setenv("FILETYPE_FAKE_CURL_LOG", s_curl_args.c_str(), 1);
+    const char *p_old_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_old_path) ? "" : p_old_path;
+    ::setenv("PATH", s_fakebin.c_str(), 1);
+    const about::probe_result_o o_probe =
+        about::probe_url("https://example.test/timeout", 0.5, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_probe.b_ok);
+    const std::vector<std::string> o_curl_lines = util::read_lines(s_curl_args);
+    bool b_timeout_one = false;
+    for (std::size_t u_index = 0; u_index + 1 < o_curl_lines.size(); ++u_index) {
+        if ("--max-time" == o_curl_lines[u_index] && "1" == o_curl_lines[u_index + 1]) {
+            b_timeout_one = true;
+        }
+    }
+    EXPECT_TRUE(b_timeout_one);
+
     util::write_text_atomic(s_base + "/cache-file", "not a directory\n");
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));
