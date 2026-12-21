@@ -89,8 +89,7 @@ std::string probe_via_curl(const std::string &s_url, const std::string &s_method
     return util::trim(o_result.s_output) + "\n";
 }
 
-probe_result_o probe_internal(const std::string &s_url, double d_timeout, bool b_use_cache) {
-    (void)b_use_cache;
+probe_result_o probe_internal(const std::string &s_url, double d_timeout) {
     probe_result_o o_result;
     o_result.s_url = s_url;
     const url_parts_o o_parts = parse_url(s_url);
@@ -282,7 +281,42 @@ std::vector<json::value_c> history_entries() {
 }
 
 probe_result_o probe_url(const std::string &s_url, double d_timeout, bool b_use_cache) {
-    return probe_internal(s_url, d_timeout, b_use_cache);
+    if (b_use_cache) {
+        const json::value_c o_history = load_history();
+        const json::value_c *p_sites = o_history.member("sites");
+        const json::value_c *p_record =
+            (nullptr != p_sites && p_sites->is_object()) ? p_sites->member(s_url) : nullptr;
+        if (nullptr != p_record && p_record->is_object() &&
+            p_record->string_or("last_checked") == today_string()) {
+            probe_result_o o_cached;
+            o_cached.s_url = s_url;
+            o_cached.b_ok = p_record->boolean_or("ok", false);
+            o_cached.i_status = static_cast<int>(p_record->int_or("status", 0));
+            o_cached.s_error = p_record->string_or("error");
+            o_cached.b_from_cache = true;
+            o_cached.b_checked_today = true;
+            return o_cached;
+        }
+    }
+    probe_result_o o_result = probe_internal(s_url, d_timeout);
+    o_result.b_checked_today = true;
+    if ("not an HTTP(S) URL" != o_result.s_error) {
+        json::value_c o_history = load_history();
+        const json::value_c *p_sites = o_history.member("sites");
+        json::value_c o_sites = (nullptr != p_sites && p_sites->is_object())
+                                    ? *p_sites
+                                    : json::value_c::make_object();
+        json::value_c o_record = json::value_c::make_object();
+        o_record.set_member("last_checked", json::value_c::make_string(today_string()));
+        o_record.set_member("checked_at", json::value_c::make_string(now_iso_string()));
+        o_record.set_member("ok", json::value_c::make_boolean(o_result.b_ok));
+        o_record.set_member("status", json::value_c::make_int(o_result.i_status));
+        o_record.set_member("error", json::value_c::make_string(o_result.s_error));
+        o_sites.set_member(s_url, o_record);
+        o_history.set_member("sites", o_sites);
+        save_history(o_history);
+    }
+    return o_result;
 }
 
 std::map<std::string, probe_result_o> check_about_urls(
@@ -322,7 +356,7 @@ std::map<std::string, probe_result_o> check_about_urls(
     std::vector<std::future<probe_result_o>> o_futures;
     for (const std::string &s_url : o_pending) {
         o_futures.push_back(std::async(std::launch::async, [s_url, d_timeout]() {
-            probe_result_o o_result = probe_internal(s_url, d_timeout, true);
+            probe_result_o o_result = probe_internal(s_url, d_timeout);
             o_result.b_checked_today = true;
             return o_result;
         }));

@@ -5,6 +5,7 @@
 #include "util/text.h"
 
 #include <cstdlib>
+#include <ctime>
 #include <unistd.h>
 
 using namespace filetype;
@@ -97,6 +98,37 @@ int main() {
     EXPECT_FALSE(about::probe_url("not-a-url").b_ok);
     const std::string s_invalid = about::find_first_available({"", "not-a-url"});
     EXPECT_TRUE(s_invalid.empty());
+
+    // A cached today visit is served without probing, and an invalid URL is
+    // not recorded as a visit.
+    const std::time_t o_now = std::time(nullptr);
+    struct tm o_local;
+    ::localtime_r(&o_now, &o_local);
+    char s_today[32];
+    std::strftime(s_today, sizeof(s_today), "%Y-%m-%d", &o_local);
+    json::value_c o_cached_history = json::value_c::make_object();
+    o_cached_history.set_member("version", json::value_c::make_int(1));
+    json::value_c o_cached_record = json::value_c::make_object();
+    o_cached_record.set_member("last_checked", json::value_c::make_string(s_today));
+    o_cached_record.set_member("checked_at", json::value_c::make_string("2026-12-20T10:00:00+0000"));
+    o_cached_record.set_member("ok", json::value_c::make_boolean(true));
+    o_cached_record.set_member("status", json::value_c::make_int(200));
+    o_cached_record.set_member("error", json::value_c::make_string(""));
+    json::value_c o_cached_sites = json::value_c::make_object();
+    o_cached_sites.set_member("https://cached.example/", o_cached_record);
+    o_cached_history.set_member("sites", o_cached_sites);
+    about::save_history(o_cached_history);
+    const about::probe_result_o o_cached =
+        about::probe_url("https://cached.example/", 1.0, true);
+    EXPECT_TRUE(o_cached.b_ok);
+    EXPECT_EQ(200, o_cached.i_status);
+    EXPECT_TRUE(o_cached.b_from_cache);
+    EXPECT_TRUE(o_cached.b_checked_today);
+    const about::probe_result_o o_invalid_cached =
+        about::probe_url("not-a-url", 1.0, true);
+    EXPECT_FALSE(o_invalid_cached.b_ok);
+    EXPECT_EQ(1u, about::history_entries().size());
+
     json::value_c o_empty = json::value_c::make_object();
     o_empty.set_member("version", json::value_c::make_int(1));
     o_empty.set_member("sites", json::value_c::make_object());

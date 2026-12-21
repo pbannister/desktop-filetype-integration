@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] honor the About probe cache flag and record probe visits in the About history.
 * [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
+
+* [x] honor the About probe cache and history (2026-12-20):
+    * [x] serve today's recorded result from cache when `b_use_cache` is set and record fresh probes in the About history;
+    * [x] leave invalid URLs unrecorded and add unit coverage for cached results and history state.
 
 * [x] reap detached helper processes and close the output pipe on setup failure (2026-12-20):
     * [x] double-fork detached children through a reaped intermediate process so the parent retains no zombie;
