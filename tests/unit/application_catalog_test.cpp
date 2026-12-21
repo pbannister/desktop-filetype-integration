@@ -63,6 +63,21 @@ int main() {
         }
     }
     EXPECT_TRUE(b_apt && b_flatpak);
+    const auto o_trimmed_catalog = parse_catalog(R"({"schema": 1, "applications": [
+        {"id":"trim.app","name":"Trim","purpose":"Views example files.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"install":{"apt":"  trim-package  "}}
+    ]})");
+    const auto p_trimmed = o_trimmed_catalog.get("trim.app");
+    EXPECT_TRUE(nullptr != p_trimmed);
+    if (p_trimmed) {
+        EXPECT_EQ(std::string("trim-package"), p_trimmed->o_install.at("apt"));
+        const auto o_trimmed_commands = catalog::install_commands(*p_trimmed);
+        EXPECT_TRUE(!o_trimmed_commands.empty());
+        if (!o_trimmed_commands.empty()) {
+            EXPECT_EQ(std::string("trim-package"), o_trimmed_commands[0].at("package"));
+        }
+    }
     const char *p_old_path = std::getenv("PATH");
     const std::string s_old_path = (nullptr == p_old_path) ? "" : p_old_path;
     ::setenv("PATH", "/nonexistent", 1);

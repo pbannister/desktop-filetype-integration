@@ -193,7 +193,7 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
                 throw catalog_error_c(
                     s_label + ": install must map a method to a package or URL");
             }
-            p_app->o_install[o_member.first] = o_member.second.as_string();
+            p_app->o_install[o_member.first] = util::trim(o_member.second.as_string());
         }
     }
     const json::value_c *p_homepage = o_raw.member("homepage");

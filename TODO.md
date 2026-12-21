@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] trim catalog install hint values when loading.
-
 ## Recently Completed
+
+* [x] trim catalog install hint values when loading (2026-12-21):
+    * [x] trim each install hint value while parsing a catalog application;
+    * [x] test a whitespace-padded install hint in the application catalog unit test.
 
 * [x] reject malformed glob weights in MIME package XML (2026-12-21):
     * [x] accept a glob weight only when it is a full integer from 0 to 100;
