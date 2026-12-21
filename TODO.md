@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] skip recording invalid URLs in the About probe history.
-
 ## Recently Completed
+
+* [x] skip recording invalid URLs in About probe history (2026-12-21):
+    * [x] leave history unchanged when `check_about_urls` probes a non-HTTP(S) URL;
+    * [x] test the callback result and unchanged history for an invalid URL.
 
 * [x] validate `catalog-enrich --source` (2026-12-21):
     * [x] accept only `flathub` and `debian` and reject a missing source value;

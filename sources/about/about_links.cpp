@@ -370,19 +370,21 @@ std::map<std::string, probe_result_o> check_about_urls(
         probe_result_o o_result = o_futures[u_index].get();
         const std::string &s_url = o_pending[u_index];
         o_results[s_url] = o_result;
-        json::value_c o_history_now = load_history();
-        const json::value_c *p_now = o_history_now.member("sites");
-        json::value_c o_now_sites =
-            (nullptr != p_now) ? *p_now : json::value_c::make_object();
-        json::value_c o_record = json::value_c::make_object();
-        o_record.set_member("last_checked", json::value_c::make_string(s_today));
-        o_record.set_member("checked_at", json::value_c::make_string(now_iso_string()));
-        o_record.set_member("ok", json::value_c::make_boolean(o_result.b_ok));
-        o_record.set_member("status", json::value_c::make_int(o_result.i_status));
-        o_record.set_member("error", json::value_c::make_string(o_result.s_error));
-        o_now_sites.set_member(s_url, o_record);
-        o_history_now.set_member("sites", o_now_sites);
-        save_history(o_history_now);
+        if ("not an HTTP(S) URL" != o_result.s_error) {
+            json::value_c o_history_now = load_history();
+            const json::value_c *p_now = o_history_now.member("sites");
+            json::value_c o_now_sites =
+                (nullptr != p_now) ? *p_now : json::value_c::make_object();
+            json::value_c o_record = json::value_c::make_object();
+            o_record.set_member("last_checked", json::value_c::make_string(s_today));
+            o_record.set_member("checked_at", json::value_c::make_string(now_iso_string()));
+            o_record.set_member("ok", json::value_c::make_boolean(o_result.b_ok));
+            o_record.set_member("status", json::value_c::make_int(o_result.i_status));
+            o_record.set_member("error", json::value_c::make_string(o_result.s_error));
+            o_now_sites.set_member(s_url, o_record);
+            o_history_now.set_member("sites", o_now_sites);
+            save_history(o_history_now);
+        }
         if (fn_on_result) {
             fn_on_result(o_result);
         }

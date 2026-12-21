@@ -139,6 +139,15 @@ int main() {
         about::probe_url("not-a-url", 1.0, true);
     EXPECT_FALSE(o_invalid_cached.b_ok);
     EXPECT_EQ(1u, about::history_entries().size());
+    int i_callbacks = 0;
+    const auto o_checked = about::check_about_urls(
+        {"not-a-url"}, 1.0, [&i_callbacks](const about::probe_result_o &o_result) {
+            ++i_callbacks;
+            EXPECT_FALSE(o_result.b_ok);
+        });
+    EXPECT_EQ(1u, o_checked.size());
+    EXPECT_EQ(1, i_callbacks);
+    EXPECT_EQ(1u, about::history_entries().size());
 
     json::value_c o_empty = json::value_c::make_object();
     o_empty.set_member("version", json::value_c::make_int(1));
