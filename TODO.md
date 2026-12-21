@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] accept single-quoted attributes in enrichment homepage extractors.
 * [ ] merge duplicate Added and Removed association keys in one mimeapps file.
 * [ ] recognize env assignments only when the name is an identifier in shebang lines.
 
 ## Recently Completed
+
+* [x] accept single-quoted attributes in enrichment homepage extractors (2026-12-21):
+    * [x] recognize single-quoted `href` and `title` attributes in the Debian and Flathub extractors;
+    * [x] test single-quoted markup in the About links unit test.
 
 * [x] strip a UTF-8 BOM from desktop entry and mimeapps files (2026-12-21):
     * [x] add a shared `strip_utf8_bom` helper and use it when parsing desktop entries, mimeapps lists, and the editable mimeapps file;

@@ -67,10 +67,18 @@ int main() {
     EXPECT_EQ(std::string("https://example.org/deb"),
               enrich::extract_debian_homepage(
                   "<a href=\"https://example.org/deb\" title=\"upstream web homepage\">homepage</a>"));
+    EXPECT_EQ(std::string("https://example.org/deb-single"),
+              enrich::extract_debian_homepage(
+                  "<a href='https://example.org/deb-single' "
+                  "title='upstream web homepage'>homepage</a>"));
     EXPECT_EQ(std::string(""), enrich::extract_debian_homepage("<p>no homepage</p>"));
     EXPECT_EQ(std::string("https://www.gnu.org/software/emacs"),
               enrich::extract_flathub_homepage(
                   "<a href=\"https://www.gnu.org/software/emacs\" target=\"_blank\">"
+                  "<span>Project Website</span></a>"));
+    EXPECT_EQ(std::string("https://www.gnu.org/software/emacs"),
+              enrich::extract_flathub_homepage(
+                  "<a href='https://www.gnu.org/software/emacs' target='_blank'>"
                   "<span>Project Website</span></a>"));
     EXPECT_EQ(std::string("https://www.gnu.org/software/emacs"),
               enrich::extract_flathub_homepage(

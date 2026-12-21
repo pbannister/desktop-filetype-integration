@@ -69,7 +69,9 @@ std::string extract_debian_homepage(const std::string &s_html) {
     }
     for (const char *s_pattern :
          {"href=\"(https?://[^\"]+)\"[^>]*title=\"upstream web homepage\"",
-          "href=\"(https?://[^\"]+)\"[^>]*>homepage</a>"}) {
+          "href=\"(https?://[^\"]+)\"[^>]*>homepage</a>",
+          "href='(https?://[^']+)'[^>]*title='upstream web homepage'",
+          "href='(https?://[^']+)'[^>]*>homepage</a>"}) {
         std::string s_candidate = find_first_match(s_html, s_pattern);
         if (!s_candidate.empty() &&
             std::string::npos == s_candidate.find("tracker.debian.org")) {
@@ -88,7 +90,7 @@ std::string extract_flathub_homepage(const std::string &s_html) {
         const std::size_t u_start = (4000 < u_visible) ? (u_visible - 4000) : 0;
         const std::string s_prefix = s_html.substr(u_start, u_visible - u_start);
         try {
-            const std::regex o_pattern("href=\"(https?://[^\"]+)\"");
+            const std::regex o_pattern("href=['\"](https?://[^'\"]+)['\"]");
             auto o_begin = std::sregex_iterator(s_prefix.begin(), s_prefix.end(), o_pattern);
             auto o_end = std::sregex_iterator();
             std::string s_last;
