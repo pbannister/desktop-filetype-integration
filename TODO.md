@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] create `write_text_atomic` temporary files exclusively and handle zero-length writes.
+* [ ] report About history save failures when clearing history.
+* [ ] strip query and fragment from the URL host in About URL parsing.
+* [ ] decode XML entities in AppStream homepage URLs.
+* [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
+
 ## Recently Completed
 
 * [x] reject stored ZIP members with mismatched sizes (2026-12-21):
