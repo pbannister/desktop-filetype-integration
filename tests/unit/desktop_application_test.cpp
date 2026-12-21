@@ -175,6 +175,13 @@ int main() {
     desktop::installed_application_o o_comment;
     o_comment.s_desktop_id = "test-comment.desktop";
     EXPECT_EQ(std::string(""), desktop::application_homepage(o_comment));
+    util::write_text_atomic(
+        s_base + "/data/metainfo/test-gt.metainfo.xml",
+        "<?xml version=\"1.0\"?><component><id>test-gt.desktop</id>"
+        "<url note=\"a > b\" type=\"homepage\">https://example.org/gt</url></component>\n");
+    desktop::installed_application_o o_gt;
+    o_gt.s_desktop_id = "test-gt.desktop";
+    EXPECT_EQ(std::string("https://example.org/gt"), desktop::application_homepage(o_gt));
 
     // A Hidden=true override in the user directory suppresses the system entry.
     util::write_text_atomic(s_base + "/data/applications/test-editor.desktop",

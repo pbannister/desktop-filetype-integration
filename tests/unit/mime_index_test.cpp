@@ -65,6 +65,9 @@ int main() {
           "  <mime-type type=\"application/pdf\">\n"
           "    <comment>PDF document</comment>\n"
           "  </mime-type>\n"
+          "  <mime-type comment=\"a > b\" type=\"application/x-gt\">\n"
+          "    <comment>Greater-than attribute</comment>\n"
+          "  </mime-type>\n"
           "  <mime-type type=\"application/vnd.appimage\">\n"
           "    <comment>AppImage application bundle</comment>\n"
           "    <sub-class-of type=\"application/x-executable\"/>\n"
@@ -80,6 +83,8 @@ int main() {
     EXPECT_TRUE(o_index.type_count() >= 8u);
     EXPECT_TRUE(o_index.types().count("application/x-bogus") == 0);
     EXPECT_TRUE(o_index.types().count("application/x-commented") == 0);
+    EXPECT_EQ(std::string("Greater-than attribute"),
+              o_index.description("application/x-gt"));
     const auto o_png = o_index.lookup_extension("photo.png");
     EXPECT_FALSE(o_png.empty());
     if (!o_png.empty()) {

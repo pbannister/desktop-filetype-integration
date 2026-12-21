@@ -179,6 +179,27 @@ std::string strip_xml_comments(const std::string &s_text) {
     return s_result;
 }
 
+std::size_t find_xml_tag_end(const std::string &s_text, std::size_t u_open) {
+    char c_quote = 0;
+    for (std::size_t u_at = u_open + 1; u_at < s_text.size(); ++u_at) {
+        const char c = s_text[u_at];
+        if (0 != c_quote) {
+            if (c == c_quote) {
+                c_quote = 0;
+            }
+            continue;
+        }
+        if ('"' == c || '\'' == c) {
+            c_quote = c;
+            continue;
+        }
+        if ('>' == c) {
+            return u_at;
+        }
+    }
+    return std::string::npos;
+}
+
 std::string local_xml_name(const std::string &s_tag) {
     const std::size_t u_colon = s_tag.rfind(':');
     std::string s_name = (std::string::npos == u_colon) ? s_tag : s_tag.substr(u_colon + 1);
@@ -596,7 +617,7 @@ std::map<std::string, std::string> appstream_homepages() {
                 if (std::string::npos == u_open) {
                     break;
                 }
-                const std::size_t u_end = s_xml.find('>', u_open);
+                const std::size_t u_end = find_xml_tag_end(s_xml, u_open);
                 if (std::string::npos == u_end) {
                     break;
                 }

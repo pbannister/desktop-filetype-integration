@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] scan XML tags past `>` characters inside quoted attribute values.
 * [ ] preserve the catalog file mode during enrichment writes.
 * [ ] remove the trailing blank line from multi-file `identify` output.
 * [ ] ignore a relative `HOME` value and fall back to the password database.
 * [ ] pass an absolute path to the file manager when revealing a relative path.
 
 ## Recently Completed
+
+* [x] scan XML tags past `>` characters inside quoted attribute values (2026-12-21):
+    * [x] find tag ends while skipping quoted attribute values in the AppStream and MIME package parsers;
+    * [x] test `>` inside quoted attributes in the desktop application and MIME index unit tests.
 
 * [x] recognize env assignments only when the name is an identifier in shebang lines (2026-12-21):
     * [x] check the name before `=` as an identifier before treating a shebang env token as an assignment;
