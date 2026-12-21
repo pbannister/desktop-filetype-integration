@@ -345,6 +345,7 @@ std::string executable_from_command(const std::string &s_command) {
     const std::vector<std::string> o_parts = util::shell_split(s_command);
     bool b_skip_next = false;
     bool b_in_env = false;
+    bool b_split_next = false;
     for (const std::string &s_part : o_parts) {
         if (b_skip_next) {
             b_skip_next = false;
@@ -357,9 +358,31 @@ std::string executable_from_command(const std::string &s_command) {
             b_in_env = true;
             continue;
         }
+        if (b_in_env && b_split_next) {
+            b_split_next = false;
+            for (const std::string &s_token : util::shell_split(s_part)) {
+                if (!s_token.empty() && '%' == s_token[0]) {
+                    continue;
+                }
+                if (!s_token.empty() && '-' == s_token[0]) {
+                    continue;
+                }
+                const std::size_t u_equals = s_token.find('=');
+                if (std::string::npos != u_equals &&
+                    is_identifier(s_token.substr(0, u_equals))) {
+                    continue;
+                }
+                return s_token;
+            }
+            continue;
+        }
         if (b_in_env) {
             if ("-u" == s_part || "--unset" == s_part || "-C" == s_part || "--chdir" == s_part) {
                 b_skip_next = true;
+                continue;
+            }
+            if ("-S" == s_part || "--split-string" == s_part) {
+                b_split_next = true;
                 continue;
             }
             if (!s_part.empty() && '-' == s_part[0]) {

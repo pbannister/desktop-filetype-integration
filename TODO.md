@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] resolve `env -S` command strings when finding desktop `Exec` executables.
 * [ ] fall back to the account home directory when `HOME` is unset.
 
 ## Recently Completed
+
+* [x] resolve `env -S` command strings in desktop `Exec` parsing (2026-12-21):
+    * [x] split the argument after `-S` or `--split-string` and skip its assignments and options to find the executable;
+    * [x] test `env -S` command lines with options and a leading assignment in the desktop application unit test.
 
 * [x] reject About probe URLs with whitespace or control characters (2026-12-21):
     * [x] treat any byte at or below space, or DEL, as an invalid URL before probing or recording history;
