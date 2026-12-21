@@ -74,6 +74,11 @@ jq -e '(.applications.installed | map(.name) | index("Test Broken Viewer")) != n
 jq -e '.applications.available == [] and (.applications.installed | length) > 0' \
     "$DIRECTORY_TEST/apps-installed-only.json" >/dev/null \
     || fail '--installed-only did not filter the JSON applications document'
+"$FILETYPE" apps --mime "TEXT/PLAIN; charset=utf-8" --json \
+    > "$DIRECTORY_TEST/apps-normalized.json" || fail 'apps --mime normalization failed'
+jq -e '.mime == "text/plain" and (.applications.installed | length) > 0' \
+    "$DIRECTORY_TEST/apps-normalized.json" >/dev/null \
+    || fail 'the apps --mime value was not normalized'
 
 # 4. A dry run prints the command without starting it.
 output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \

@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] normalize `apps --mime` values in CLI output.
 * [ ] reject non-regular files and read errors in text readers.
 * [ ] reject malformed glob weights in MIME package XML.
 * [ ] trim catalog install hint values when loading.
 
 ## Recently Completed
+
+* [x] normalize `apps --mime` values in CLI output (2026-12-21):
+    * [x] normalize the MIME value before building the identification and JSON document;
+    * [x] test a mixed-case parameterized MIME value through the command-line test.
 
 * [x] reject encrypted ZIP members during extraction (2026-12-21):
     * [x] check the general-purpose encryption flag before extracting a member;

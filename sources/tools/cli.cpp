@@ -359,7 +359,7 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     std::string s_mime;
     std::string s_description;
     if (!s_mime_option.empty()) {
-        s_mime = s_mime_option;
+        s_mime = mime::normalize_mime(s_mime_option);
         s_description = o_index.description(s_mime);
         o_identification.s_path = s_mime;
         o_identification.s_mime = s_mime;
