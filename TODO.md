@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] merge duplicate Added and Removed association keys in one mimeapps file.
 * [ ] recognize env assignments only when the name is an identifier in shebang lines.
 
 ## Recently Completed
+
+* [x] merge duplicate Added and Removed association keys in one mimeapps file (2026-12-21):
+    * [x] append association entries for repeated keys while keeping last-wins behavior for defaults;
+    * [x] test duplicate Added and Removed association lines in the desktop application unit test.
 
 * [x] accept single-quoted attributes in enrichment homepage extractors (2026-12-21):
     * [x] recognize single-quoted `href` and `title` attributes in the Debian and Flathub extractors;

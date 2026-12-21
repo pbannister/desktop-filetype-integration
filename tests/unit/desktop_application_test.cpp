@@ -82,6 +82,16 @@ int main() {
     const auto o_bom_sections = desktop::read_mimeapps(s_bom_mimeapps);
     EXPECT_EQ(std::string("bom.desktop"),
               o_bom_sections.at("Default Applications").at("text/plain").at(0));
+    const std::string s_dup_mimeapps = s_base + "/dup-mimeapps.list";
+    util::write_text_atomic(
+        s_dup_mimeapps,
+        "[Added Associations]\ntext/plain=first.desktop;\ntext/plain=second.desktop;\n"
+        "[Removed Associations]\ntext/plain=first.desktop;\ntext/plain=third.desktop;\n");
+    const auto o_dup_sections = desktop::read_mimeapps(s_dup_mimeapps);
+    EXPECT_EQ(std::string("first.desktop,second.desktop"),
+              util::join(o_dup_sections.at("Added Associations").at("text/plain"), ","));
+    EXPECT_EQ(std::string("first.desktop,third.desktop"),
+              util::join(o_dup_sections.at("Removed Associations").at("text/plain"), ","));
     EXPECT_EQ(std::string("text/plain;"), o_values.at("MimeType"));
     EXPECT_EQ(std::string("/usr/bin/vlc"),
               desktop::executable_from_command("env QT_QPA_PLATFORM=xcb /usr/bin/vlc %U"));

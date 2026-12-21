@@ -813,7 +813,17 @@ std::map<std::string, std::map<std::string, std::vector<std::string>>> read_mime
                 o_applications.push_back(s_clean);
             }
         }
-        o_sections[s_current][s_key] = o_applications;
+        std::vector<std::string> &o_existing = o_sections[s_current][s_key];
+        if ("Default Applications" == s_current) {
+            o_existing = o_applications;
+        } else {
+            for (const std::string &s_application : o_applications) {
+                if (std::find(o_existing.begin(), o_existing.end(), s_application) ==
+                    o_existing.end()) {
+                    o_existing.push_back(s_application);
+                }
+            }
+        }
     }
     return o_sections;
 }
