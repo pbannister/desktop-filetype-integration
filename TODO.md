@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] reject unknown or missing `--source` values in `catalog-enrich`.
 * [ ] skip recording invalid URLs in the About probe history.
 
 ## Recently Completed
+
+* [x] validate `catalog-enrich --source` (2026-12-21):
+    * [x] accept only `flathub` and `debian` and reject a missing source value;
+    * [x] test both rejection paths through the enrichment test.
 
 * [x] skip symlinked directories during desktop-entry discovery (2026-12-21):
     * [x] use `lstat` to avoid recursing through directory symlinks while still accepting symlinked desktop files;

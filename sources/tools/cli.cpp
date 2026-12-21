@@ -1392,6 +1392,18 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     const bool b_dry_run = parse_flag(o_arguments, "--dry-run");
     bool b_source_present = false;
     const std::string s_source = option_value(o_arguments, "--source", b_source_present);
+    std::string s_source_name = "flathub";
+    if (b_source_present) {
+        if (s_source.empty()) {
+            std::cerr << "filetype catalog-enrich: --source requires flathub or debian\n";
+            return EXIT_USAGE;
+        }
+        if ("flathub" != s_source && "debian" != s_source) {
+            std::cerr << "filetype catalog-enrich: unknown --source " << s_source << "\n";
+            return EXIT_USAGE;
+        }
+        s_source_name = s_source;
+    }
     bool b_catalog_present = false;
     std::string s_catalog = option_value(o_arguments, "--catalog", b_catalog_present);
     long long i_workers = 8;
@@ -1427,7 +1439,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: no catalog file; pass --catalog PATH\n";
         return EXIT_FAILURE;
     }
-    const bool b_debian = "debian" == s_source;
+    const bool b_debian = "debian" == s_source_name;
     try {
         const json::value_c o_report =
             enrich::enrich_catalog(s_catalog, b_debian, static_cast<int>(i_workers),

@@ -96,6 +96,18 @@ for worker_count in 0 -1; do
     set -e
     [ "$status" -eq 2 ] || fail "--workers $worker_count exited $status, expected 2"
 done
+set +e
+"$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" --dry-run --source \
+    >/dev/null 2>&1
+status_source_missing=$?
+"$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" --dry-run --source github \
+    >/dev/null 2>&1
+status_source_unknown=$?
+set -e
+[ "$status_source_missing" -eq 2 ] \
+    || fail "--source without a value exited $status_source_missing, expected 2"
+[ "$status_source_unknown" -eq 2 ] \
+    || fail "--source github exited $status_source_unknown, expected 2"
 
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
