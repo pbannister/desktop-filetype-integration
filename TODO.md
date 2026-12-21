@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] strip XML comments when parsing AppStream metainfo files.
 * [ ] decode numeric XML character references in XML text.
 * [ ] normalize the MIME types override path.
 * [ ] remove a mimeapps backup when the write fails.
 * [ ] expand `~` in `FILETYPE_EXECUTABLE`.
 
 ## Recently Completed
+
+* [x] strip XML comments when parsing AppStream metainfo files (2026-12-21):
+    * [x] remove XML comments before scanning metainfo XML tags;
+    * [x] test a commented-out homepage URL is ignored in the desktop application unit test.
 
 * [x] handle backslash-newline continuations in `shell_split` (2026-12-21):
     * [x] drop an unquoted backslash-newline pair instead of storing the newline;

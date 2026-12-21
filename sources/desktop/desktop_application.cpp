@@ -160,6 +160,25 @@ std::string desktop_id_for(const std::string &s_path, const std::string &s_root)
     return util::replace_all(s_relative, "/", "-");
 }
 
+std::string strip_xml_comments(const std::string &s_text) {
+    std::string s_result;
+    std::size_t u_at = 0;
+    while (u_at < s_text.size()) {
+        const std::size_t u_open = s_text.find("<!--", u_at);
+        if (std::string::npos == u_open) {
+            s_result.append(s_text, u_at, s_text.size() - u_at);
+            break;
+        }
+        s_result.append(s_text, u_at, u_open - u_at);
+        const std::size_t u_close = s_text.find("-->", u_open + 4);
+        if (std::string::npos == u_close) {
+            break;
+        }
+        u_at = u_close + 3;
+    }
+    return s_result;
+}
+
 std::string xml_unescape(const std::string &s_text) {
     std::string s_result = s_text;
     s_result = util::replace_all(s_result, "&lt;", "<");
@@ -573,10 +592,11 @@ std::map<std::string, std::string> appstream_homepages() {
         std::sort(o_files.begin(), o_files.end());
         for (const std::string &s_path : o_files) {
             bool b_ok = false;
-            const std::string s_xml = util::read_text_file(s_path, b_ok);
+            const std::string s_xml_raw = util::read_text_file(s_path, b_ok);
             if (!b_ok) {
                 continue;
             }
+            const std::string s_xml = strip_xml_comments(s_xml_raw);
             std::string s_identifier;
             std::string s_homepage;
             std::size_t u_at = 0;
