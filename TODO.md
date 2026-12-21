@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] ignore directory entries when searching `PATH` for executables.
+* [ ] normalize paths before building file URIs.
+* [ ] keep unknown link categories in About groups.
+* [ ] treat only `GNOME` and `GNOME-` desktop names as GNOME.
+* [ ] support inline `env --split-string=...` desktop commands.
+
 ## Recently Completed
 
 * [x] reject non-regular files in the bounded ZIP loader (2026-12-21):
