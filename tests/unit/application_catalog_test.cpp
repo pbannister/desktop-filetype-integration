@@ -163,6 +163,24 @@ int main() {
     expect_bad(R"({"schema":1,"applications":[{"id":"bad.clue","name":"Bad","purpose":"Bad clue",
       "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general",
       "handles":{"categories":["text"],"clues":["nonsense"]},"install":{}}]})", "clue");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.handle","name":"Bad","purpose":"Views files.",
+      "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+      "handles":{"categories":["text"],"banana":["x"]},"install":{"apt":"x"}}]})",
+      "unknown handles");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.emptyhandles","name":"Bad","purpose":"Views files.",
+      "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+      "handles":{"mime":[],"extensions":[]},"install":{"apt":"x"}}]})", "at least one");
+    const catalog::application_catalog_c o_bad_handles = parse_catalog(R"({
+      "schema": 1, "applications": [{
+        "id": "bad.handles", "name": "Bad Handles", "purpose": "Views files.",
+        "kind": "gui", "maturity": "stable", "popularity": 1, "usefulness": "general",
+        "roles": ["view"], "handles": {"mime": ["not a mime"], "extensions": [".txt"]},
+        "install": {"apt": "x"}
+      }]
+    })");
+    const std::string s_handle_errors = util::join(o_bad_handles.validate(), "|");
+    EXPECT_CONTAINS(s_handle_errors, "invalid MIME pattern");
+    EXPECT_CONTAINS(s_handle_errors, "should not start with a dot");
     expect_bad(R"({"schema":1,"applications":[
       {"id":"same","name":"A","purpose":"A","kind":"gui","maturity":"stable","popularity":1,
        "usefulness":"general","handles":{"categories":["text"]},"install":{}},

@@ -116,6 +116,14 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
         throw catalog_error_c(
             s_label + ": handles must describe at least one MIME type, extension, or category");
     }
+    static const std::set<std::string> HANDLE_KEYS = {"mime", "extensions", "categories",
+                                                      "clues"};
+    for (const auto &o_member : p_handles->members()) {
+        if (HANDLE_KEYS.count(o_member.first) == 0) {
+            throw catalog_error_c(s_label + ": unknown handles field " + o_member.first);
+        }
+    }
+    bool b_has_handle = false;
     for (const char *s_key : {"mime", "extensions", "categories", "clues"}) {
         std::vector<std::string> o_values;
         const json::value_c *p_value = p_handles->member(s_key);
@@ -132,7 +140,14 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
                 o_values.push_back(o_item.as_string());
             }
         }
+        if (!o_values.empty()) {
+            b_has_handle = true;
+        }
         p_app->o_handles[s_key] = o_values;
+    }
+    if (!b_has_handle) {
+        throw catalog_error_c(
+            s_label + ": handles must describe at least one MIME type, extension, or category");
     }
     for (const std::string &s_token : p_app->clue_patterns()) {
         const std::size_t u_colon = s_token.find(':');
@@ -1100,14 +1115,17 @@ std::vector<std::string> application_catalog_c::validate() const {
     std::map<std::string, std::string> o_seen_desktop_ids;
     for (const auto &p_application : applications) {
         for (const std::string &s_pattern : p_application->mime_patterns()) {
-            if (std::string::npos == s_pattern.find('/')) {
+            if (!mime::is_valid_mime(s_pattern)) {
                 o_errors.push_back(p_application->s_id + ": invalid MIME pattern " + s_pattern);
             }
         }
-        for (const std::string &s_extension : p_application->extensions()) {
-            if (!s_extension.empty() && '.' == s_extension[0]) {
-                o_errors.push_back(p_application->s_id +
-                                   ": extension should not start with a dot: " + s_extension);
+        auto o_extensions = p_application->o_handles.find("extensions");
+        if (o_extensions != p_application->o_handles.end()) {
+            for (const std::string &s_extension : o_extensions->second) {
+                if (!s_extension.empty() && '.' == s_extension[0]) {
+                    o_errors.push_back(p_application->s_id +
+                                       ": extension should not start with a dot: " + s_extension);
+                }
             }
         }
         if (!p_application->s_homepage.empty() &&

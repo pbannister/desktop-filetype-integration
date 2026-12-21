@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] validate catalog `handles` fields, handle lists, MIME patterns, and raw extension entries.
 * [ ] report catalog enrichment write failures instead of claiming success.
 * [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
 
 ## Recently Completed
+
+* [x] validate catalog handle fields and values (2026-12-21):
+    * [x] reject unknown `handles` fields and empty handle lists, and validate raw extension entries and MIME patterns;
+    * [x] test unknown fields, empty lists, invalid MIME patterns, and leading-dot extensions in the catalog unit test.
 
 * [x] report handler install failures (2026-12-21):
     * [x] check backup, desktop-entry, icon, Nautilus, and manifest writes and return a failed result with the reason;
