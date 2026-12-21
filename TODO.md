@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] return `/` from `basename` for root paths.
+* [ ] reject shebang interpreter names that only share a prefix with `python` or `pypy`.
+* [ ] match only exact `mime-type` tags when parsing MIME package XML.
+* [ ] parse bracketed IPv6 hosts in About URLs.
+* [ ] reject `scan --depth` values below `-1`.
+
 ## Recently Completed
 
 * [x] reject missing or empty option values for `--mime`, `--ext`, and `--app` (2026-12-21):
