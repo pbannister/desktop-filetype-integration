@@ -116,6 +116,9 @@ endif()
 add_executable(json-util-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/json_test.cpp")
 target_link_libraries(json-util-test PRIVATE file_util)
 
+add_executable(process-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/process_test.cpp")
+target_link_libraries(process-test PRIVATE file_util)
+
 add_executable(mime-index-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/mime_index_test.cpp")
 target_link_libraries(mime-index-test PRIVATE mime_index)
 

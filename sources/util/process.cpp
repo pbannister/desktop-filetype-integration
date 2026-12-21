@@ -66,9 +66,17 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         return o_result;
     }
     int o_out_pipe[2];
-    int o_err_pipe[2];
-    if (0 != ::pipe(o_out_pipe) || 0 != ::pipe(o_err_pipe)) {
+    if (0 != ::pipe(o_out_pipe)) {
         o_result.s_error = std::string("cannot create a pipe: ") + std::strerror(errno);
+        return o_result;
+    }
+    int o_err_pipe[2];
+    if (0 != ::pipe(o_err_pipe)) {
+        const int i_pipe_error = errno;
+        ::close(o_out_pipe[0]);
+        ::close(o_out_pipe[1]);
+        o_result.s_error =
+            std::string("cannot create a pipe: ") + std::strerror(i_pipe_error);
         return o_result;
     }
     const pid_t i_child = ::fork();
@@ -170,13 +178,48 @@ bool spawn_detached(const std::vector<std::string> &o_arguments, long long &i_pi
         s_error = "no program was named";
         return false;
     }
+    int o_pid_pipe[2];
+    if (0 != ::pipe(o_pid_pipe)) {
+        s_error = std::string("cannot create a pipe: ") + std::strerror(errno);
+        return false;
+    }
+    ::fcntl(o_pid_pipe[0], F_SETFD, FD_CLOEXEC);
+    ::fcntl(o_pid_pipe[1], F_SETFD, FD_CLOEXEC);
     const pid_t i_child = ::fork();
     if (0 > i_child) {
-        s_error = std::string("cannot fork: ") + std::strerror(errno);
+        const int i_fork_error = errno;
+        ::close(o_pid_pipe[0]);
+        ::close(o_pid_pipe[1]);
+        s_error = std::string("cannot fork: ") + std::strerror(i_fork_error);
         return false;
     }
     if (0 == i_child) {
+        ::close(o_pid_pipe[0]);
         ::setsid();
+        const pid_t i_grandchild = ::fork();
+        if (0 > i_grandchild) {
+            ::close(o_pid_pipe[1]);
+            ::_exit(127);
+        }
+        if (0 < i_grandchild) {
+            ::close(o_pid_pipe[1]);
+            ::_exit(0);
+        }
+        const long long i_grandchild_pid = static_cast<long long>(::getpid());
+        const char *p_source = reinterpret_cast<const char *>(&i_grandchild_pid);
+        std::size_t u_written = 0;
+        while (u_written < sizeof(i_grandchild_pid)) {
+            const ssize_t i_count = ::write(o_pid_pipe[1], p_source + u_written,
+                                            sizeof(i_grandchild_pid) - u_written);
+            if (0 < i_count) {
+                u_written += static_cast<std::size_t>(i_count);
+            } else if (0 > i_count && EINTR == errno) {
+                continue;
+            } else {
+                break;
+            }
+        }
+        ::close(o_pid_pipe[1]);
         const int i_devnull = ::open("/dev/null", O_RDWR);
         if (0 <= i_devnull) {
             ::dup2(i_devnull, STDIN_FILENO);
@@ -195,7 +238,32 @@ bool spawn_detached(const std::vector<std::string> &o_arguments, long long &i_pi
         ::execvp(o_raw[0], o_raw.data());
         ::_exit(127);
     }
-    i_pid = i_child;
+    ::close(o_pid_pipe[1]);
+    long long i_grandchild_pid = 0;
+    char *p_target = reinterpret_cast<char *>(&i_grandchild_pid);
+    std::size_t u_read = 0;
+    while (u_read < sizeof(i_grandchild_pid)) {
+        const ssize_t i_count = ::read(o_pid_pipe[0], p_target + u_read,
+                                       sizeof(i_grandchild_pid) - u_read);
+        if (0 < i_count) {
+            u_read += static_cast<std::size_t>(i_count);
+        } else if (0 == i_count) {
+            break;
+        } else if (EINTR == errno) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    ::close(o_pid_pipe[0]);
+    int i_wait_status = 0;
+    while (0 > ::waitpid(i_child, &i_wait_status, 0) && EINTR == errno) {
+    }
+    if (sizeof(i_grandchild_pid) != u_read || 0 >= i_grandchild_pid) {
+        s_error = "cannot start a detached child process";
+        return false;
+    }
+    i_pid = i_grandchild_pid;
     return true;
 }
 

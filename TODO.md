@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reap detached helper processes without leaving zombies and close the output pipe when setup fails.
 * [ ] honor the About probe cache flag and record probe visits in the About history.
 * [ ] align the installer's default repository and library path with the project.
 
 ## Recently Completed
+
+* [x] reap detached helper processes and close the output pipe on setup failure (2026-12-20):
+    * [x] double-fork detached children through a reaped intermediate process so the parent retains no zombie;
+    * [x] close the first pipe when creating the second fails and add a process helper unit test.
 
 * [x] bound catalog enrichment concurrency to `--workers` (2026-12-20):
     * [x] replace the unbounded futures with a fixed worker pool sized to `--workers` and the request count;
