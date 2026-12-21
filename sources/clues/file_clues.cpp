@@ -157,6 +157,21 @@ bool is_versioned_interpreter(const std::string &s_name, const std::string &s_ba
     return true;
 }
 
+bool is_env_assignment(const std::string &s_token) {
+    const std::size_t u_equals = s_token.find('=');
+    if (std::string::npos == u_equals || 0 == u_equals ||
+        std::isdigit(static_cast<unsigned char>(s_token[0]))) {
+        return false;
+    }
+    for (std::size_t u_index = 0; u_index < u_equals; ++u_index) {
+        const char c = s_token[u_index];
+        if (!(std::isalnum(static_cast<unsigned char>(c)) || '_' == c)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 shebang_family_o shebang_family(const std::string &s_program) {
     const std::string s_lower = util::to_lower(s_program);
     static const std::set<std::string> SHELLS = {"bash", "sh", "dash", "zsh", "ksh", "mksh",
@@ -222,8 +237,7 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
     };
     auto first_command = [&last_segment](const std::string &s_text) {
         for (const std::string &s_token : util::shell_split(s_text)) {
-            if (s_token.empty() || '-' == s_token[0] ||
-                std::string::npos != s_token.find('=')) {
+            if (s_token.empty() || '-' == s_token[0] || is_env_assignment(s_token)) {
                 continue;
             }
             return last_segment(s_token);
@@ -265,7 +279,7 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
                 }
                 continue;
             }
-            if ('-' == s_token[0] || std::string::npos != s_token.find('=')) {
+            if ('-' == s_token[0] || is_env_assignment(s_token)) {
                 continue;
             }
             s_interpreter = last_segment(s_token);

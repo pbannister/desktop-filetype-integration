@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] recognize env assignments only when the name is an identifier in shebang lines.
-
 ## Recently Completed
+
+* [x] recognize env assignments only when the name is an identifier in shebang lines (2026-12-21):
+    * [x] check the name before `=` as an identifier before treating a shebang env token as an assignment;
+    * [x] test an executable path containing `=` and a normal assignment in the clue unit test.
 
 * [x] merge duplicate Added and Removed association keys in one mimeapps file (2026-12-21):
     * [x] append association entries for repeated keys while keeping last-wins behavior for defaults;
