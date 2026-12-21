@@ -16,5 +16,11 @@ int main() {
     EXPECT_EQ(std::string(""), util::truncate_text("abc", 0));
     EXPECT_EQ(std::string("abc"), util::truncate_text("abc", -1));
     EXPECT_EQ(std::string("…"), util::truncate_text("éé", 1));
+    EXPECT_EQ(std::string("unknown"), util::format_size(-1));
+    EXPECT_EQ(std::string("0 B"), util::format_size(0));
+    EXPECT_EQ(std::string("1.0 KiB"), util::format_size(1024));
+    EXPECT_EQ(std::string("1.5 KiB"), util::format_size(1536));
+    EXPECT_EQ(std::string("1.0 EiB"), util::format_size(1LL << 60));
+    EXPECT_EQ(std::string("2.0 EiB"), util::format_size(2LL * (1LL << 60)));
     return filetype_test::finish("text-util-test");
 }

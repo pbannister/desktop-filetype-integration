@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] fix `format_size` scaling for exbibyte values and negative sizes.
 * [ ] classify About URLs by host suffix instead of loose substring matches.
 * [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
 
 ## Recently Completed
+
+* [x] fix `format_size` scaling for exbibyte values and negative sizes (2026-12-21):
+    * [x] report negative sizes as `unknown` and divide through an `EiB` unit before formatting;
+    * [x] cover negative, byte, kibibyte, and exbibyte sizes in the text utility test.
 
 * [x] make CLI text truncation and padding UTF-8 aware (2026-12-21):
     * [x] move truncation into `util::truncate_text` with code-point counting and add `util::utf8_length` for padding;

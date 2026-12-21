@@ -451,10 +451,13 @@ std::string slugify(const std::string &s_text) {
 }
 
 std::string format_size(long long i_size) {
-    if (0 <= i_size && 1024 > i_size) {
+    if (0 > i_size) {
+        return "unknown";
+    }
+    if (1024 > i_size) {
         return std::to_string(i_size) + " B";
     }
-    static const char *const s_units[] = {"KiB", "MiB", "GiB", "TiB", "PiB"};
+    static const char *const s_units[] = {"KiB", "MiB", "GiB", "TiB", "PiB", "EiB"};
     double d_value = static_cast<double>(i_size);
     for (const char *s_unit : s_units) {
         d_value /= 1024.0;
