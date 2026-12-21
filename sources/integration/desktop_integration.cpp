@@ -622,6 +622,20 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     }
     const std::string s_backups_directory = util::dirname(s_manifest_path) + "/backups";
     std::vector<std::string> o_written_files;
+    int i_defaults_changed = 0;
+    auto fail_install = [&](const std::string &s_note) {
+        o_notes.push_back(s_note);
+        o_result.b_ok = false;
+        o_result.s_manifest_path = s_manifest_path;
+        o_result.s_desktop_entry = s_desktop_path;
+        o_result.s_icon = s_icon_path;
+        o_result.i_handler_mime_types = static_cast<int>(o_mime_types.size());
+        o_result.i_defaults_set = i_defaults_changed;
+        o_result.i_already_handled = i_handled_count;
+        o_result.o_notes = o_notes;
+        o_result.o_written_files = o_written_files;
+        return o_result;
+    };
     const std::pair<std::string, std::string> o_files[] = {
         {s_desktop_path, desktop_entry_text(s_executable, o_mime_types)},
         {s_icon_path, icon_text()}};
@@ -629,14 +643,16 @@ install_result_o install_handler(const mime::type_index_c &o_index,
         if (util::path_is_file(o_file.first) && o_backups.count(o_file.first) == 0 &&
             !b_already_installed) {
             const std::string s_backup = backup_file(o_file.first, s_backups_directory);
-            if (!s_backup.empty()) {
-                o_backups[o_file.first] = s_backup;
+            if (s_backup.empty()) {
+                return fail_install("Could not back up " + o_file.first + ".");
             }
+            o_backups[o_file.first] = s_backup;
         }
-        util::write_text_atomic(o_file.first, o_file.second);
+        if (!util::write_text_atomic(o_file.first, o_file.second)) {
+            return fail_install("Could not write " + o_file.first + ".");
+        }
         o_written_files.push_back(o_file.first);
     }
-    int i_defaults_changed = 0;
     std::string s_mimeapps_backup;
     mimeapps_editor_c o_editor;
     for (const auto &o_pair : o_defaults_to_set) {
@@ -653,16 +669,21 @@ install_result_o install_handler(const mime::type_index_c &o_index,
         if (util::path_is_file(s_nautilus_path) && o_backups.count(s_nautilus_path) == 0 &&
             !b_already_installed) {
             const std::string s_backup = backup_file(s_nautilus_path, s_backups_directory);
-            if (!s_backup.empty()) {
-                o_backups[s_nautilus_path] = s_backup;
+            if (s_backup.empty()) {
+                return fail_install("Could not back up " + s_nautilus_path + ".");
             }
+            o_backups[s_nautilus_path] = s_backup;
         }
         bool b_ok = false;
         const std::string s_extension = util::read_text_file(s_nautilus_source, b_ok);
-        if (b_ok && util::write_text_atomic(s_nautilus_path, s_extension, 0755)) {
-            o_written_files.push_back(s_nautilus_path);
-            s_nautilus_written = s_nautilus_path;
+        if (!b_ok) {
+            return fail_install("Could not read " + s_nautilus_source + ".");
         }
+        if (!util::write_text_atomic(s_nautilus_path, s_extension, 0755)) {
+            return fail_install("Could not write " + s_nautilus_path + ".");
+        }
+        o_written_files.push_back(s_nautilus_path);
+        s_nautilus_written = s_nautilus_path;
     } else if (b_with_nautilus && s_nautilus_source.empty()) {
         o_notes.push_back(
             "The Nautilus right-click extension is not available in this build; the chooser "
@@ -706,7 +727,9 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     }
     o_document.set_member("written_files", o_written_value);
     o_document.set_member("already_installed", json::value_c::make_boolean(b_already_installed));
-    util::write_text_atomic(s_manifest_path, o_document.to_text() + "\n");
+    if (!util::write_text_atomic(s_manifest_path, o_document.to_text() + "\n")) {
+        return fail_install("Could not write " + s_manifest_path + ".");
+    }
     o_written_files.push_back(s_manifest_path);
     if (update_desktop_database(util::dirname(s_desktop_path))) {
         o_result.o_commands.push_back(

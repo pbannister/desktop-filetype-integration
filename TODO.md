@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] report handler install backup, write, and manifest failures instead of returning success.
 * [ ] validate catalog `handles` fields, handle lists, MIME patterns, and raw extension entries.
 * [ ] report catalog enrichment write failures instead of claiming success.
 * [ ] expand the desktop `Exec` `%i` field code to `--icon ICON` when an icon is known.
 
 ## Recently Completed
+
+* [x] report handler install failures (2026-12-21):
+    * [x] check backup, desktop-entry, icon, Nautilus, and manifest writes and return a failed result with the reason;
+    * [x] cover write, backup, and manifest failure paths in the desktop integration unit test.
 
 * [x] exclude `Hidden=true` desktop entries (2026-12-21):
     * [x] track desktop IDs as entries are resolved and let a hidden user entry suppress the system entry without appearing in the index;

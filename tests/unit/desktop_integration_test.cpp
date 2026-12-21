@@ -158,5 +158,42 @@ int main() {
     const integration::uninstall_result_o o_second = integration::uninstall_handler(false);
     EXPECT_FALSE(o_second.b_ok);
     EXPECT_FALSE(o_second.o_notes.empty());
+
+    // A write failure is reported instead of claiming success.
+    const std::string s_fail_base = s_base + "/fail";
+    ::setenv("XDG_DATA_HOME", (s_fail_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_fail_base + "/config").c_str(), 1);
+    util::write_text_atomic(s_fail_base + "/data/applications", "not a directory\n");
+    const integration::install_result_o o_write_failed =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_FALSE(o_write_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_write_failed.o_notes, "|"), "Could not write");
+    EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
+
+    // A backup failure is reported before an existing entry is overwritten.
+    const std::string s_backup_base = s_base + "/backup-fail";
+    ::setenv("XDG_DATA_HOME", (s_backup_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_backup_base + "/config").c_str(), 1);
+    util::write_text_atomic(s_backup_base + "/data/applications/filetype-handler.desktop",
+                            "[Desktop Entry]\nType=Application\nName=Old Handler\n");
+    util::write_text_atomic(s_backup_base + "/data/gnome-filetype-integration/backups",
+                            "not a directory\n");
+    const integration::install_result_o o_backup_failed =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_FALSE(o_backup_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_backup_failed.o_notes, "|"), "Could not back up");
+
+    // A manifest failure is reported after files were written.
+    const std::string s_manifest_base = s_base + "/manifest-fail";
+    ::setenv("XDG_DATA_HOME", (s_manifest_base + "/data").c_str(), 1);
+    ::setenv("XDG_CONFIG_HOME", (s_manifest_base + "/config").c_str(), 1);
+    util::write_text_atomic(s_manifest_base + "/data/gnome-filetype-integration",
+                            "not a directory\n");
+    const integration::install_result_o o_manifest_failed =
+        integration::install_handler(o_index, o_apps, true, false, false);
+    EXPECT_FALSE(o_manifest_failed.b_ok);
+    EXPECT_CONTAINS(util::join(o_manifest_failed.o_notes, "|"), "Could not write");
+    EXPECT_TRUE(util::path_is_file(paths::handler_desktop_path()));
+    EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
     return filetype_test::finish("desktop-integration-test");
 }
