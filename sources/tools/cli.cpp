@@ -1191,6 +1191,10 @@ int command_types(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype types: --ext requires an extension\n";
         return EXIT_USAGE;
     }
+    if (b_mime_present && b_ext_present) {
+        std::cerr << "filetype types: --mime and --ext cannot be combined\n";
+        return EXIT_USAGE;
+    }
     long long i_limit = 0;
     bool b_limit_present = false;
     if (!parse_int_option(o_arguments, "--limit", i_limit, b_limit_present)) {

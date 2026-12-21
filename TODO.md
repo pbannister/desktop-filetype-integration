@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject combined `--mime` and `--ext` options in `types`.
-
 ## Recently Completed
+
+* [x] reject combined `--mime` and `--ext` options in `types` (2026-12-21):
+    * [x] return a usage error when both `--mime` and `--ext` are present;
+    * [x] test the combined options through the command-line test.
 
 * [x] omit query and fragment text from About link labels (2026-12-21):
     * [x] truncate the parsed path before `?` or `#` before trimming trailing slashes;
