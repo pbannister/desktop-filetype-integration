@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject non-regular files in the bounded ZIP loader.
-
 ## Recently Completed
+
+* [x] reject non-regular files in the bounded ZIP loader (2026-12-21):
+    * [x] require the bounded ZIP loader's path to be a regular file before reading it;
+    * [x] test a directory path is rejected in the clue unit test.
 
 * [x] require `xdg-open` before offering a download install command (2026-12-21):
     * [x] return no install command for a download when `xdg-open` is absent from `PATH`;

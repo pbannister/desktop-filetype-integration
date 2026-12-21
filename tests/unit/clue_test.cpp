@@ -277,5 +277,7 @@ int main() {
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");
+    EXPECT_FALSE(o_zip.load_file_bounded(s_base, 1024, 10, s_zip_error));
+    EXPECT_CONTAINS(s_zip_error, "not a regular file");
     return filetype_test::finish("clue-test");
 }

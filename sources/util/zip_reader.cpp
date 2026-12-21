@@ -75,6 +75,10 @@ bool zip_archive_c::load_file_bounded(const std::string &s_path,
         s_error = "cannot stat " + s_path;
         return false;
     }
+    if (!S_ISREG(o_status.st_mode)) {
+        s_error = "archive is not a regular file";
+        return false;
+    }
     if (0 > o_status.st_size ||
         u_max_bytes < static_cast<std::uint64_t>(o_status.st_size)) {
         s_error = "archive is too large";
