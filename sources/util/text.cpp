@@ -290,7 +290,8 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
     create_parent_directories(s_path);
     const std::string s_temporary =
         dirname(s_path) + "/." + basename(s_path) + ".tmp-" + std::to_string(::getpid());
-    const int i_fd = ::open(s_temporary.c_str(), O_WRONLY | O_CREAT | O_TRUNC, u_mode);
+    const int i_fd =
+        ::open(s_temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, u_mode);
     if (0 > i_fd) {
         return false;
     }
@@ -306,10 +307,21 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
             ::unlink(s_temporary.c_str());
             return false;
         }
+        if (0 == i_count) {
+            ::close(i_fd);
+            ::unlink(s_temporary.c_str());
+            return false;
+        }
         u_written += static_cast<std::size_t>(i_count);
     }
-    ::fchmod(i_fd, static_cast<mode_t>(u_mode));
-    ::close(i_fd);
+    bool b_ok = 0 == ::fchmod(i_fd, static_cast<mode_t>(u_mode));
+    if (0 != ::close(i_fd)) {
+        b_ok = false;
+    }
+    if (!b_ok) {
+        ::unlink(s_temporary.c_str());
+        return false;
+    }
     if (0 != ::rename(s_temporary.c_str(), s_path.c_str())) {
         ::unlink(s_temporary.c_str());
         return false;

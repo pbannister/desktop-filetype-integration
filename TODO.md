@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] create `write_text_atomic` temporary files exclusively and handle zero-length writes.
 * [ ] report About history save failures when clearing history.
 * [ ] strip query and fragment from the URL host in About URL parsing.
 * [ ] decode XML entities in AppStream homepage URLs.
 * [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
 
 ## Recently Completed
+
+* [x] create `write_text_atomic` temporary files exclusively (2026-12-21):
+    * [x] open the temporary file with `O_EXCL` and `O_NOFOLLOW`, reject a zero-length write, and check `fchmod` and `close`;
+    * [x] test a pre-existing symlink at the temporary path does not overwrite its target, and test empty and non-empty writes.
 
 * [x] reject stored ZIP members with mismatched sizes (2026-12-21):
     * [x] require a stored member's compressed and uncompressed sizes to agree before extraction;
