@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] normalize paths before building file URIs.
 * [ ] keep unknown link categories in About groups.
 * [ ] treat only `GNOME` and `GNOME-` desktop names as GNOME.
 * [ ] support inline `env --split-string=...` desktop commands.
 
 ## Recently Completed
+
+* [x] normalize paths before building file URIs (2026-12-21):
+    * [x] pass the absolute path through `path_normalize` before percent-encoding it;
+    * [x] test a relative path with a `..` component produces a normalized `gio open` URI.
 
 * [x] ignore directory entries when searching `PATH` for executables (2026-12-21):
     * [x] require a regular executable file in `find_in_path` for both explicit paths and `PATH` candidates;

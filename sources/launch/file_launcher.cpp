@@ -19,6 +19,7 @@ std::string file_uri(const std::string &s_path) {
             s_absolute = std::string(s_buffer) + "/" + s_path;
         }
     }
+    s_absolute = util::path_normalize(s_absolute);
     std::string s_result = "file://";
     static const char *const s_hex = "0123456789ABCDEF";
     for (const unsigned char c : s_absolute) {

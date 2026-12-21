@@ -96,6 +96,17 @@ output=$(env FILETYPE_INTEGRATION_NO_GIO=0 "$FILETYPE" open --default --print "$
     || fail 'open --default --print failed'
 printf '%s' "$output" | grep -q 'Dry run' || fail 'the dry-run message is absent'
 printf '%s' "$output" | grep -q 'gio open' || fail 'the dry-run command is absent'
+mkdir -p "$DIRECTORY_TEST/relative/sub"
+printf 'hello\n' > "$DIRECTORY_TEST/relative/sub/file.txt"
+output=$(cd "$DIRECTORY_TEST/relative" && \
+    env FILETYPE_INTEGRATION_NO_GIO=0 "$FILETYPE" open --default --print \
+        "./sub/../sub/file.txt" 2>&1) \
+    || fail 'open --default --print with a relative path failed'
+printf '%s' "$output" | grep -q '/relative/sub/file.txt' \
+    || fail 'the file URI did not resolve the relative path'
+if printf '%s' "$output" | grep -q '/\./'; then
+    fail 'the file URI was not normalized'
+fi
 
 # 6. A catalog application that is not installed is refused with its command.
 set +e
