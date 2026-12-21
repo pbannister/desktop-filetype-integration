@@ -126,12 +126,23 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
         s_error = "no end-of-central-directory record";
         return false;
     }
+    const std::uint16_t u_disk = read_u16(s_data_, u_end + 4);
+    const std::uint16_t u_directory_disk = read_u16(s_data_, u_end + 6);
+    const std::uint16_t u_disk_count = read_u16(s_data_, u_end + 8);
     const std::uint16_t u_count = read_u16(s_data_, u_end + 10);
     const std::uint32_t u_size_directory = read_u32(s_data_, u_end + 12);
     const std::uint32_t u_offset_directory = read_u32(s_data_, u_end + 16);
     if (0xffff == u_count || 0xffffffffU == u_size_directory ||
         0xffffffffU == u_offset_directory) {
         s_error = "ZIP64 archives are not supported";
+        return false;
+    }
+    if (0 != u_disk || 0 != u_directory_disk) {
+        s_error = "multi-disk ZIP archives are not supported";
+        return false;
+    }
+    if (u_disk_count != u_count) {
+        s_error = "ZIP entry counts do not match";
         return false;
     }
     if (u_max_members < u_count) {

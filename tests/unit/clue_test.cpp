@@ -249,6 +249,20 @@ int main() {
         s_data[u_at] = static_cast<char>(u_value & 0xff);
         s_data[u_at + 1] = static_cast<char>((u_value >> 8) & 0xff);
     };
+    const std::size_t u_end = find_signature(s_good_zip, '\x05', '\x06');
+    EXPECT_TRUE(std::string::npos != u_end);
+    if (std::string::npos != u_end) {
+        std::string s_multi_disk = s_good_zip;
+        put_u16(s_multi_disk, u_end + 4, 1);
+        util::zip_archive_c o_multi_disk_zip;
+        EXPECT_FALSE(o_multi_disk_zip.load_bytes(s_multi_disk, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "multi-disk");
+        std::string s_bad_count = s_good_zip;
+        put_u16(s_bad_count, u_end + 8, 2);
+        util::zip_archive_c o_bad_count_zip;
+        EXPECT_FALSE(o_bad_count_zip.load_bytes(s_bad_count, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "counts");
+    }
     const std::size_t u_central = find_signature(s_good_zip, '\x01', '\x02');
     EXPECT_TRUE(std::string::npos != u_central);
     if (std::string::npos != u_central) {
