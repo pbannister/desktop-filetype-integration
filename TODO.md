@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject non-regular files and read errors in text readers.
 * [ ] reject malformed glob weights in MIME package XML.
 * [ ] trim catalog install hint values when loading.
 
 ## Recently Completed
+
+* [x] reject non-regular files and read errors in text readers (2026-12-21):
+    * [x] require regular files before opening text readers and catch stream exceptions;
+    * [x] test reading a directory returns an empty failed result in the text utility test.
 
 * [x] normalize `apps --mime` values in CLI output (2026-12-21):
     * [x] normalize the MIME value before building the identification and JSON document;

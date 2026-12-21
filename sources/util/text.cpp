@@ -250,14 +250,22 @@ long long path_size(const std::string &s_path) {
 
 std::string read_text_file(const std::string &s_path, bool &b_ok) {
     b_ok = false;
-    std::ifstream o_stream(s_path, std::ios::binary);
-    if (!o_stream) {
+    struct stat o_status;
+    if (0 != ::stat(s_path.c_str(), &o_status) || !S_ISREG(o_status.st_mode)) {
         return "";
     }
-    std::string s_text((std::istreambuf_iterator<char>(o_stream)),
-                       std::istreambuf_iterator<char>());
-    b_ok = !o_stream.bad();
-    return s_text;
+    try {
+        std::ifstream o_stream(s_path, std::ios::binary);
+        if (!o_stream) {
+            return "";
+        }
+        std::string s_text((std::istreambuf_iterator<char>(o_stream)),
+                           std::istreambuf_iterator<char>());
+        b_ok = !o_stream.bad();
+        return s_text;
+    } catch (...) {
+        return "";
+    }
 }
 
 bool write_text_file(const std::string &s_path, const std::string &s_text) {
@@ -344,16 +352,24 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
 
 std::vector<std::string> read_lines(const std::string &s_path) {
     std::vector<std::string> o_lines;
-    std::ifstream o_stream(s_path);
-    if (!o_stream) {
+    struct stat o_status;
+    if (0 != ::stat(s_path.c_str(), &o_status) || !S_ISREG(o_status.st_mode)) {
         return o_lines;
     }
-    std::string s_line;
-    while (std::getline(o_stream, s_line)) {
-        if (!s_line.empty() && '\r' == s_line.back()) {
-            s_line.pop_back();
+    try {
+        std::ifstream o_stream(s_path);
+        if (!o_stream) {
+            return o_lines;
         }
-        o_lines.push_back(s_line);
+        std::string s_line;
+        while (std::getline(o_stream, s_line)) {
+            if (!s_line.empty() && '\r' == s_line.back()) {
+                s_line.pop_back();
+            }
+            o_lines.push_back(s_line);
+        }
+    } catch (...) {
+        o_lines.clear();
     }
     return o_lines;
 }

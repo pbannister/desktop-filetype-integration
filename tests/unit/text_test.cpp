@@ -27,6 +27,10 @@ int main() {
     EXPECT_TRUE(util::write_text_atomic(s_target, ""));
     EXPECT_EQ(std::string(""), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);
+    bool b_read_ok = true;
+    EXPECT_EQ(std::string(""), util::read_text_file(s_directory, b_read_ok));
+    EXPECT_FALSE(b_read_ok);
+    EXPECT_TRUE(util::read_lines(s_directory).empty());
     EXPECT_EQ(std::string("/"), util::basename("/"));
     EXPECT_EQ(std::string("/"), util::basename("///"));
     EXPECT_EQ(std::string("file.txt"), util::basename("/tmp/file.txt"));
