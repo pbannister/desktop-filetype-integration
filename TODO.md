@@ -2,6 +2,13 @@
 
 ## Open
 
+* [ ] select localized desktop entry names and comments from the active locale.
+* [ ] apply the `Added Associations` and `Removed Associations` sections of `mimeapps.list` when discovering handlers.
+* [ ] preserve `OnlyShowIn` and `NotShowIn` when listing visible desktop applications.
+* [ ] honor the `--` end-of-options marker in CLI option and positional parsing.
+* [ ] route the `catalog enrich` alias and list the catalog helper commands in the CLI usage.
+* [ ] verify member checksums in the ZIP reader's extraction path.
+
 ## Recently Completed
 
 * [x] align the installer's default repository and library path with the project (2026-12-20):
