@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] parse quoted `env -S` shebang interpreters.
 * [ ] include the byte offset in JSON trailing-content errors.
 * [ ] omit query and fragment text from About link labels.
 * [ ] reject combined `--mime` and `--ext` options in `types`.
 
 ## Recently Completed
+
+* [x] parse quoted `env -S` shebang interpreters (2026-12-21):
+    * [x] split shebang arguments like shell words and resolve `-S` and `--split-string=` command strings;
+    * [x] test quoted `env -S` and inline split-string shebang lines in the clue unit test.
 
 * [x] identify FIFOs and other special files without invoking libmagic (2026-12-21):
     * [x] report FIFO, socket, character-device, and block-device paths from the filesystem witness;

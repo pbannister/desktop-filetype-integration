@@ -212,7 +212,7 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
     if (2 > s_line.size()) {
         return {};
     }
-    const std::vector<std::string> o_tokens = util::split_whitespace(util::trim(s_line.substr(2)));
+    const std::vector<std::string> o_tokens = util::shell_split(util::trim(s_line.substr(2)));
     if (o_tokens.empty()) {
         return {};
     }
@@ -220,19 +220,49 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
         const std::size_t u_slash = s_value.rfind('/');
         return (std::string::npos == u_slash) ? s_value : s_value.substr(u_slash + 1);
     };
+    auto first_command = [&last_segment](const std::string &s_text) {
+        for (const std::string &s_token : util::shell_split(s_text)) {
+            if (s_token.empty() || '-' == s_token[0] ||
+                std::string::npos != s_token.find('=')) {
+                continue;
+            }
+            return last_segment(s_token);
+        }
+        return std::string();
+    };
     std::string s_interpreter = last_segment(o_tokens[0]);
     if ("env" == s_interpreter) {
         s_interpreter.clear();
         bool b_skip_next = false;
+        bool b_split_next = false;
         for (std::size_t u_index = 1; u_index < o_tokens.size(); ++u_index) {
             const std::string &s_token = o_tokens[u_index];
             if (b_skip_next) {
                 b_skip_next = false;
                 continue;
             }
+            if (b_split_next) {
+                b_split_next = false;
+                s_interpreter = first_command(s_token);
+                if (!s_interpreter.empty()) {
+                    break;
+                }
+                continue;
+            }
             if ("-u" == s_token || "--unset" == s_token || "-C" == s_token ||
                 "--chdir" == s_token) {
                 b_skip_next = true;
+                continue;
+            }
+            if ("-S" == s_token || "--split-string" == s_token) {
+                b_split_next = true;
+                continue;
+            }
+            if (util::starts_with(s_token, "--split-string=")) {
+                s_interpreter = first_command(s_token.substr(15));
+                if (!s_interpreter.empty()) {
+                    break;
+                }
                 continue;
             }
             if ('-' == s_token[0] || std::string::npos != s_token.find('=')) {

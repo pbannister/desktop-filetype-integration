@@ -157,6 +157,14 @@ int main() {
     const auto o_chdir =
         clues::collect_clues(write("env-chdir-py", "#!/usr/bin/env -C /tmp python3\n"), "text/plain", "");
     EXPECT_TRUE(1u == o_chdir.size() && "shebang:python" == o_chdir[0].token());
+    const auto o_split_py = clues::collect_clues(
+        write("env-split-py", "#!/usr/bin/env -S \"python3 -u\"\n"), "text/plain", "");
+    EXPECT_TRUE(1u == o_split_py.size() && "shebang:python" == o_split_py[0].token() &&
+                "text/x-python" == o_split_py[0].s_mime);
+    const auto o_inline_split_py = clues::collect_clues(
+        write("env-inline-split-py", "#!/usr/bin/env --split-string=python3\n"), "text/plain", "");
+    EXPECT_TRUE(1u == o_inline_split_py.size() &&
+                "shebang:python" == o_inline_split_py[0].token());
 
     // Signature clue.
     std::string s_elf = "\x7f" "ELF";
