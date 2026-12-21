@@ -71,6 +71,22 @@ output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
 printf '%s' "$output" | grep -q '/bin/true' || fail 'the printed command is missing the executable'
 printf '%s' "$output" | grep -q 'sample.txt' || fail 'the printed command is missing the file'
 
+# 4.1 An Exec line without a file field code still receives the file operand,
+#     even when it carries an icon field code.
+mkdir -p "$XDG_DATA_HOME/applications"
+cat > "$XDG_DATA_HOME/applications/test-icon-only.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Test Icon Only
+Icon=test-icon
+Exec=/bin/true %i
+MimeType=text/plain;
+EOF
+output=$("$FILETYPE" open --print --app "Test Icon Only" "$FIXTURES/sample.txt") \
+    || fail 'open --print with a %i-only Exec failed'
+printf '%s' "$output" | grep -q 'sample.txt' \
+    || fail 'an Exec without a file field code did not receive the file'
+
 # 5. Without --app, the working default is used.
 output=$("$FILETYPE" open --print "$FIXTURES/sample.txt") || fail 'open --print with the default failed'
 printf '%s' "$output" | grep -q 'sample.txt' || fail 'the default command is missing the file'

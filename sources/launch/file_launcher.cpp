@@ -38,6 +38,23 @@ bool no_gio() {
     return nullptr != s_value && "1" == std::string(s_value);
 }
 
+bool exec_has_file_field(const std::string &s_exec_line) {
+    for (std::size_t u_at = 0; u_at + 1 < s_exec_line.size(); ++u_at) {
+        if ('%' != s_exec_line[u_at]) {
+            continue;
+        }
+        const char c_code = s_exec_line[u_at + 1];
+        if ('%' == c_code) {
+            ++u_at;
+            continue;
+        }
+        if ('f' == c_code || 'F' == c_code || 'u' == c_code || 'U' == c_code) {
+            return true;
+        }
+    }
+    return false;
+}
+
 launch_result_o spawn_result(const std::vector<std::string> &o_arguments) {
     launch_result_o o_result;
     if (o_arguments.empty()) {
@@ -94,8 +111,7 @@ std::vector<std::string> app_command(const desktop::installed_application_o &o_a
     if (o_argv.empty()) {
         return o_argv;
     }
-    if (std::string::npos == o_application.s_exec_line.find('%') &&
-        std::string::npos == o_application.s_exec_line.find("{file}")) {
+    if (!exec_has_file_field(o_application.s_exec_line)) {
         bool b_found = false;
         for (const std::string &s_argument : o_argv) {
             if (s_argument == s_path) {

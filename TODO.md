@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] append the file operand when a desktop `Exec` line has no file field code, even if it carries `%i` or `%%`.
 * [ ] guard JSON integer conversion against non-finite and out-of-range numbers.
 * [ ] reject stored ZIP members whose compressed and uncompressed sizes disagree.
 
 ## Recently Completed
+
+* [x] append the file operand to `Exec` lines without a file field code (2026-12-21):
+    * [x] detect the `%f`, `%F`, `%u`, and `%U` file placeholders instead of treating any percent sign as one;
+    * [x] test an icon-only `Exec` line through the command-line open path.
 
 * [x] resolve desktop `Exec` shell executables (2026-12-21):
     * [x] treat a leading `sh` or `bash` command as the executable instead of skipping to its option argument;
