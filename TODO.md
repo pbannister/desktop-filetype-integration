@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] reject malformed glob weights in MIME package XML.
 * [ ] trim catalog install hint values when loading.
 
 ## Recently Completed
+
+* [x] reject malformed glob weights in MIME package XML (2026-12-21):
+    * [x] accept a glob weight only when it is a full integer from 0 to 100;
+    * [x] test malformed and valid glob weights in the MIME index unit test.
 
 * [x] reject non-regular files and read errors in text readers (2026-12-21):
     * [x] require regular files before opening text readers and catch stream exceptions;

@@ -67,6 +67,8 @@ int main() {
           "  </mime-type>\n"
           "  <mime-type comment=\"a > b\" type=\"application/x-gt\">\n"
           "    <comment>Greater-than attribute</comment>\n"
+          "    <glob pattern=\"*.gtx\" weight=\"80x\"/>\n"
+          "    <glob pattern=\"*.gty\" weight=\"80\"/>\n"
           "  </mime-type>\n"
           "  <mime-type type=\"application/vnd.appimage\">\n"
           "    <comment>AppImage application bundle</comment>\n"
@@ -85,6 +87,16 @@ int main() {
     EXPECT_TRUE(o_index.types().count("application/x-commented") == 0);
     EXPECT_EQ(std::string("Greater-than attribute"),
               o_index.description("application/x-gt"));
+    const auto o_gtx = o_index.lookup_extension("file.gtx");
+    EXPECT_FALSE(o_gtx.empty());
+    if (!o_gtx.empty()) {
+        EXPECT_EQ(50, o_gtx[0].i_weight);
+    }
+    const auto o_gty = o_index.lookup_extension("file.gty");
+    EXPECT_FALSE(o_gty.empty());
+    if (!o_gty.empty()) {
+        EXPECT_EQ(80, o_gty[0].i_weight);
+    }
     const auto o_png = o_index.lookup_extension("photo.png");
     EXPECT_FALSE(o_png.empty());
     if (!o_png.empty()) {

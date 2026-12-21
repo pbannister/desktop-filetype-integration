@@ -570,7 +570,13 @@ void type_index_c::load_packages(const std::vector<std::string> &o_directories) 
                                 const auto o_weight = o_child_attrs.find("weight");
                                 if (o_weight != o_child_attrs.end()) {
                                     try {
-                                        i_weight = std::stoi(o_weight->second);
+                                        std::size_t u_used = 0;
+                                        const int i_value =
+                                            std::stoi(o_weight->second, &u_used);
+                                        if (u_used == o_weight->second.size() &&
+                                            0 <= i_value && 100 >= i_value) {
+                                            i_weight = i_value;
+                                        }
                                     } catch (...) {
                                         i_weight = 50;
                                     }
