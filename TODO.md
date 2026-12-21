@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] fall back to the account home directory when `HOME` is unset.
-
 ## Recently Completed
+
+* [x] fall back to the account home directory when `HOME` is unset (2026-12-21):
+    * [x] resolve the home directory from the password database when `HOME` is empty or absent;
+    * [x] test the fallback in the paths unit test.
 
 * [x] resolve `env -S` command strings in desktop `Exec` parsing (2026-12-21):
     * [x] split the argument after `-S` or `--split-string` and skip its assignments and options to find the executable;

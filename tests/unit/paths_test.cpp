@@ -3,7 +3,9 @@
 #include "util/text.h"
 
 #include <cstdlib>
+#include <pwd.h>
 #include <string>
+#include <unistd.h>
 
 using namespace filetype;
 
@@ -37,5 +39,12 @@ int main() {
         "/usr/local/share/applications/mimeapps.list\n"
         "/usr/share/applications/mimeapps.list";
     EXPECT_EQ(s_generic, util::join(paths::mimeapps_files(), "\n"));
+    EXPECT_EQ(std::string("/home/tester"), paths::home());
+    ::unsetenv("HOME");
+    const struct passwd *p_entry = ::getpwuid(::getuid());
+    if (nullptr != p_entry && nullptr != p_entry->pw_dir) {
+        EXPECT_EQ(std::string(p_entry->pw_dir), paths::home());
+    }
+    ::setenv("HOME", "/home/tester", 1);
     return filetype_test::finish("paths-test");
 }

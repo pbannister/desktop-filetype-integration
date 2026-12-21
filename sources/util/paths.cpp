@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <pwd.h>
+#include <unistd.h>
 
 namespace filetype::paths {
 
@@ -57,7 +59,14 @@ std::string first_desktop_name() {
 
 std::string home() {
     const std::string s_home = environment_value("HOME");
-    return s_home.empty() ? "/" : s_home;
+    if (!s_home.empty()) {
+        return s_home;
+    }
+    const struct passwd *p_entry = ::getpwuid(::getuid());
+    if (nullptr != p_entry && nullptr != p_entry->pw_dir && '\0' != p_entry->pw_dir[0]) {
+        return p_entry->pw_dir;
+    }
+    return "/";
 }
 
 std::string data_home() {
