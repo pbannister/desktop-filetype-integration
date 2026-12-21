@@ -560,7 +560,12 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     std::map<std::string, std::string> o_previous_defaults;
     std::set<std::string> o_previous_default_types;
     std::map<std::string, std::string> o_backups;
+    std::string s_mimeapps_backup;
     if (b_manifest_present) {
+        const json::value_c *p_mimeapps_backup = o_manifest.member("mimeapps_backup");
+        if (nullptr != p_mimeapps_backup && p_mimeapps_backup->is_string()) {
+            s_mimeapps_backup = p_mimeapps_backup->as_string();
+        }
         const json::value_c *p_previous = o_manifest.member("previous_defaults");
         if (nullptr != p_previous && p_previous->is_object()) {
             for (const auto &o_pair : p_previous->members()) {
@@ -660,16 +665,19 @@ install_result_o install_handler(const mime::type_index_c &o_index,
         }
         o_written_files.push_back(o_file.first);
     }
-    std::string s_mimeapps_backup;
     mimeapps_editor_c o_editor;
     for (const auto &o_pair : o_defaults_to_set) {
         if (o_editor.set(o_pair.first, o_pair.second)) {
             ++i_defaults_changed;
         }
     }
+    std::string s_new_mimeapps_backup;
     if (!o_defaults_to_set.empty() &&
-        !o_editor.save(s_mimeapps_backup, s_backups_directory)) {
+        !o_editor.save(s_new_mimeapps_backup, s_backups_directory)) {
         return fail_install("Could not write " + o_editor.path() + ".");
+    }
+    if (!s_new_mimeapps_backup.empty()) {
+        s_mimeapps_backup = s_new_mimeapps_backup;
     }
     std::string s_nautilus_written;
     const std::string s_nautilus_source = source_nautilus_extension();
@@ -819,8 +827,8 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
     }
     const std::string s_backup_directory =
         util::dirname(paths::handler_manifest_path()) + "/backups";
+    std::string s_editor_backup;
     if (0 < i_restored && !b_dry_run) {
-        std::string s_editor_backup;
         if (!o_editor.save(s_editor_backup, s_backup_directory)) {
             o_result.o_notes.push_back("Could not write " + o_editor.path() + ".");
             return o_result;
@@ -848,15 +856,44 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
         o_removed.push_back(s_path);
     }
     if (!b_dry_run) {
+        auto remove_backup = [](const std::string &s_backup) {
+            if (util::path_is_file(s_backup)) {
+                ::unlink(s_backup.c_str());
+            }
+        };
         for (const auto &o_pair : o_backups) {
-            if (!util::path_is_file(o_pair.second) || util::path_exists(o_pair.first)) {
+            if (!util::path_is_file(o_pair.second)) {
+                continue;
+            }
+            if (util::path_exists(o_pair.first)) {
+                remove_backup(o_pair.second);
                 continue;
             }
             bool b_ok = false;
             const std::string s_data = util::read_text_file(o_pair.second, b_ok);
             if (b_ok && util::write_text_atomic(o_pair.first, s_data)) {
                 o_removed.push_back("restored " + o_pair.first);
+                remove_backup(o_pair.second);
+            } else {
+                o_result.o_notes.push_back("Could not restore " + o_pair.first + " from " +
+                                           o_pair.second + ".");
             }
+        }
+        const json::value_c *p_mimeapps_backup = o_manifest.member("mimeapps_backup");
+        if (nullptr != p_mimeapps_backup && p_mimeapps_backup->is_string()) {
+            remove_backup(p_mimeapps_backup->as_string());
+        }
+        remove_backup(s_editor_backup);
+        DIR *p_backup_directory = ::opendir(s_backup_directory.c_str());
+        if (nullptr != p_backup_directory) {
+            while (const struct dirent *p_entry = ::readdir(p_backup_directory)) {
+                const std::string s_name = p_entry->d_name;
+                if ("." == s_name || ".." == s_name) {
+                    continue;
+                }
+                ::unlink((s_backup_directory + "/" + s_name).c_str());
+            }
+            ::closedir(p_backup_directory);
         }
         update_desktop_database(util::dirname(s_desktop_path));
         if (util::path_is_file(paths::handler_manifest_path())) {

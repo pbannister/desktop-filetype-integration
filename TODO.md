@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] remove handler backup files and the backup directory during uninstall.
 * [ ] drop unknown percent field codes from desktop `Exec` command lines.
 * [ ] match XML attribute names exactly in AppStream homepage parsing.
 * [ ] ignore XML comments when parsing MIME package files.
 * [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
 
 ## Recently Completed
+
+* [x] remove handler backup files during uninstall (2026-12-21):
+    * [x] preserve the mimeapps backup reference across reinstalls, delete backups after restore or when the original exists, and sweep the backup directory on uninstall;
+    * [x] test the manifest keeps the backup reference after reinstall and the backup directory is gone after uninstall.
 
 * [x] reject `scan --depth` values below `-1` (2026-12-21):
     * [x] accept `-1` for unlimited depth and return a usage error for smaller values;

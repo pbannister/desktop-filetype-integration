@@ -131,6 +131,10 @@ int main() {
         integration::install_handler(o_index, o_apps, true, false, false);
     EXPECT_TRUE(o_again.b_ok);
     EXPECT_EQ(0, o_again.i_defaults_set);
+    bool b_manifest_again = false;
+    const json::value_c o_manifest_again = integration::read_manifest(b_manifest_again);
+    EXPECT_TRUE(b_manifest_again);
+    EXPECT_FALSE(o_manifest_again.string_or("mimeapps_backup").empty());
 
     const integration::handler_status_o o_status = integration::handler_status(o_index, o_apps);
     EXPECT_TRUE(o_status.b_installed && o_status.b_desktop_entry_present && o_status.b_icon_present);
@@ -148,6 +152,7 @@ int main() {
     EXPECT_TRUE(o_uninstalled.i_kept_user_defaults >= 1);
     EXPECT_FALSE(util::path_exists(paths::handler_desktop_path()));
     EXPECT_FALSE(util::path_exists(paths::handler_manifest_path()));
+    EXPECT_FALSE(util::path_exists(util::dirname(paths::handler_manifest_path()) + "/backups"));
     const std::string s_after = util::read_text_file(paths::writable_mimeapps_path(), b_has_custom);
     EXPECT_CONTAINS(s_after, "application/x-custom-format=test-editor.desktop;");
     EXPECT_CONTAINS(s_after, "image/png=test-broken.desktop;");
