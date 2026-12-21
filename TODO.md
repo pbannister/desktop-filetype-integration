@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] remove handler backup files and the backup directory during uninstall.
+* [ ] drop unknown percent field codes from desktop `Exec` command lines.
+* [ ] match XML attribute names exactly in AppStream homepage parsing.
+* [ ] ignore XML comments when parsing MIME package files.
+* [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
+
 ## Recently Completed
 
 * [x] reject `scan --depth` values below `-1` (2026-12-21):
