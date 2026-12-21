@@ -381,10 +381,17 @@ std::vector<std::string> shell_split(const std::string &s_text) {
                 continue;
             }
             if ('"' == c_quote && '\\' == c && u_at + 1 < s_text.size()) {
-                ++u_at;
-                s_current.push_back(s_text[u_at]);
-                b_have = true;
-                continue;
+                const char c_next = s_text[u_at + 1];
+                if ('"' == c_next || '\\' == c_next || '$' == c_next || '`' == c_next) {
+                    ++u_at;
+                    s_current.push_back(c_next);
+                    b_have = true;
+                    continue;
+                }
+                if ('\n' == c_next) {
+                    ++u_at;
+                    continue;
+                }
             }
             s_current.push_back(c);
             b_have = true;

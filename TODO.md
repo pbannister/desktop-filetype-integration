@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] preserve backslashes before ordinary characters inside double quotes in `shell_split`.
 * [ ] escape control characters when quoting desktop `Exec` arguments.
 * [ ] strip a trailing dot from About URL hosts.
 * [ ] expand `~` in `catalog-enrich --catalog` paths.
 * [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
 
 ## Recently Completed
+
+* [x] preserve backslashes before ordinary characters inside double quotes in `shell_split` (2026-12-21):
+    * [x] treat backslash as an escape inside double quotes only before `"`, `\`, `$`, `` ` ``, and newline;
+    * [x] test literal backslash and escaped quote cases in the text utility test.
 
 * [x] skip duplicate URLs in About availability checks (2026-12-21):
     * [x] track seen URLs in `find_first_available` so repeated entries are probed once;

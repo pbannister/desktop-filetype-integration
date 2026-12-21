@@ -31,6 +31,12 @@ int main() {
     EXPECT_EQ(std::string("/"), util::basename("///"));
     EXPECT_EQ(std::string("file.txt"), util::basename("/tmp/file.txt"));
     EXPECT_EQ(std::string(""), util::basename(""));
+    const std::vector<std::string> o_split = util::shell_split("\"a\\b\" \"c\\\"d\"");
+    EXPECT_EQ(2u, o_split.size());
+    if (2u == o_split.size()) {
+        EXPECT_EQ(std::string("a\\b"), o_split[0]);
+        EXPECT_EQ(std::string("c\"d"), o_split[1]);
+    }
     EXPECT_EQ(5u, util::utf8_length("héllo"));
     EXPECT_EQ(1u, util::utf8_length("\xf0\x9f\x98\x80"));
     EXPECT_EQ(2u, util::utf8_length("\xff\xfe"));
