@@ -45,6 +45,10 @@ int main() {
               value_c::make_number(std::numeric_limits<double>::quiet_NaN()).to_text());
     EXPECT_EQ(std::string("null"),
               value_c::make_number(std::numeric_limits<double>::infinity()).to_text());
+    const value_c o_precise = value_c::make_number(0.123456789012345);
+    value_c o_precise_round;
+    EXPECT_TRUE(value_c::parse(o_precise.to_text(), o_precise_round, s_error));
+    EXPECT_EQ(0.123456789012345, o_precise_round.as_number());
     value_c o_huge;
     EXPECT_TRUE(value_c::parse("1e300", o_huge, s_error));
     EXPECT_EQ(42LL, o_huge.as_int(42));

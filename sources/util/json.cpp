@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <iomanip>
+#include <limits>
 #include <sstream>
 
 namespace filetype::json {
@@ -445,7 +447,7 @@ void write_number(std::ostringstream &s_stream, double d_value) {
         d_value == static_cast<double>(static_cast<long long>(d_value))) {
         s_stream << static_cast<long long>(d_value);
     } else {
-        s_stream << d_value;
+        s_stream << std::setprecision(std::numeric_limits<double>::max_digits10) << d_value;
     }
 }
 

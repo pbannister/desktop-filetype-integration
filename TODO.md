@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] preserve JSON number precision when serializing.
 * [ ] escape `TryExec` values in generated desktop entries.
 * [ ] handle backslash-newline continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] preserve JSON number precision when serializing (2026-12-21):
+    * [x] write fractional numbers with `max_digits10` significant digits;
+    * [x] test a high-precision number round-trips through the JSON unit test.
 
 * [x] report a usage error for an unmatched `--app` on an unhandled file (2026-12-21):
     * [x] report the unmatched application name and exit with the usage status before the unhandled-file branch;
