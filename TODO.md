@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] preserve backslashes before ordinary characters inside double quotes in `shell_split`.
+* [ ] escape control characters when quoting desktop `Exec` arguments.
+* [ ] strip a trailing dot from About URL hosts.
+* [ ] expand `~` in `catalog-enrich --catalog` paths.
+* [ ] dispatch the `catalog enrich` alias when options precede `enrich`.
+
 ## Recently Completed
 
 * [x] skip duplicate URLs in About availability checks (2026-12-21):
