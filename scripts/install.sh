@@ -3,7 +3,7 @@
 # install.sh: install the products of gnome-filetype-integration-cpp from a GitHub
 # release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/pbannister/gnome-filetype-integration-cpp-cpp/master/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/pbannister/gnome-filetype-integration-cpp/master/scripts/install.sh | sh
 #
 # It fetches the release tarball for this machine, checks it against the
 # release's SHA256SUMS, and installs into $PREFIX (default $HOME/.local).  Where
@@ -33,7 +33,7 @@
 # See prompts/capabilities/04-release-and-publishing.md.
 set -eu
 
-REPOSITORY=${REPOSITORY:-pbannister/gnome-filetype-integration-cpp-cpp}
+REPOSITORY=${REPOSITORY:-pbannister/gnome-filetype-integration-cpp}
 PREFIX=${PREFIX:-$HOME/.local}
 VERSION=${VERSION:-latest}
 PROGRAM_NAME=${PROJECT_NAME:-${PROGRAM_NAME:-gnome-filetype-integration-cpp}}
@@ -253,8 +253,8 @@ say "installed version $VERSION_INSTALLED into $PREFIX"
 if [ -x "$PREFIX/bin/filetype" ]; then
     echo "  $PREFIX/bin/filetype"
 fi
-if [ -d "$PREFIX/lib/gnome-filetype-integration-cpp" ]; then
-    echo "  $PREFIX/lib/gnome-filetype-integration-cpp"
+if [ -d "$PREFIX/lib/gnome-filetype-integration" ]; then
+    echo "  $PREFIX/lib/gnome-filetype-integration"
 fi
 if [ -f "$PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg" ]; then
     echo "  $PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg"

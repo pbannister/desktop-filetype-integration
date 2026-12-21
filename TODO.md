@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] align the installer's default repository and library path with the project.
-
 ## Recently Completed
+
+* [x] align the installer's default repository and library path with the project (2026-12-20):
+    * [x] use the project repository in the installer URL and default `REPOSITORY`, and report the actual `lib/gnome-filetype-integration` directory;
+    * [x] extend the release/install test to check the default release URL and library-path report.
 
 * [x] honor the About probe cache and history (2026-12-20):
     * [x] serve today's recorded result from cache when `b_use_cache` is set and record fresh probes in the About history;

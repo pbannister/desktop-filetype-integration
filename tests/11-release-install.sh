@@ -80,10 +80,13 @@ digest_second=$(sha256sum "$FILE_TARBALL" | cut -d' ' -f1)
 [ "$digest_first" = "$digest_second" ] || fail 'packing the same build twice produced different bytes'
 
 echo '=== a local tarball installs after verification ==='
-PREFIX="$DIRECTORY_TEST/prefix-local" TARBALL="$FILE_TARBALL" \
-    sh "$REPOSITORY_ROOT/scripts/install.sh" >/dev/null
+mkdir -p "$DIRECTORY_TEST/prefix-local/lib/gnome-filetype-integration"
+output_install=$(PREFIX="$DIRECTORY_TEST/prefix-local" TARBALL="$FILE_TARBALL" \
+    sh "$REPOSITORY_ROOT/scripts/install.sh")
 [ -x "$DIRECTORY_TEST/prefix-local/bin/demo" ] || fail 'the local install produced no program'
 [ -f "$DIRECTORY_TEST/prefix-local/share/demo.txt" ] || fail 'the local install produced no share file'
+printf '%s\n' "$output_install" | grep -q 'lib/gnome-filetype-integration$' \
+    || fail 'the installer did not report the installed library directory'
 
 echo '=== the installer fetches over loopback HTTP ==='
 # Ask the kernel for an unused loopback port rather than deriving one from the PID,
@@ -105,6 +108,30 @@ PREFIX="$DIRECTORY_TEST/prefix-http" RELEASE_URL="http://127.0.0.1:$PORT" PROJEC
 [ -x "$DIRECTORY_TEST/prefix-http/bin/demo" ] || fail 'the HTTP install produced no program'
 kill "$PID_SERVER" 2>/dev/null || true
 PID_SERVER=
+
+echo '=== the default release URL uses the project repository ==='
+DIRECTORY_FAKEBIN="$DIRECTORY_TEST/fakebin-url"
+mkdir -p "$DIRECTORY_FAKEBIN"
+FILE_CURL_LOG="$DIRECTORY_TEST/curl-url.log"
+: > "$FILE_CURL_LOG"
+cat > "$DIRECTORY_FAKEBIN/curl" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >> "$FILE_CURL_LOG"
+exit 1
+EOF
+chmod 755 "$DIRECTORY_FAKEBIN/curl"
+set +e
+PATH="$DIRECTORY_FAKEBIN:$PATH" PREFIX="$DIRECTORY_TEST/prefix-url" \
+    PROJECT_NAME=demo FILETYPE_INTEGRATION_NO_BUILD=1 TARBALL= RELEASE_URL= \
+    sh "$REPOSITORY_ROOT/scripts/install.sh" >/dev/null 2>&1
+status_url=$?
+set -e
+[ "$status_url" -ne 0 ] || fail 'an unavailable default release unexpectedly succeeded'
+grep -q "https://github.com/pbannister/gnome-filetype-integration-cpp/releases/latest/download/demo-linux-$ARCHITECTURE.tar.gz" \
+    "$FILE_CURL_LOG" || fail 'the default release URL does not name the project repository'
+if grep -q 'gnome-filetype-integration-cpp-cpp' "$FILE_CURL_LOG"; then
+    fail 'the default release URL repeats the project suffix'
+fi
 
 echo '=== a tampered tarball is refused ==='
 DIRECTORY_TAMPER="$DIRECTORY_TEST/tamper"
