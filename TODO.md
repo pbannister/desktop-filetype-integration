@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] handle backslash-newline continuations in `shell_split`.
-
 ## Recently Completed
+
+* [x] handle backslash-newline continuations in `shell_split` (2026-12-21):
+    * [x] drop an unquoted backslash-newline pair instead of storing the newline;
+    * [x] test a continued word in the text utility test.
 
 * [x] escape `TryExec` values in generated desktop entries (2026-12-21):
     * [x] escape backslashes and control characters in the `TryExec` value;

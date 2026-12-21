@@ -404,8 +404,10 @@ std::vector<std::string> shell_split(const std::string &s_text) {
         }
         if ('\\' == c && u_at + 1 < s_text.size()) {
             ++u_at;
-            s_current.push_back(s_text[u_at]);
-            b_have = true;
+            if ('\n' != s_text[u_at]) {
+                s_current.push_back(s_text[u_at]);
+                b_have = true;
+            }
             continue;
         }
         if (std::isspace(static_cast<unsigned char>(c))) {

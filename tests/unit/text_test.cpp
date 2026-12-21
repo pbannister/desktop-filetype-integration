@@ -37,6 +37,11 @@ int main() {
         EXPECT_EQ(std::string("a\\b"), o_split[0]);
         EXPECT_EQ(std::string("c\"d"), o_split[1]);
     }
+    const std::vector<std::string> o_continuation = util::shell_split("a\\\nb");
+    EXPECT_EQ(1u, o_continuation.size());
+    if (1u == o_continuation.size()) {
+        EXPECT_EQ(std::string("ab"), o_continuation[0]);
+    }
     EXPECT_EQ(5u, util::utf8_length("héllo"));
     EXPECT_EQ(1u, util::utf8_length("\xf0\x9f\x98\x80"));
     EXPECT_EQ(2u, util::utf8_length("\xff\xfe"));
