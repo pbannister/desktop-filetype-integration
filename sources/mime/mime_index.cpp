@@ -1032,6 +1032,10 @@ std::string category_of(const std::string &s_mime) {
         {"inode/directory", "directory"},
         {"inode/symlink", "link"},
         {"inode/mount-point", "directory"},
+        {"inode/fifo", "special"},
+        {"inode/socket", "special"},
+        {"inode/chardevice", "special"},
+        {"inode/blockdevice", "special"},
         {"application/pdf", "document"},
         {"application/postscript", "document"},
         {"application/rtf", "document"},
@@ -1238,7 +1242,8 @@ std::string category_generic_icon(const std::string &s_category) {
         {"calendar", "x-office-calendar"},
         {"contact", "x-office-address-book"},
         {"wallet", "x-office-address-book"},
-        {"subtitle", "text-x-generic"}};
+        {"subtitle", "text-x-generic"},
+        {"special", "text-x-generic"}};
     auto o_icon = ICONS.find(s_category);
     return (o_icon == ICONS.end()) ? "text-x-generic" : o_icon->second;
 }
@@ -1271,7 +1276,8 @@ std::string category_label(const std::string &s_category) {
         {"calendar", "Calendar"},
         {"contact", "Contact"},
         {"wallet", "Wallet pass"},
-        {"subtitle", "Subtitle"}};
+        {"subtitle", "Subtitle"},
+        {"special", "Special file"}};
     auto o_label = LABELS.find(s_category);
     if (o_label != LABELS.end()) {
         return o_label->second;

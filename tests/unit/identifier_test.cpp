@@ -3,6 +3,7 @@
 #include "util/text.h"
 
 #include <cstdlib>
+#include <sys/stat.h>
 #include <tuple>
 #include <unistd.h>
 
@@ -164,6 +165,17 @@ int main() {
         }
         EXPECT_TRUE(b_reason);
         ::unlink(s_link.c_str());
+    }
+    // Special files are reported without probing their contents.
+    const std::string s_fifo = filetype_test::temp_root() + "/filetype-fifo-test";
+    ::unlink(s_fifo.c_str());
+    if (0 == ::mkfifo(s_fifo.c_str(), 0600)) {
+        const identify::identification_o o_fifo = identify::identify(s_fifo, o_index);
+        EXPECT_EQ(std::string("inode/fifo"), o_fifo.s_mime);
+        EXPECT_EQ(std::string("special"), o_fifo.s_category);
+        EXPECT_EQ(std::string("filesystem"), o_fifo.s_source);
+        EXPECT_TRUE(o_fifo.b_exists && !o_fifo.b_is_regular);
+        ::unlink(s_fifo.c_str());
     }
     return filetype_test::finish("identifier-test");
 }

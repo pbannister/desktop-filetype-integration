@@ -264,6 +264,7 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
     bool b_is_directory = false;
     bool b_is_regular = false;
     long long i_size = 0;
+    mode_t u_mode = 0;
     if (b_exists) {
         b_is_symlink = S_ISLNK(o_lstat.st_mode);
         struct stat o_stat;
@@ -278,6 +279,7 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
         }
         b_is_directory = S_ISDIR(o_followed.st_mode);
         b_is_regular = S_ISREG(o_followed.st_mode);
+        u_mode = o_followed.st_mode;
         i_size = static_cast<long long>(o_followed.st_size);
     }
     if (!b_exists) {
@@ -324,6 +326,32 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
         o_id.i_size = i_size;
         o_id.s_generic_icon = "folder";
         o_id.o_reasons.push_back("The path is a directory, not a file.");
+        return o_id;
+    }
+    if (!b_is_regular) {
+        std::string s_mime = "inode/unknown";
+        if (S_ISFIFO(u_mode)) {
+            s_mime = "inode/fifo";
+        } else if (S_ISSOCK(u_mode)) {
+            s_mime = "inode/socket";
+        } else if (S_ISCHR(u_mode)) {
+            s_mime = "inode/chardevice";
+        } else if (S_ISBLK(u_mode)) {
+            s_mime = "inode/blockdevice";
+        }
+        o_id.s_mime = o_index.canonical(s_mime);
+        o_id.s_description = o_index.description(o_id.s_mime);
+        o_id.s_category = o_index.category(o_id.s_mime);
+        o_id.s_category_label = mime::category_label(o_id.s_category);
+        o_id.s_source = "filesystem";
+        o_id.d_confidence = 1.0;
+        o_id.o_magic.s_mime = o_id.s_mime;
+        o_id.o_magic.s_error = "not a regular file";
+        o_id.b_is_symlink = b_is_symlink;
+        o_id.b_is_regular = false;
+        o_id.i_size = i_size;
+        o_id.s_generic_icon = o_index.generic_icon(o_id.s_mime);
+        o_id.o_reasons.push_back("The path is a special file, not a regular file.");
         return o_id;
     }
     extension_hint_o o_hint = extension_hint(s_target, o_index);
