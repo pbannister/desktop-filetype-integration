@@ -107,6 +107,36 @@ int main() {
     EXPECT_CONTAINS(o_role_errors[0], "edit");
     EXPECT_CONTAINS(o_role_errors[0], "convert");
 
+    // Every application must record at least one valid install hint.
+    const catalog::application_catalog_c o_missing_install = parse_catalog(R"({
+      "schema": 1,
+      "applications": [{
+        "id": "bad.install", "name": "No Install", "purpose": "Views files.",
+        "kind": "gui", "maturity": "stable", "popularity": 10,
+        "usefulness": "general", "roles": ["view"],
+        "handles": {"categories": ["text"]}, "install": {}
+      }]
+    })");
+    const std::vector<std::string> o_install_errors = o_missing_install.validate();
+    EXPECT_TRUE(!o_install_errors.empty());
+    EXPECT_CONTAINS(util::join(o_install_errors, "|"), "install must record");
+    const catalog::application_catalog_c o_bad_install = parse_catalog(R"({
+      "schema": 1,
+      "applications": [
+        {"id": "bad.method", "name": "Bad Method", "purpose": "Views files.",
+         "kind": "gui", "maturity": "stable", "popularity": 10, "usefulness": "general",
+         "roles": ["view"], "handles": {"categories": ["text"]},
+         "install": {"pigeon": "message"}},
+        {"id": "bad.empty", "name": "Empty Hint", "purpose": "Views files.",
+         "kind": "gui", "maturity": "stable", "popularity": 10, "usefulness": "general",
+         "roles": ["view"], "handles": {"categories": ["text"]},
+         "install": {"apt": "  "}}
+      ]
+    })");
+    const std::string s_install_errors = util::join(o_bad_install.validate(), "|");
+    EXPECT_CONTAINS(s_install_errors, "unknown install method pigeon");
+    EXPECT_CONTAINS(s_install_errors, "install.apt must not be empty");
+
     // Malformed catalogs are refused with the reason.
     auto expect_bad = [](const std::string &s_text, const std::string &s_needle) {
         bool b_failed = false;

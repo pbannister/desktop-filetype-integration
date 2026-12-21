@@ -1135,6 +1135,21 @@ std::vector<std::string> application_catalog_c::validate() const {
         }
         const std::vector<std::string> o_role_errors = role_consistency_errors(*p_application);
         o_errors.insert(o_errors.end(), o_role_errors.begin(), o_role_errors.end());
+        static const std::set<std::string> INSTALL_METHODS = {"apt", "flatpak", "snap", "url"};
+        if (p_application->o_install.empty()) {
+            o_errors.push_back(p_application->s_id +
+                               ": install must record at least one install hint");
+        } else {
+            for (const auto &o_pair : p_application->o_install) {
+                if (INSTALL_METHODS.count(o_pair.first) == 0) {
+                    o_errors.push_back(p_application->s_id + ": unknown install method " +
+                                       o_pair.first);
+                } else if (util::trim(o_pair.second).empty()) {
+                    o_errors.push_back(p_application->s_id + ": install." + o_pair.first +
+                                       " must not be empty");
+                }
+            }
+        }
     }
     return o_errors;
 }

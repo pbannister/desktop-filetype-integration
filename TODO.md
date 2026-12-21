@@ -2,7 +2,6 @@
 
 ## Open
 
-* [ ] require at least one valid install hint when validating the catalog.
 * [ ] search `mimeapps.list` files in the XDG-specified order, including application data directories.
 * [ ] make CLI text truncation and padding UTF-8 aware.
 * [ ] fix `format_size` scaling for exbibyte values and negative sizes.
@@ -10,6 +9,10 @@
 * [ ] run test working directories under `tests.out/<test-name>/` and keep failing runs for inspection.
 
 ## Recently Completed
+
+* [x] require valid catalog install hints (2026-12-21):
+    * [x] reject catalogs with no install hint, an unknown install method, or an empty install value;
+    * [x] cover missing, unknown, and empty install hints in the catalog unit test.
 
 * [x] verify member checksums in the ZIP reader's extraction path (2026-12-20):
     * [x] compare the extracted bytes against the entry CRC-32 and reject a mismatch;
