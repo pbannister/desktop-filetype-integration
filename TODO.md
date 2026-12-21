@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] stop global option scanning at `--` so `identify -- --version` treats the name as a file operand.
 * [ ] resolve desktop `Exec` executables past shell names without treating shell options as the program.
 * [ ] append the file operand when a desktop `Exec` line has no file field code, even if it carries `%i` or `%%`.
 * [ ] guard JSON integer conversion against non-finite and out-of-range numbers.
 * [ ] reject stored ZIP members whose compressed and uncompressed sizes disagree.
 
 ## Recently Completed
+
+* [x] stop global option scanning at `--` (2026-12-21):
+    * [x] end the global `--version` scan at the `--` marker so later operands stay file names;
+    * [x] test `identify -- --version` through the command-line test.
 
 * [x] skip recording invalid URLs in About probe history (2026-12-21):
     * [x] leave history unchanged when `check_about_urls` probes a non-HTTP(S) URL;

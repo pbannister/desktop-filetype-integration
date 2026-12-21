@@ -45,6 +45,11 @@ jq -e '.files[0].name == "--json"' "$DIRECTORY_TEST/dash-json.json" >/dev/null \
     > "$DIRECTORY_TEST/dash-apps.json" || fail 'apps -- --json failed'
 jq -e '.path == "--json"' "$DIRECTORY_TEST/dash-apps.json" >/dev/null \
     || fail 'the double-dash prefixed path was not used by apps'
+printf 'hello\n' > "$DIRECTORY_TEST/--version"
+(cd "$DIRECTORY_TEST" && "$FILETYPE" identify --json -- --version) \
+    > "$DIRECTORY_TEST/dash-version.json" || fail 'identify -- --version failed'
+jq -e '.files[0].name == "--version"' "$DIRECTORY_TEST/dash-version.json" >/dev/null \
+    || fail 'the --version operand was not identified'
 
 # 2. The global --json flag and the subcommand flag are equivalent.
 "$FILETYPE" --json identify "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/global.json" \

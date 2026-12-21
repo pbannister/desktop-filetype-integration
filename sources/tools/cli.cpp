@@ -1560,6 +1560,9 @@ int run_cli(int i_argc, char **p_argv) {
         return EXIT_USAGE;
     }
     for (const std::string &s_argument : o_arguments) {
+        if ("--" == s_argument) {
+            break;
+        }
         if ("--version" == s_argument) {
             std::cout << version::version_line("filetype") << "\n";
             return EXIT_OK;
