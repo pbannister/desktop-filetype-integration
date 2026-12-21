@@ -1429,6 +1429,10 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     }
     bool b_catalog_present = false;
     std::string s_catalog = option_value(o_arguments, "--catalog", b_catalog_present);
+    if (b_catalog_present && (s_catalog.empty() || util::starts_with(s_catalog, "-"))) {
+        std::cerr << "filetype catalog-enrich: --catalog requires a path\n";
+        return EXIT_USAGE;
+    }
     long long i_workers = 8;
     bool b_workers_present = false;
     if (!parse_int_option(o_arguments, "--workers", i_workers, b_workers_present)) {

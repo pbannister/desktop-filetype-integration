@@ -108,6 +108,16 @@ set -e
     || fail "--source without a value exited $status_source_missing, expected 2"
 [ "$status_source_unknown" -eq 2 ] \
     || fail "--source github exited $status_source_unknown, expected 2"
+set +e
+"$FILETYPE" catalog-enrich --catalog --dry-run >/dev/null 2>&1
+status_catalog_missing=$?
+"$FILETYPE" catalog-enrich --catalog= --dry-run >/dev/null 2>&1
+status_catalog_empty=$?
+set -e
+[ "$status_catalog_missing" -eq 2 ] \
+    || fail "--catalog without a value exited $status_catalog_missing, expected 2"
+[ "$status_catalog_empty" -eq 2 ] \
+    || fail "empty --catalog exited $status_catalog_empty, expected 2"
 
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"

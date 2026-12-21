@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
-
 ## Recently Completed
+
+* [x] reject missing or empty `--catalog` values in `catalog-enrich` (2026-12-21):
+    * [x] return a usage error when `--catalog` is empty or followed by another option;
+    * [x] test both rejected forms through the catalog enrichment test.
 
 * [x] ignore XML comments when parsing MIME package files (2026-12-21):
     * [x] strip XML comments before scanning package files for MIME type declarations;
