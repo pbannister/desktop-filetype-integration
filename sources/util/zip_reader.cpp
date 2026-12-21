@@ -208,6 +208,10 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
     }
     const std::string s_compressed = s_data_.substr(u_data, u_size_compressed);
     if (0 == o_entry.u_method) {
+        if (o_entry.u_size_compressed != o_entry.u_size_uncompressed) {
+            s_error = "stored member sizes do not match";
+            return false;
+        }
         s_out = s_compressed;
     } else if (8 == o_entry.u_method) {
         if (!inflate_raw(s_compressed, o_entry.u_size_uncompressed, s_out, s_error)) {

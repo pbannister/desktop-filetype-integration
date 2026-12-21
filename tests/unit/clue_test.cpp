@@ -254,6 +254,17 @@ int main() {
             EXPECT_FALSE(o_bad_crc_zip.extract(*p_bad_entry, s_bad_out, s_zip_error));
             EXPECT_CONTAINS(s_zip_error, "checksum");
         }
+        std::string s_bad_size = s_good_zip;
+        s_bad_size[u_central + 24] = static_cast<char>(s_bad_size[u_central + 24] ^ 0xff);
+        util::zip_archive_c o_bad_size_zip;
+        EXPECT_TRUE(o_bad_size_zip.load_bytes(s_bad_size, 10, s_zip_error));
+        const auto *p_bad_size_entry = o_bad_size_zip.find("a.txt");
+        EXPECT_TRUE(nullptr != p_bad_size_entry);
+        if (nullptr != p_bad_size_entry) {
+            std::string s_bad_out;
+            EXPECT_FALSE(o_bad_size_zip.extract(*p_bad_size_entry, s_bad_out, s_zip_error));
+            EXPECT_CONTAINS(s_zip_error, "sizes do not match");
+        }
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");

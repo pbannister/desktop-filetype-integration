@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject stored ZIP members whose compressed and uncompressed sizes disagree.
-
 ## Recently Completed
+
+* [x] reject stored ZIP members with mismatched sizes (2026-12-21):
+    * [x] require a stored member's compressed and uncompressed sizes to agree before extraction;
+    * [x] test a corrupted stored member size through the ZIP reader in the clue unit test.
 
 * [x] guard JSON integer conversion against non-finite and out-of-range numbers (2026-12-21):
     * [x] return the fallback from `as_int` when the number is not finite or lies outside the 64-bit integer range;
