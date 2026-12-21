@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] match XML attribute names exactly in AppStream homepage parsing.
 * [ ] ignore XML comments when parsing MIME package files.
 * [ ] reject missing or empty `--catalog` values in `catalog-enrich`.
 
 ## Recently Completed
+
+* [x] match XML attribute names exactly in AppStream homepage parsing (2026-12-21):
+    * [x] parse tag attributes by name instead of searching for an attribute substring;
+    * [x] test a `nottype="homepage"` attribute is ignored in the desktop application unit test.
 
 * [x] drop unknown percent field codes from desktop `Exec` command lines (2026-12-21):
     * [x] remove unrecognized `%` field codes after expanding the known ones, preserving `%%` literals;

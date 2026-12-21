@@ -180,14 +180,62 @@ std::string local_xml_name(const std::string &s_tag) {
     return s_name;
 }
 
+std::map<std::string, std::string> xml_attributes(const std::string &s_tag) {
+    std::map<std::string, std::string> o_attributes;
+    std::size_t u_at = 0;
+    while (u_at < s_tag.size()) {
+        while (u_at < s_tag.size() &&
+               !std::isalnum(static_cast<unsigned char>(s_tag[u_at])) && '_' != s_tag[u_at] &&
+               ':' != s_tag[u_at] && '-' != s_tag[u_at]) {
+            ++u_at;
+        }
+        if (u_at >= s_tag.size()) {
+            break;
+        }
+        const std::size_t u_name_start = u_at;
+        while (u_at < s_tag.size() &&
+               (std::isalnum(static_cast<unsigned char>(s_tag[u_at])) || '_' == s_tag[u_at] ||
+                ':' == s_tag[u_at] || '-' == s_tag[u_at])) {
+            ++u_at;
+        }
+        const std::string s_name = s_tag.substr(u_name_start, u_at - u_name_start);
+        while (u_at < s_tag.size() && std::isspace(static_cast<unsigned char>(s_tag[u_at]))) {
+            ++u_at;
+        }
+        if (u_at >= s_tag.size() || '=' != s_tag[u_at]) {
+            continue;
+        }
+        ++u_at;
+        while (u_at < s_tag.size() && std::isspace(static_cast<unsigned char>(s_tag[u_at]))) {
+            ++u_at;
+        }
+        if (u_at >= s_tag.size()) {
+            break;
+        }
+        const char c_quote = s_tag[u_at];
+        if ('"' != c_quote && '\'' != c_quote) {
+            ++u_at;
+            continue;
+        }
+        ++u_at;
+        const std::size_t u_value_start = u_at;
+        while (u_at < s_tag.size() && c_quote != s_tag[u_at]) {
+            ++u_at;
+        }
+        o_attributes[s_name] =
+            xml_unescape(s_tag.substr(u_value_start, u_at - u_value_start));
+        if (u_at < s_tag.size()) {
+            ++u_at;
+        }
+    }
+    return o_attributes;
+}
+
 bool has_xml_attribute(const std::string &s_tag, const std::string &s_name,
                        const std::string &s_value) {
-    const std::string s_needle = s_name + "=\"" + s_value + "\"";
-    if (std::string::npos != s_tag.find(s_needle)) {
-        return true;
-    }
-    const std::string s_needle_single = s_name + "='" + s_value + "'";
-    return std::string::npos != s_tag.find(s_needle_single);
+    const std::map<std::string, std::string> o_attributes = xml_attributes(s_tag);
+    const auto o_found = o_attributes.find(s_name);
+    return o_found != o_attributes.end() && o_found->second == s_value;
 }
 
 bool is_identifier(const std::string &s_value) {

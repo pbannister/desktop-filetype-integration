@@ -126,6 +126,15 @@ int main() {
     o_amp.s_desktop_id = "test-amp.desktop";
     EXPECT_EQ(std::string("https://example.org/?a=1&b=2"),
               desktop::application_homepage(o_amp));
+    util::write_text_atomic(
+        s_base + "/data/metainfo/test-notattr.metainfo.xml",
+        "<?xml version=\"1.0\"?><component><id>test-notattr.desktop</id>"
+        "<url nottype=\"homepage\">https://example.org/wrong</url>"
+        "<url type=\"homepage\">https://example.org/right</url></component>\n");
+    desktop::installed_application_o o_notattr;
+    o_notattr.s_desktop_id = "test-notattr.desktop";
+    EXPECT_EQ(std::string("https://example.org/right"),
+              desktop::application_homepage(o_notattr));
 
     // A Hidden=true override in the user directory suppresses the system entry.
     util::write_text_atomic(s_base + "/data/applications/test-editor.desktop",
