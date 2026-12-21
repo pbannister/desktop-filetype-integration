@@ -317,6 +317,10 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     const bool b_installed_only = parse_flag(o_arguments, "--installed-only");
     bool b_has_mime = false;
     const std::string s_mime_option = option_value(o_arguments, "--mime", b_has_mime);
+    if (b_has_mime && (s_mime_option.empty() || util::starts_with(s_mime_option, "-"))) {
+        std::cerr << "filetype apps: --mime requires a MIME type\n";
+        return EXIT_USAGE;
+    }
     std::string s_path;
     bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
@@ -433,6 +437,10 @@ int command_open(const std::vector<std::string> &o_arguments) {
     const bool b_print_only = parse_flag(o_arguments, "--print");
     bool b_has_app = false;
     const std::string s_app_argument = option_value(o_arguments, "--app", b_has_app);
+    if (b_has_app && (s_app_argument.empty() || util::starts_with(s_app_argument, "-"))) {
+        std::cerr << "filetype open: --app requires an application name\n";
+        return EXIT_USAGE;
+    }
     std::string s_path;
     bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
@@ -1162,6 +1170,14 @@ int command_types(const std::vector<std::string> &o_arguments) {
     std::string s_extension = option_value(o_arguments, "--ext", b_ext_present);
     if (!b_ext_present) {
         s_extension = option_value(o_arguments, "--extension", b_ext_present);
+    }
+    if (b_mime_present && (s_mime.empty() || util::starts_with(s_mime, "-"))) {
+        std::cerr << "filetype types: --mime requires a MIME type\n";
+        return EXIT_USAGE;
+    }
+    if (b_ext_present && (s_extension.empty() || util::starts_with(s_extension, "-"))) {
+        std::cerr << "filetype types: --ext requires an extension\n";
+        return EXIT_USAGE;
     }
     long long i_limit = 0;
     bool b_limit_present = false;

@@ -257,5 +257,22 @@ status=$?
 set -e
 [ "$status" -eq 2 ] || fail "about-history --limit -1 exited $status, expected 2"
 
+# 15. Missing or empty option values are usage errors (exit 2).
+expect_usage() {
+    set +e
+    "$@" >/dev/null 2>&1
+    status=$?
+    set -e
+    [ "$status" -eq 2 ] || fail "$* exited $status, expected 2"
+}
+expect_usage "$FILETYPE" apps --mime --json
+expect_usage "$FILETYPE" apps --mime= --json
+expect_usage "$FILETYPE" open --app --print "$FIXTURES/sample.txt"
+expect_usage "$FILETYPE" open --app= --print "$FIXTURES/sample.txt"
+expect_usage "$FILETYPE" types --mime
+expect_usage "$FILETYPE" types --mime --json
+expect_usage "$FILETYPE" types --ext
+expect_usage "$FILETYPE" types --ext=
+
 echo '60-command-line: ok'
 exit 0

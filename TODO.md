@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject missing or empty `--mime`, `--ext`, and `--app` option values.
-
 ## Recently Completed
+
+* [x] reject missing or empty option values for `--mime`, `--ext`, and `--app` (2026-12-21):
+    * [x] treat an empty value or a following option as a usage error in `apps`, `open`, and `types`;
+    * [x] test each rejected option form through the command-line test.
 
 * [x] decode XML entities in AppStream homepage URLs (2026-12-21):
     * [x] unescape the standard XML entities in AppStream id and URL text;
