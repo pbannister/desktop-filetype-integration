@@ -252,6 +252,14 @@ int main() {
     EXPECT_EQ(2u, o_kde_visible.size());
     EXPECT_TRUE(o_kde_visible.count("test-kde.desktop") > 0);
     EXPECT_TRUE(o_kde_visible.count("test-not-gnome.desktop") > 0);
+    ::setenv("XDG_CURRENT_DESKTOP", "GNOME-Classic", 1);
+    const std::set<std::string> o_gnome_classic_visible = visible_ids(o_visibility_apps);
+    EXPECT_EQ(1u, o_gnome_classic_visible.size());
+    EXPECT_TRUE(o_gnome_classic_visible.count("test-gnome.desktop") > 0);
+    ::setenv("XDG_CURRENT_DESKTOP", "GNOMEish", 1);
+    const std::set<std::string> o_gnomeish_visible = visible_ids(o_visibility_apps);
+    EXPECT_EQ(1u, o_gnomeish_visible.size());
+    EXPECT_TRUE(o_gnomeish_visible.count("test-not-gnome.desktop") > 0);
     ::setenv("XDG_CURRENT_DESKTOP", "", 1);
 
     // Symlinked directories are skipped while symlinked desktop files still work.

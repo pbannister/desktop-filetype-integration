@@ -485,7 +485,7 @@ std::set<std::string> current_desktop_names() {
             continue;
         }
         o_names.insert(s_name);
-        if (util::starts_with(s_name, "gnome")) {
+        if ("gnome" == s_name || util::starts_with(s_name, "gnome-")) {
             o_names.insert("gnome");
         }
     }

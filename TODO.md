@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] treat only `GNOME` and `GNOME-` desktop names as GNOME.
 * [ ] support inline `env --split-string=...` desktop commands.
 
 ## Recently Completed
+
+* [x] treat only `GNOME` and `GNOME-` desktop names as GNOME (2026-12-21):
+    * [x] add the `gnome` desktop name only for `GNOME` and `GNOME-`-prefixed names;
+    * [x] test `GNOME-Classic` matches and `GNOMEish` does not in the desktop application unit test.
 
 * [x] keep unknown link categories in About groups (2026-12-21):
     * [x] append groups for categories outside the preferred order after the known categories;
