@@ -89,6 +89,18 @@ output=$("$FILETYPE" open --print --app "TEST-EDITOR.DESKTOP" "$FIXTURES/sample.
     || fail 'open --print with an uppercase desktop ID failed'
 printf '%s' "$output" | grep -q '/bin/true' \
     || fail 'the desktop ID did not match the installed application'
+mkdir -p "$XDG_DATA_HOME/applications"
+cat > "$XDG_DATA_HOME/applications/test-gimp.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=GIMP
+Exec=/bin/true %f
+MimeType=image/png;
+EOF
+output=$("$FILETYPE" open --print --app org.gimp.GIMP "$FIXTURES/sample.png") \
+    || fail 'open --print with a catalog ID failed'
+printf '%s' "$output" | grep -q '/bin/true' \
+    || fail 'the catalog ID did not match the installed application'
 
 # 4.1 An Exec line without a file field code still receives the file operand,
 #     even when it carries an icon field code.

@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] match installed applications by catalog ID in `open --app`.
 * [ ] trim catalog homepage and About URLs when loading.
 * [ ] note a missing handler icon in handler status.
 * [ ] skip the About GET retry after a transport failure.
 
 ## Recently Completed
+
+* [x] match installed applications by catalog ID in `open --app` (2026-12-21):
+    * [x] compare the requested app against the catalog ID of a matched installed application;
+    * [x] test opening an installed catalog application by catalog ID through the command-line test.
 
 * [x] set the default icon name for chooser dialogs (2026-12-21):
     * [x] set `filetype-chooser` as the GTK default icon name and check it in the self-test;

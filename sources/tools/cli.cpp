@@ -518,7 +518,10 @@ int command_open(const std::vector<std::string> &o_arguments) {
                 s_app_argument == o_candidate.s_name ||
                 s_lower == util::to_lower(o_candidate.s_name) ||
                 s_lower == util::to_lower(o_candidate.s_identifier) ||
-                s_lower == util::to_lower(o_candidate.desktop_id())) {
+                s_lower == util::to_lower(o_candidate.desktop_id()) ||
+                (o_candidate.p_catalog &&
+                 (s_app_argument == o_candidate.p_catalog->s_id ||
+                  s_lower == util::to_lower(o_candidate.p_catalog->s_id)))) {
                 p_application = &o_candidate;
                 break;
             }
