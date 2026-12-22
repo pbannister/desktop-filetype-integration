@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] reject catalog HTTP URLs with no host.
 * [ ] reject overflowing numeric XML character references.
 * [ ] verify ZIP local header compression method matches the central directory.
 * [ ] use unique temporary names in atomic writes.
 
 ## Recently Completed
+
+* [x] reject catalog HTTP URLs with no host (2026-12-21):
+    * [x] require a non-empty authority before any path, query, or fragment in `is_http_url`;
+    * [x] test hostless homepage and install URLs in the catalog unit test.
 
 * [x] reject MIME types with more than one slash or empty segments (2026-12-21):
     * [x] require exactly one slash in `is_valid_mime` so empty or extra segments are rejected;

@@ -70,7 +70,12 @@ const std::vector<std::string> &role_order() {
 }
 
 bool is_http_url(const std::string &s_url) {
-    if (!util::starts_with(s_url, "http://") && !util::starts_with(s_url, "https://")) {
+    std::string s_rest;
+    if (util::starts_with(s_url, "https://")) {
+        s_rest = s_url.substr(8);
+    } else if (util::starts_with(s_url, "http://")) {
+        s_rest = s_url.substr(7);
+    } else {
         return false;
     }
     for (const char c : s_url) {
@@ -79,7 +84,9 @@ bool is_http_url(const std::string &s_url) {
             return false;
         }
     }
-    return true;
+    const std::size_t u_end = s_rest.find_first_of("/?#");
+    const std::string s_host = (std::string::npos == u_end) ? s_rest : s_rest.substr(0, u_end);
+    return !s_host.empty();
 }
 
 std::string require_string(const json::value_c &o_raw, const std::string &s_key,

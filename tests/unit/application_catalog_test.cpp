@@ -254,6 +254,19 @@ int main() {
       "purpose":"Views files.","kind":"gui","maturity":"stable","popularity":1,
       "usefulness":"general","roles":["view"],"handles":{"categories":["text"]},
       "about":["https://example.org/a b"],"install":{"apt":"x"}}]})", "about");
+    const catalog::application_catalog_c o_hostless_urls = parse_catalog(R"({
+      "schema": 1, "applications": [
+        {"id":"empty.host","name":"Empty Host","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"homepage":"https://","install":{"apt":"x"}},
+        {"id":"empty.install","name":"Empty Install","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"install":{"url":"https:///download"}}
+      ]
+    })");
+    const std::string s_hostless_errors = util::join(o_hostless_urls.validate(), "|");
+    EXPECT_CONTAINS(s_hostless_errors, "homepage");
+    EXPECT_CONTAINS(s_hostless_errors, "install.url");
 
     const char *s_fixtures = std::getenv("FILETYPE_FIXTURES");
     if (nullptr != s_fixtures) {
