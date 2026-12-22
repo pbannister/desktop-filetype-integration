@@ -275,6 +275,7 @@ launch_result_o open_as_text(const std::string &s_path,
             }
         }
     }
+    launch_result_o o_last_failure;
     for (const char *s_name : {"gnome-text-editor", "gedit", "kate", "mousepad", "xed", "vim",
                                "nano"}) {
         const std::string s_executable = util::find_in_path(s_name);
@@ -302,7 +303,14 @@ launch_result_o open_as_text(const std::string &s_path,
             o_result.s_method = "dry-run";
             return o_result;
         }
-        return spawn_result(o_command);
+        launch_result_o o_result = spawn_result(o_command);
+        if (o_result.b_ok) {
+            return o_result;
+        }
+        o_last_failure = o_result;
+    }
+    if (!o_last_failure.s_message.empty()) {
+        return o_last_failure;
     }
     launch_result_o o_result;
     o_result.s_message = "No text editor was found.";

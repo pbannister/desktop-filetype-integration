@@ -67,6 +67,20 @@ int main() {
     if (!o_reveal_fallback.o_command.empty()) {
         EXPECT_TRUE(util::ends_with(o_reveal_fallback.o_command[0], "/xdg-open"));
     }
+    util::write_text_atomic(s_launch_bin + "/gnome-text-editor", "#!/nonexistent\n", 0755);
+    util::write_text_atomic(s_launch_bin + "/gedit", "#!/bin/sh\nexit 0\n", 0755);
+    ::setenv("PATH", (s_launch_bin + ":" + s_old_path).c_str(), 1);
+    const launch::launch_result_o o_editor_fallback =
+        launch::open_as_text("sub/file.txt", nullptr, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_editor_fallback.b_ok);
+    if (!o_editor_fallback.o_command.empty()) {
+        EXPECT_TRUE(util::ends_with(o_editor_fallback.o_command[0], "/gedit"));
+    }
 
     // Fixings for the sandbox desktop.
     util::write_text_atomic(

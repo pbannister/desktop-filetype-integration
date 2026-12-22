@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] try the next fallback text editor when spawning fails.
 * [ ] report permission-denied paths in libmagic probes.
 * [ ] reject malformed bracketed hosts in About URLs.
 * [ ] verify ZIP local header checksums match the central directory.
 
 ## Recently Completed
+
+* [x] try the next fallback text editor when spawning fails (2026-12-22):
+    * [x] continue through the fallback editor list after a spawn failure and return the last failure only if none start;
+    * [x] test a broken `gnome-text-editor` with a working `gedit` in the desktop integration unit test.
 
 * [x] treat a desktop entry with no Exec command as unusable (2026-12-22):
     * [x] start `b_executable_available` as false and only mark entries available when the executable resolves;
