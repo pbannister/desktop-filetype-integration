@@ -24,15 +24,17 @@ std::vector<std::string> locale_candidates() {
         p_locale = std::getenv("LANG");
     }
     std::string s_locale = (nullptr == p_locale) ? "" : p_locale;
+    const std::size_t u_at = s_locale.find('@');
+    const std::string s_modifier =
+        (std::string::npos == u_at) ? "" : s_locale.substr(u_at + 1);
+    if (std::string::npos != u_at) {
+        s_locale = s_locale.substr(0, u_at);
+    }
     const std::size_t u_dot = s_locale.find('.');
     if (std::string::npos != u_dot) {
         s_locale = s_locale.substr(0, u_dot);
     }
-    const std::size_t u_at = s_locale.find('@');
-    const std::string s_base =
-        (std::string::npos == u_at) ? s_locale : s_locale.substr(0, u_at);
-    const std::string s_modifier =
-        (std::string::npos == u_at) ? "" : s_locale.substr(u_at + 1);
+    const std::string s_base = s_locale;
     if (s_base.empty() || "c" == util::to_lower(s_base) ||
         "posix" == util::to_lower(s_base)) {
         return {};

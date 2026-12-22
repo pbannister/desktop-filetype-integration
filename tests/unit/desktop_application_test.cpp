@@ -333,7 +333,8 @@ int main() {
     util::write_text_atomic(
         s_locale_xdg + "/applications/test-localized.desktop",
         "[Desktop Entry]\nType=Application\nName=English name\nName[fr]=Nom français\n"
-        "Name[fr_FR]=Nom France\nComment=English comment\nComment[fr]=Commentaire français\n"
+        "Name[fr_FR]=Nom France\nName[fr@euro]=Nom français europe\n"
+        "Name[fr_FR@euro]=Nom Europe\nComment=English comment\nComment[fr]=Commentaire français\n"
         "Comment[fr_FR]=Commentaire France\nExec=/bin/true %f\n");
     ::setenv("LC_ALL", "fr_FR.UTF-8", 1);
     const auto o_fr =
@@ -346,6 +347,15 @@ int main() {
     EXPECT_EQ(std::string("Nom français"), o_fr_ca.at("test-localized.desktop").s_name);
     EXPECT_EQ(std::string("Commentaire français"),
               o_fr_ca.at("test-localized.desktop").s_comment);
+    ::setenv("LC_ALL", "fr_FR.UTF-8@euro", 1);
+    const auto o_fr_euro =
+        desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
+    EXPECT_EQ(std::string("Nom Europe"), o_fr_euro.at("test-localized.desktop").s_name);
+    ::setenv("LC_ALL", "fr_CA.UTF-8@euro", 1);
+    const auto o_fr_ca_euro =
+        desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
+    EXPECT_EQ(std::string("Nom français europe"),
+              o_fr_ca_euro.at("test-localized.desktop").s_name);
     ::setenv("LC_ALL", "de_DE.UTF-8", 1);
     const auto o_de =
         desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");

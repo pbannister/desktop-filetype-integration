@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] preserve locale modifiers when stripping codesets in desktop localization.
 * [ ] escape quotes in generated site HTML.
 
 ## Recently Completed
+
+* [x] preserve locale modifiers when stripping codesets in desktop localization (2026-12-21):
+    * [x] split the `@modifier` before removing the `.codeset` so modifier-qualified candidates survive;
+    * [x] test modifier-qualified French desktop names in the desktop application unit test.
 
 * [x] reject ZIP central directories that overlap the end record (2026-12-21):
     * [x] require the central directory to end at or before the end-of-central-directory record;
