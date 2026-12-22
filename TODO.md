@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] end CLI tables with a newline.
 * [ ] reject underflowed JSON numbers.
 * [ ] keep trying text editors when the first installed text handler fails to launch.
 * [ ] trim catalog desktop IDs and reject empty ones.
 
 ## Recently Completed
+
+* [x] end CLI tables with a newline (2026-12-21):
+    * [x] append a newline in `table_text` and adjust callers that added their own separator;
+    * [x] test text `apps` output ends with a newline through the command-line test.
 
 * [x] apply `OnlyShowIn` when `XDG_CURRENT_DESKTOP` is unset (2026-12-21):
     * [x] check `OnlyShowIn` and `NotShowIn` even when the current desktop set is empty;

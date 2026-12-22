@@ -95,6 +95,7 @@ std::string table_text(const std::vector<std::string> &o_headers,
                                   o_actual_widths[u_column]);
         }
     }
+    s_result += "\n";
     return s_result;
 }
 
@@ -161,8 +162,7 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
         }
         std::cout << "Installed applications\n";
         std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Purpose"},
-                                o_rows, {11, 28, 10, 10, 58})
-                  << "\n";
+                                o_rows, {11, 28, 10, 10, 58});
     } else {
         std::cout << "Installed applications: none\n";
     }
@@ -176,8 +176,7 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
             std::cout << "Applications worth installing\n";
             std::cout << table_text(
                 {"Status", "Application", "Maturity", "Popularity", "Purpose"}, o_rows,
-                {11, 28, 10, 10, 58})
-                      << "\n";
+                {11, 28, 10, 10, 58});
         } else {
             std::cout << "Applications worth installing: no catalog suggestion\n";
         }
@@ -1197,7 +1196,7 @@ int command_about_history(const std::vector<std::string> &o_arguments) {
                           o_entry.boolean_or("ok", false) ? "ok" : "failed", o_entry.string_or("url")});
     }
     std::cout << table_text({"Checked", "Status", "URL"}, o_rows, {12, 8, 90});
-    std::cout << "\nHistory: " << about::state_path() << "\n";
+    std::cout << "History: " << about::state_path() << "\n";
     return EXIT_OK;
 }
 
@@ -1360,8 +1359,7 @@ int command_types(const std::vector<std::string> &o_arguments) {
         }
         std::cout << table_text({"Extension", "MIME type", "Description"}, o_rows,
                                 {14, 48, 60});
-        std::cout << "\n"
-                  << o_index.type_count() << " MIME types, " << o_index.extension_count()
+        std::cout << o_index.type_count() << " MIME types, " << o_index.extension_count()
                   << " extensions, " << o_index.globs().size() << " glob rules.\n";
     }
     return EXIT_OK;

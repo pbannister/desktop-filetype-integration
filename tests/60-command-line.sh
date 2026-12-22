@@ -79,6 +79,10 @@ jq -e '.applications.available == [] and (.applications.installed | length) > 0'
 jq -e '.mime == "text/plain" and (.applications.installed | length) > 0' \
     "$DIRECTORY_TEST/apps-normalized.json" >/dev/null \
     || fail 'the apps --mime value was not normalized'
+"$FILETYPE" apps --mime application/pdf > "$DIRECTORY_TEST/apps.txt" \
+    || fail 'apps text output failed'
+[ "$(tail -c 1 "$DIRECTORY_TEST/apps.txt" | wc -l | tr -d ' ')" -eq 1 ] \
+    || fail 'the apps table output did not end with a newline'
 
 # 4. A dry run prints the command without starting it.
 output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
