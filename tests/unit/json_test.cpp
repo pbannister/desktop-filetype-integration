@@ -24,6 +24,9 @@ int main() {
     EXPECT_FALSE(value_c::parse("[1,2", o_bad, s_error));
     EXPECT_FALSE(value_c::parse("1 2", o_bad, s_error));
     EXPECT_CONTAINS(s_error, "byte 2");
+    EXPECT_FALSE(value_c::parse(R"({"a":1,"a":2})", o_bad, s_error));
+    EXPECT_CONTAINS(s_error, "duplicate object member");
+    EXPECT_FALSE(value_c::parse(R"({"a":{"b":1},"a":2})", o_bad, s_error));
     for (const char *s_invalid :
          {"1.", "01", "+1", ".5", "1e", "1e+", "1e9999", "1e-9999", "[\"line\nbreak\"]",
           "\"\\uD800\"", "\"\\uDC00\"", "\"\\uD800x\"", "\"\xff\"", "\"\xc3\"",

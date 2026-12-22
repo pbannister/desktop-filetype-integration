@@ -366,6 +366,9 @@ private:
             if (!read_string(s_key)) {
                 return false;
             }
+            if (nullptr != o_value.member(s_key)) {
+                return fail("duplicate object member");
+            }
             skip_space();
             if (u_at_ >= s_text_.size() || ':' != s_text_[u_at_]) {
                 return fail("expected ':'");

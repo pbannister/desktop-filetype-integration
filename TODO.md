@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] reject duplicate object keys in JSON parsing.
 * [ ] limit JSON nesting depth.
 * [ ] reject ZIP central directories that overlap the end record.
 * [ ] preserve locale modifiers when stripping codesets in desktop localization.
 * [ ] escape quotes in generated site HTML.
 
 ## Recently Completed
+
+* [x] reject duplicate object keys in JSON parsing (2026-12-21):
+    * [x] fail an object member when the key was already defined;
+    * [x] test duplicate keys in the JSON utility test.
 
 * [x] use unique temporary names in atomic writes (2026-12-21):
     * [x] create atomic-write temporary files with `mkstemp` instead of a predictable pid-based name;
