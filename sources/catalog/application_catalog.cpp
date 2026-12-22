@@ -229,7 +229,11 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
             if (!o_item.is_string()) {
                 throw catalog_error_c(s_label + ": desktop_ids must be a list of strings");
             }
-            p_app->o_desktop_ids.push_back(o_item.as_string());
+            const std::string s_id = util::trim(o_item.as_string());
+            if (s_id.empty()) {
+                throw catalog_error_c(s_label + ": desktop_ids must be non-empty strings");
+            }
+            p_app->o_desktop_ids.push_back(s_id);
         }
     }
     for (const char *s_key : {"binary", "notes"}) {

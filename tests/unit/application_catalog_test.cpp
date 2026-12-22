@@ -68,7 +68,8 @@ int main() {
          "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
          "handles":{"categories":["text"]},"install":{"apt":"  trim-package  "},
          "homepage":"  https://example.org/trim  ",
-         "about":["  https://example.org/about  "]}
+         "about":["  https://example.org/about  "],
+         "desktop_ids":["  trim.desktop  "]}
     ]})");
     const auto p_trimmed = o_trimmed_catalog.get("trim.app");
     EXPECT_TRUE(nullptr != p_trimmed);
@@ -77,6 +78,8 @@ int main() {
         EXPECT_EQ(std::string("https://example.org/trim"), p_trimmed->s_homepage);
         EXPECT_TRUE(1u == p_trimmed->o_about.size() &&
                     "https://example.org/about" == p_trimmed->o_about[0]);
+        EXPECT_TRUE(1u == p_trimmed->o_desktop_ids.size() &&
+                    "trim.desktop" == p_trimmed->o_desktop_ids[0]);
         const auto o_trimmed_commands = catalog::install_commands(*p_trimmed);
         EXPECT_TRUE(!o_trimmed_commands.empty());
         if (!o_trimmed_commands.empty()) {
@@ -201,6 +204,10 @@ int main() {
     expect_bad(R"({"schema":1,"applications":[{"id":"bad.emptyhandles","name":"Bad","purpose":"Views files.",
       "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
       "handles":{"mime":[],"extensions":[]},"install":{"apt":"x"}}]})", "at least one");
+    expect_bad(R"({"schema":1,"applications":[{"id":"bad.desktop","name":"Bad","purpose":"Views files.",
+      "kind":"gui","maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+      "handles":{"categories":["text"]},"install":{"apt":"x"},"desktop_ids":["  "]}]})",
+      "desktop_ids");
     const catalog::application_catalog_c o_bad_handles = parse_catalog(R"({
       "schema": 1, "applications": [{
         "id": "bad.handles", "name": "Bad Handles", "purpose": "Views files.",

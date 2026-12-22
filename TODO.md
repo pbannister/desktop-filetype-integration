@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] trim catalog desktop IDs and reject empty ones.
-
 ## Recently Completed
+
+* [x] trim catalog desktop IDs and reject empty ones (2026-12-21):
+    * [x] trim each catalog desktop ID while parsing and reject an empty value;
+    * [x] test trimmed and empty desktop IDs in the application catalog unit test.
 
 * [x] keep trying text editors when the first installed text handler fails to launch (2026-12-21):
     * [x] continue through installed `text/plain` handlers until one produces a launchable command;
