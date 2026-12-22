@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] preserve XDG path entries without trimming whitespace.
+* [ ] let the last duplicate Default Applications entry win in the mimeapps editor.
+* [ ] reject out-of-range scan depth and catalog-enrich worker values.
+* [ ] verify ZIP local header flags match the central directory.
+* [ ] require a real host in catalog HTTP URLs.
+
 ## Recently Completed
 
 * [x] escape quotes in generated site HTML (2026-12-21):
