@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] reject out-of-range glob weights in `globs2` lines.
+* [ ] ignore a relative `HOME` in `expand_user`.
+* [ ] reject whitespace or control characters in catalog URLs.
+* [ ] support attached `env -S` split strings.
+* [ ] count non-regular scan roots as skipped.
+
 ## Recently Completed
 
 * [x] trim catalog desktop IDs and reject empty ones (2026-12-21):
