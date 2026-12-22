@@ -664,12 +664,13 @@ int command_handle(const std::vector<std::string> &o_arguments) {
 
 void collect_scan_files(const std::string &s_root, const std::string &s_directory,
                         int i_depth, int i_max_depth, bool b_include_hidden,
-                        std::vector<std::string> &o_files) {
+                        std::vector<std::string> &o_files, long long &i_errors) {
     if (0 <= i_max_depth && i_depth > i_max_depth) {
         return;
     }
     DIR *p_directory = ::opendir(s_directory.c_str());
     if (nullptr == p_directory) {
+        ++i_errors;
         return;
     }
     std::vector<std::string> o_names;
@@ -690,6 +691,7 @@ void collect_scan_files(const std::string &s_root, const std::string &s_director
         const std::string s_path = s_directory + "/" + s_name;
         struct stat o_status;
         if (0 != ::lstat(s_path.c_str(), &o_status)) {
+            ++i_errors;
             continue;
         }
         if (S_ISDIR(o_status.st_mode)) {
@@ -700,7 +702,7 @@ void collect_scan_files(const std::string &s_root, const std::string &s_director
     }
     for (const std::string &s_subdirectory : o_subdirectories) {
         collect_scan_files(s_root, s_subdirectory, i_depth + 1, i_max_depth,
-                           b_include_hidden, o_files);
+                           b_include_hidden, o_files, i_errors);
     }
 }
 
@@ -782,7 +784,7 @@ int command_scan(const std::vector<std::string> &o_arguments) {
             o_candidates.push_back(s_root);
         } else if (S_ISDIR(o_root_status.st_mode)) {
             collect_scan_files(s_root, s_root, 0, static_cast<int>(i_depth), b_include_hidden,
-                               o_candidates);
+                               o_candidates, i_errors);
         } else {
             ++i_skipped;
         }

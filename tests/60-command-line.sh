@@ -214,6 +214,24 @@ if command -v mkfifo >/dev/null 2>&1; then
         || fail 'a non-regular scan root was not counted as skipped'
 fi
 
+# 7.1.2 An unreadable scan directory is counted as an error.
+if [ "$(id -u)" -ne 0 ]; then
+    DIRECTORY_DENIED="$DIRECTORY_TEST/denied-scan"
+    mkdir -p "$DIRECTORY_DENIED"
+    : > "$DIRECTORY_DENIED/file.txt"
+    chmod 000 "$DIRECTORY_DENIED"
+    set +e
+    "$FILETYPE" scan --json "$DIRECTORY_DENIED" \
+        > "$DIRECTORY_TEST/denied-scan.json" 2>/dev/null
+    status=$?
+    set -e
+    chmod 755 "$DIRECTORY_DENIED"
+    [ "$status" -eq 1 ] || fail "scan on an unreadable directory exited $status, expected 1"
+    jq -e '.summary.files == 0 and .summary.errors == 1' \
+        "$DIRECTORY_TEST/denied-scan.json" >/dev/null \
+        || fail 'an unreadable scan directory was not counted as an error'
+fi
+
 # 7.2 Scanning calls `file` once per file (no prose description probe).
 DIRECTORY_COUNTBIN="$DIRECTORY_TEST/countbin"
 FILE_COUNT="$DIRECTORY_TEST/file-calls.log"

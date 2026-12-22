@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] count unreadable scan directories as errors.
 * [ ] skip empty XDG_CURRENT_DESKTOP segments.
 
 ## Recently Completed
+
+* [x] count unreadable scan directories as errors (2026-12-22):
+    * [x] count directory open and directory entry stat failures during scan as errors;
+    * [x] test an unreadable scan root in the command-line test.
 
 * [x] reject non-digit glob weights (2026-12-22):
     * [x] require `globs2` weight fields to contain only digits before parsing;
