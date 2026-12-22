@@ -352,6 +352,7 @@ expect_usage "$FILETYPE" identify --apps --no-apps "$FIXTURES/sample.txt"
 expect_usage "$FILETYPE" open --default --app "Test Editor" --print "$FIXTURES/sample.txt"
 expect_usage "$FILETYPE" open --print --app NoSuchApp "$FIXTURES/sample.custom"
 expect_usage "$FILETYPE" scan --depth -2 "$FIXTURES"
+expect_usage "$FILETYPE" scan --depth 999999999999 "$FIXTURES"
 "$FILETYPE" scan --depth -1 --limit 1 "$FIXTURES" >/dev/null \
     || fail 'scan --depth -1 failed'
 

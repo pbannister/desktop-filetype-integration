@@ -88,7 +88,7 @@ if grep -q 'example.org' "$FILE_CATALOG"; then
     fail 'a dry run modified the catalog'
 fi
 
-for worker_count in 0 -1; do
+for worker_count in 0 -1 2147483648 999999999999; do
     set +e
     "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" --workers "$worker_count" \
         --dry-run >/dev/null 2>&1

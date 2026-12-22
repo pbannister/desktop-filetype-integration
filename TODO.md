@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject out-of-range scan depth and catalog-enrich worker values.
 * [ ] verify ZIP local header flags match the central directory.
 * [ ] require a real host in catalog HTTP URLs.
 
 ## Recently Completed
+
+* [x] reject out-of-range scan depth and catalog-enrich worker values (2026-12-22):
+    * [x] reject `--depth` and `--workers` values above the C++ int range before converting them;
+    * [x] test out-of-range depth in the command-line test and out-of-range workers in the catalog-enrich test.
 
 * [x] let the last duplicate Default Applications entry win in the mimeapps editor (2026-12-22):
     * [x] index the last duplicate entry so reads and updates match the mimeapps parser, and remove all duplicate lines when clearing a default;

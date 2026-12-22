@@ -19,6 +19,7 @@
 #include <ctime>
 #include <dirent.h>
 #include <iostream>
+#include <limits>
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -716,6 +717,10 @@ int command_scan(const std::vector<std::string> &o_arguments) {
     }
     if (-1 > i_depth) {
         std::cerr << "filetype scan: --depth must be -1 or non-negative\n";
+        return EXIT_USAGE;
+    }
+    if (i_depth > std::numeric_limits<int>::max()) {
+        std::cerr << "filetype scan: --depth is too large\n";
         return EXIT_USAGE;
     }
     long long i_limit = 0;
@@ -1484,6 +1489,10 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     }
     if (1 > i_workers) {
         std::cerr << "filetype catalog-enrich: --workers must be a positive integer\n";
+        return EXIT_USAGE;
+    }
+    if (i_workers > std::numeric_limits<int>::max()) {
+        std::cerr << "filetype catalog-enrich: --workers is too large\n";
         return EXIT_USAGE;
     }
     if (!b_catalog_present) {
