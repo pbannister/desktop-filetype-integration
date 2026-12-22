@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] avoid classifying `github.com.evil.example` as a repository host.
 * [ ] ignore curl stderr warnings when curl exits successfully.
 * [ ] recognize dash-style open TODO bullets in `status.sh`.
 
 ## Recently Completed
+
+* [x] avoid classifying `github.com.evil.example` as a repository host (2026-12-21):
+    * [x] require exact forge domains or a non-`gitlab.com.` `gitlab.` prefix instead of broad forge-prefix checks;
+    * [x] test lookalike hosts with real forge domains as prefixes in the About links unit test.
 
 * [x] fall back to `xdg-open` when Nautilus cannot start (2026-12-21):
     * [x] try `xdg-open` when spawning Nautilus fails, preserving the Nautilus error only when no fallback exists;

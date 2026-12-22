@@ -44,6 +44,10 @@ int main() {
               about::category_for_url("https://project.readthedocs.io/en/latest/"));
     EXPECT_EQ(std::string("Project"), about::category_for_url("https://notgithub.com/foo"));
     EXPECT_EQ(std::string("Project"), about::category_for_url("https://evilgithub.com/foo"));
+    EXPECT_EQ(std::string("Project"),
+              about::category_for_url("https://github.com.evil.example/foo"));
+    EXPECT_EQ(std::string("Project"),
+              about::category_for_url("https://gitlab.com.evil.example/foo"));
     EXPECT_EQ(std::string("Project"), about::category_for_url("https://notwikipedia.org/foo"));
     EXPECT_EQ(std::string("Project"),
               about::category_for_url("https://tracker.debian.org.evil.example/foo"));

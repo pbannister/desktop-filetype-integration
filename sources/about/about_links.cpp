@@ -192,8 +192,8 @@ std::string category_for_url(const std::string &s_url) {
         std::string::npos != s_host.find(".pages.gitlab.")) {
         return "Project";
     }
-    if (util::starts_with(s_host, "github.") || util::starts_with(s_host, "gitlab.") ||
-        util::starts_with(s_host, "bitbucket.") || util::starts_with(s_host, "codeberg.") ||
+    if ((util::starts_with(s_host, "gitlab.") &&
+         !util::starts_with(s_host, "gitlab.com.")) ||
         host_matches(s_host, "github.com") || host_matches(s_host, "gitlab.com") ||
         host_matches(s_host, "bitbucket.org") || host_matches(s_host, "codeberg.org") ||
         host_matches(s_host, "git.sr.ht")) {
