@@ -2,9 +2,12 @@
 
 ## Open
 
-* [ ] report curl exit status when curl fails without a stderr message.
-
 ## Recently Completed
+
+* [x] report curl exit status when curl fails without a stderr message (2026-12-21):
+    * [x] treat a non-zero curl exit status as a probe failure and report the exit code when stderr is empty;
+    * [x] test a silent non-zero curl exit in the About links unit test.
+
 
 * [x] verify ZIP local header sizes match the central directory (2026-12-21):
     * [x] compare local compressed and uncompressed sizes with the central entry unless a data descriptor is used;

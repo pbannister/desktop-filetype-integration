@@ -269,6 +269,17 @@ int main() {
     EXPECT_FALSE(o_transport.b_ok);
     EXPECT_CONTAINS(o_transport.s_error, "network failure");
     EXPECT_EQ(1u, util::read_lines(s_transport_log).size());
+    util::write_text_atomic(s_fakebin + "/curl", "#!/bin/sh\nexit 7\n", 0755);
+    ::setenv("PATH", s_fakebin.c_str(), 1);
+    const about::probe_result_o o_exit =
+        about::probe_url("https://example.test/exit", 1.0, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_FALSE(o_exit.b_ok);
+    EXPECT_CONTAINS(o_exit.s_error, "curl exited 7");
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));

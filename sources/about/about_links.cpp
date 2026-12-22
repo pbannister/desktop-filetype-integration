@@ -109,8 +109,14 @@ std::string probe_via_curl(const std::string &s_url, const std::string &s_method
     o_command.push_back("gnome-filetype-integration/1 (About link check)");
     o_command.push_back(s_url);
     const util::command_result_o o_result = util::run_command(o_command);
-    if (!o_result.b_started || !o_result.s_error.empty()) {
-        return "0\n" + (o_result.s_error.empty() ? "request failed" : o_result.s_error);
+    if (!o_result.b_started || 0 != o_result.i_status || !o_result.s_error.empty()) {
+        if (!o_result.s_error.empty()) {
+            return "0\n" + o_result.s_error;
+        }
+        if (!o_result.b_started) {
+            return "0\nrequest failed";
+        }
+        return "0\ncurl exited " + std::to_string(o_result.i_status);
     }
     return util::trim(o_result.s_output) + "\n";
 }
