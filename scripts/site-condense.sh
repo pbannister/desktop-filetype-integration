@@ -178,7 +178,7 @@ flat_name() {
 publish_tree() {
     dir=$1
     [ -d "$dir" ] || return 0
-    for file in $(find "$dir" -name '*.md' -type f | sort); do
+    find "$dir" -name '*.md' -type f | sort | while IFS= read -r file; do
         rel=${file#"$REPOSITORY_ROOT"/}
         base=$(flat_name "$rel")
         heading=$(first_heading "$file")
@@ -204,7 +204,9 @@ map_tree() {
         [ -n "$subtitle" ] && printf '%s\n' "$subtitle"
         if [ -d "$dir" ]; then
             prev_dir=""
-            for file in $(find "$dir" -name '*.md' -type f | sort); do
+            tmp_list=$(mktemp)
+            find "$dir" -name '*.md' -type f | sort > "$tmp_list"
+            while IFS= read -r file; do
                 rel=${file#"$REPOSITORY_ROOT"/}
                 dir_of=${rel%/*}
                 base=$(flat_name "$rel")
@@ -220,7 +222,8 @@ map_tree() {
                     "$(printf '%s' "$rel" | html_escape)" \
                     "$(printf '%s' "$heading" | html_escape)" \
                     "$base"
-            done
+            done < "$tmp_list"
+            rm -f "$tmp_list"
             [ -n "$prev_dir" ] && echo '</ul>'
         else
             echo '<p>no directory</p>'

@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] handle repository paths with spaces in `site-condense`.
 * [ ] fall back to `xdg-open` when Nautilus cannot start.
 * [ ] avoid classifying `github.com.evil.example` as a repository host.
 * [ ] ignore curl stderr warnings when curl exits successfully.
 * [ ] recognize dash-style open TODO bullets in `status.sh`.
 
 ## Recently Completed
+
+* [x] handle repository paths with spaces in `site-condense` (2026-12-21):
+    * [x] read sorted markdown file lists with newline-only splitting in the tree publishers;
+    * [x] test the condenser in a temporary repository path containing spaces.
 
 * [x] report curl exit status when curl fails without a stderr message (2026-12-21):
     * [x] treat a non-zero curl exit status as a probe failure and report the exit code when stderr is empty;

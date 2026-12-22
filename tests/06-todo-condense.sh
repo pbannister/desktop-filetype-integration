@@ -93,6 +93,17 @@ for text_item in ("first open item", "parent item", "nested item one",
     assert 1 == body.count(text_item), f"{text_item} appears {body.count(text_item)} times"
 PYTHON_CHECK
 
+DIRECTORY_SPACE="$DIRECTORY_TEST/space repo"
+mkdir -p "$DIRECTORY_SPACE/scripts" "$DIRECTORY_SPACE/site.in" "$DIRECTORY_SPACE/documents"
+cp "$REPOSITORY_ROOT/scripts/site-condense.sh" "$DIRECTORY_SPACE/scripts/site-condense.sh"
+cp "$REPOSITORY_ROOT/site.in/template.html" "$DIRECTORY_SPACE/site.in/template.html"
+printf '# Spaced Page\n\nBody.\n' > "$DIRECTORY_SPACE/documents/hello-world.md"
+if ! output_space=$(cd "$DIRECTORY_SPACE" && sh scripts/site-condense.sh 2>&1); then
+    fail "condenser failed for a spaced repository path: $output_space"
+fi
+[ -f "$DIRECTORY_SPACE/site.out/documents-hello-world.html" ] \
+    || fail 'the spaced document page was not generated'
+
 test_output_cleanup "$DIRECTORY_TEST"
 echo '06-todo-condense: ok'
 exit 0
