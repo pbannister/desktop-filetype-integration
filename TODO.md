@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] replace invalid UTF-8 with U+FFFD when serializing JSON strings.
+* [ ] handle repository paths with spaces in the test runner.
+* [ ] accept reversed title and href order in Debian homepage extraction.
+* [ ] reject ZIP members whose local header name differs from the central name.
+* [ ] handle backslash-CRLF continuations in `shell_split`.
+
 ## Recently Completed
 
 * [x] skip the About GET retry after a transport failure (2026-12-21):
