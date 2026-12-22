@@ -304,6 +304,9 @@ int main() {
     EXPECT_EQ(1u, o_gnomeish_visible.size());
     EXPECT_TRUE(o_gnomeish_visible.count("test-not-gnome.desktop") > 0);
     ::setenv("XDG_CURRENT_DESKTOP", "", 1);
+    const std::set<std::string> o_no_desktop_visible = visible_ids(o_visibility_apps);
+    EXPECT_EQ(1u, o_no_desktop_visible.size());
+    EXPECT_TRUE(o_no_desktop_visible.count("test-not-gnome.desktop") > 0);
 
     // Symlinked directories are skipped while symlinked desktop files still work.
     const std::string s_cycle_xdg = s_base + "/cycle-xdg";

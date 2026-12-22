@@ -547,36 +547,34 @@ bool entry_is_visible(const std::map<std::string, std::string> &o_values) {
         return false;
     }
     const std::set<std::string> o_desktop = current_desktop_names();
-    if (!o_desktop.empty()) {
-        std::set<std::string> o_only;
-        auto only = o_values.find("OnlyShowIn");
-        if (only != o_values.end()) {
-            for (const std::string &s_item : util::split(only->second, ';')) {
-                const std::string s_clean = util::to_lower(util::trim(s_item));
-                if (!s_clean.empty()) {
-                    o_only.insert(s_clean);
-                }
+    std::set<std::string> o_only;
+    auto only = o_values.find("OnlyShowIn");
+    if (only != o_values.end()) {
+        for (const std::string &s_item : util::split(only->second, ';')) {
+            const std::string s_clean = util::to_lower(util::trim(s_item));
+            if (!s_clean.empty()) {
+                o_only.insert(s_clean);
             }
         }
-        if (!o_only.empty()) {
-            bool b_match = false;
-            for (const std::string &s_name : o_only) {
-                if (o_desktop.count(s_name) > 0) {
-                    b_match = true;
-                    break;
-                }
+    }
+    if (!o_only.empty()) {
+        bool b_match = false;
+        for (const std::string &s_name : o_only) {
+            if (o_desktop.count(s_name) > 0) {
+                b_match = true;
+                break;
             }
-            if (!b_match) {
+        }
+        if (!b_match) {
+            return false;
+        }
+    }
+    auto not_show = o_values.find("NotShowIn");
+    if (not_show != o_values.end()) {
+        for (const std::string &s_item : util::split(not_show->second, ';')) {
+            const std::string s_clean = util::to_lower(util::trim(s_item));
+            if (!s_clean.empty() && o_desktop.count(s_clean) > 0) {
                 return false;
-            }
-        }
-        auto not_show = o_values.find("NotShowIn");
-        if (not_show != o_values.end()) {
-            for (const std::string &s_item : util::split(not_show->second, ';')) {
-                const std::string s_clean = util::to_lower(util::trim(s_item));
-                if (!s_clean.empty() && o_desktop.count(s_clean) > 0) {
-                    return false;
-                }
             }
         }
     }
