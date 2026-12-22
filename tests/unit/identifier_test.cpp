@@ -174,10 +174,13 @@ int main() {
             0 == ::chmod(s_denied_dir.c_str(), 0000)) {
             const identify::identification_o o_denied =
                 identify::identify(s_denied_path, o_index);
+            const identify::magic_result_o o_magic_denied =
+                identify::magic_probe(s_denied_path, false);
             EXPECT_EQ(0, ::chmod(s_denied_dir.c_str(), 0700));
             ::rmdir(s_denied_dir.c_str());
             EXPECT_FALSE(o_denied.b_exists);
             EXPECT_EQ(std::string("Inaccessible file"), o_denied.s_description);
+            EXPECT_EQ(std::string("permission denied"), o_magic_denied.s_error);
             bool b_denied_reason = false;
             for (const std::string &s_reason : o_denied.o_reasons) {
                 if (std::string::npos != s_reason.find("permission denied")) {

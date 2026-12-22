@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] report permission-denied paths in libmagic probes.
 * [ ] reject malformed bracketed hosts in About URLs.
 * [ ] verify ZIP local header checksums match the central directory.
 
 ## Recently Completed
+
+* [x] report permission-denied paths in libmagic probes (2026-12-22):
+    * [x] inspect the `stat` error in `magic_probe` and report permission denied instead of a missing path;
+    * [x] test a permission-denied path in the identifier unit test.
 
 * [x] try the next fallback text editor when spawning fails (2026-12-22):
     * [x] continue through the fallback editor list after a spawn failure and return the last failure only if none start;

@@ -199,8 +199,10 @@ magic_result_o magic_probe(const std::string &s_path, bool b_want_description) {
     magic_result_o o_result;
     o_result.b_available = util::command_exists("file");
     struct stat o_status;
+    errno = 0;
     if (0 != ::stat(s_path.c_str(), &o_status)) {
-        o_result.s_error = "path does not exist";
+        o_result.s_error = (EACCES == errno || EPERM == errno) ? "permission denied"
+                                                               : "path does not exist";
         return o_result;
     }
     std::map<std::string, std::string> o_unused;
