@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] treat a desktop entry with no Exec command as unusable.
 * [ ] try the next fallback text editor when spawning fails.
 * [ ] report permission-denied paths in libmagic probes.
 * [ ] reject malformed bracketed hosts in About URLs.
 * [ ] verify ZIP local header checksums match the central directory.
 
 ## Recently Completed
+
+* [x] treat a desktop entry with no Exec command as unusable (2026-12-22):
+    * [x] start `b_executable_available` as false and only mark entries available when the executable resolves;
+    * [x] test a desktop entry without `Exec` in the desktop application unit test.
 
 * [x] require a real host in catalog HTTP URLs (2026-12-22):
     * [x] strip userinfo and parse bracketed or plain hosts so authority-only and port-only URLs are rejected;

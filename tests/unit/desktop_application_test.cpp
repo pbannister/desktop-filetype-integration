@@ -328,6 +328,15 @@ int main() {
     EXPECT_TRUE(o_cycle_entries.count("cycle.desktop") > 0);
     EXPECT_TRUE(o_cycle_entries.count("alias.desktop") > 0);
 
+    // An entry without an Exec command is not usable.
+    const std::string s_noexec_xdg = s_base + "/noexec-xdg";
+    write_desktop(s_noexec_xdg, "test-noexec.desktop",
+                  "[Desktop Entry]\nType=Application\nName=No Exec\nMimeType=text/plain;\n");
+    const auto o_noexec =
+        desktop::discover_desktop_entries({s_noexec_xdg}, s_base + "/noexec-home");
+    EXPECT_TRUE(o_noexec.count("test-noexec.desktop") > 0 &&
+                !o_noexec.at("test-noexec.desktop").b_executable_available);
+
     // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
     const std::string s_locale_xdg = s_base + "/locale-xdg";
     util::write_text_atomic(

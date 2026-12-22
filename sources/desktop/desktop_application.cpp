@@ -752,7 +752,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
                 (o_try != o_values.end() && !o_try->second.empty())
                     ? o_try->second
                     : executable_from_command(o_app.s_exec_line);
-            o_app.b_executable_available = true;
+            o_app.b_executable_available = false;
             if (!o_app.s_executable.empty()) {
                 if (util::path_is_absolute(o_app.s_executable)) {
                     o_app.b_executable_available =
