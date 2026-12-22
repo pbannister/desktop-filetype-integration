@@ -250,6 +250,17 @@ int main() {
       ]
     })");
     EXPECT_CONTAINS(util::join(o_space_url.validate(), "|"), "homepage");
+    const auto p_space = o_space_url.get("space");
+    EXPECT_TRUE(nullptr != p_space);
+    if (p_space) {
+        bool b_has_invalid = false;
+        for (const std::string &s_url : catalog::about_candidates(p_space, nullptr)) {
+            if ("https://example.org/a b" == s_url) {
+                b_has_invalid = true;
+            }
+        }
+        EXPECT_FALSE(b_has_invalid);
+    }
     expect_bad(R"({"schema":1,"applications":[{"id":"space.about","name":"Space",
       "purpose":"Views files.","kind":"gui","maturity":"stable","popularity":1,
       "usefulness":"general","roles":["view"],"handles":{"categories":["text"]},

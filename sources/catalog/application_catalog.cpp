@@ -398,8 +398,7 @@ std::string url_quote(const std::string &s_value) {
 }
 
 void add_url(std::vector<std::string> &o_urls, const std::string &s_url) {
-    if (!s_url.empty() && (util::starts_with(s_url, "http://") ||
-                           util::starts_with(s_url, "https://")) &&
+    if (is_http_url(s_url) &&
         std::find(o_urls.begin(), o_urls.end(), s_url) == o_urls.end()) {
         o_urls.push_back(s_url);
     }

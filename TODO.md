@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] skip invalid URLs when collecting About candidates.
 * [ ] avoid localized desktop fallback in the C locale.
 * [ ] reject non-digit glob weights.
 * [ ] count unreadable scan directories as errors.
 * [ ] skip empty XDG_CURRENT_DESKTOP segments.
 
 ## Recently Completed
+
+* [x] skip invalid URLs when collecting About candidates (2026-12-22):
+    * [x] validate candidate URLs with the shared HTTP(S) URL check before adding them;
+    * [x] test that an invalid catalog homepage is omitted from About candidates in the catalog unit test.
 
 * [x] verify ZIP local header checksums match the central directory (2026-12-22):
     * [x] compare the local header CRC with the central entry unless a data descriptor is used;
