@@ -72,7 +72,10 @@ url_parts_o parse_url(const std::string &s_url) {
     }
     if (!o_parts.s_host.empty() && '[' == o_parts.s_host[0]) {
         const std::size_t u_close = o_parts.s_host.find(']');
-        if (std::string::npos != u_close) {
+        if (std::string::npos == u_close || 1 == u_close ||
+            (u_close + 1 < o_parts.s_host.size() && ':' != o_parts.s_host[u_close + 1])) {
+            o_parts.s_host.clear();
+        } else {
             o_parts.s_host = o_parts.s_host.substr(0, u_close + 1);
         }
     } else {

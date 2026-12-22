@@ -66,6 +66,8 @@ int main() {
               about::category_for_url("https://github.com./pbannister/x"));
     EXPECT_EQ(std::string("example.org/path"),
               about::link_label("https://www.example.org./path"));
+    EXPECT_EQ(std::string("http://[::1"), about::link_label("http://[::1"));
+    EXPECT_EQ(std::string("http://[::1]x"), about::link_label("http://[::1]x"));
 
     // Enrichment extractors.
     EXPECT_EQ(std::string("https://example.org/deb"),
@@ -146,6 +148,10 @@ int main() {
     EXPECT_FALSE(about::probe_url("not-a-url").b_ok);
     EXPECT_FALSE(about::probe_url("http://example.org/bad path").b_ok);
     EXPECT_FALSE(about::probe_url("http://example.org/bad\npath").b_ok);
+    const about::probe_result_o o_bad_bracket =
+        about::probe_url("http://[::1", 1.0, false);
+    EXPECT_FALSE(o_bad_bracket.b_ok);
+    EXPECT_EQ(std::string("not an HTTP(S) URL"), o_bad_bracket.s_error);
     EXPECT_EQ(1u, about::history_entries().size());
     const std::string s_invalid = about::find_first_available({"", "not-a-url"});
     EXPECT_TRUE(s_invalid.empty());

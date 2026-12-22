@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] reject malformed bracketed hosts in About URLs.
 * [ ] verify ZIP local header checksums match the central directory.
 
 ## Recently Completed
+
+* [x] reject malformed bracketed hosts in About URLs (2026-12-22):
+    * [x] clear the parsed host when a bracketed host is unclosed, empty, or has trailing non-port characters;
+    * [x] test malformed bracketed host labels and probe rejection in the About links unit test.
 
 * [x] report permission-denied paths in libmagic probes (2026-12-22):
     * [x] inspect the `stat` error in `magic_probe` and report permission denied instead of a missing path;
