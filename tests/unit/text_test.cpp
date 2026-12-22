@@ -15,18 +15,16 @@ int main() {
     const std::string s_target = s_directory + "/target.txt";
     const std::string s_sentinel = s_directory + "/sentinel.txt";
     EXPECT_TRUE(util::write_text_atomic(s_sentinel, "keep"));
-    const std::string s_temporary =
+    const std::string s_stale_temporary =
         s_directory + "/.target.txt.tmp-" + std::to_string(::getpid());
-    EXPECT_EQ(0, ::symlink(s_sentinel.c_str(), s_temporary.c_str()));
-    EXPECT_FALSE(util::write_text_atomic(s_target, "new"));
+    EXPECT_EQ(0, ::symlink(s_sentinel.c_str(), s_stale_temporary.c_str()));
+    EXPECT_TRUE(util::write_text_atomic(s_target, "new"));
     bool b_ok = false;
     EXPECT_EQ(std::string("keep"), util::read_text_file(s_sentinel, b_ok));
     EXPECT_TRUE(b_ok);
-    EXPECT_FALSE(util::path_exists(s_target));
-    EXPECT_EQ(0, ::unlink(s_temporary.c_str()));
-    EXPECT_TRUE(util::write_text_atomic(s_target, "new"));
     EXPECT_EQ(std::string("new"), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);
+    EXPECT_EQ(0, ::unlink(s_stale_temporary.c_str()));
     EXPECT_TRUE(util::write_text_atomic(s_target, ""));
     EXPECT_EQ(std::string(""), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);

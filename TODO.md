@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] use unique temporary names in atomic writes.
-
 ## Recently Completed
+
+* [x] use unique temporary names in atomic writes (2026-12-21):
+    * [x] create atomic-write temporary files with `mkstemp` instead of a predictable pid-based name;
+    * [x] test that a stale temporary symlink does not block or redirect an atomic write in the text utility test.
 
 * [x] verify ZIP local header compression method matches the central directory (2026-12-21):
     * [x] compare the local header method with the central entry before extracting;

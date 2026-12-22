@@ -309,8 +309,10 @@ static void create_parent_directories(const std::string &s_path) {
 bool write_text_atomic(const std::string &s_path, const std::string &s_text,
                        unsigned int u_mode) {
     create_parent_directories(s_path);
-    const std::string s_temporary =
-        dirname(s_path) + "/." + basename(s_path) + ".tmp-" + std::to_string(::getpid());
+    std::string s_template =
+        dirname(s_path) + "/." + basename(s_path) + ".tmp-XXXXXX";
+    std::vector<char> o_template(s_template.begin(), s_template.end());
+    o_template.push_back('\0');
     mode_t u_open_mode = static_cast<mode_t>(u_mode);
     if (0644 == u_mode) {
         struct stat o_status;
@@ -318,11 +320,11 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
             u_open_mode = o_status.st_mode & 0777;
         }
     }
-    const int i_fd =
-        ::open(s_temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, u_open_mode);
+    const int i_fd = ::mkstemp(o_template.data());
     if (0 > i_fd) {
         return false;
     }
+    const std::string s_temporary(o_template.data());
     std::size_t u_written = 0;
     while (u_written < s_text.size()) {
         const ssize_t i_count =
