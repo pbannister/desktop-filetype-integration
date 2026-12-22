@@ -226,6 +226,11 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
         s_error = "the local header is malformed";
         return false;
     }
+    const std::uint16_t u_local_flags = read_u16(s_data_, u_local + 6);
+    if (u_local_flags != o_entry.u_flags) {
+        s_error = "the local header flags do not match the central directory";
+        return false;
+    }
     const std::uint16_t u_local_method = read_u16(s_data_, u_local + 8);
     if (u_local_method != o_entry.u_method) {
         s_error = "the local header compression method does not match the central directory";

@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] verify ZIP local header flags match the central directory.
 * [ ] require a real host in catalog HTTP URLs.
 
 ## Recently Completed
+
+* [x] verify ZIP local header flags match the central directory (2026-12-22):
+    * [x] compare the local header general-purpose flags with the central entry before extracting;
+    * [x] test mismatched local header flags in the clue unit test.
 
 * [x] reject out-of-range scan depth and catalog-enrich worker values (2026-12-22):
     * [x] reject `--depth` and `--workers` values above the C++ int range before converting them;
