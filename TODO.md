@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] set the default icon name for chooser dialogs.
+* [ ] match installed applications by catalog ID in `open --app`.
+* [ ] trim catalog homepage and About URLs when loading.
+* [ ] note a missing handler icon in handler status.
+* [ ] skip the About GET retry after a transport failure.
+
 ## Recently Completed
 
 * [x] use a workspace-relative CMake source path in VS Code settings (2026-12-21):
