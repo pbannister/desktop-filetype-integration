@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] let the last duplicate Default Applications entry win in the mimeapps editor.
 * [ ] reject out-of-range scan depth and catalog-enrich worker values.
 * [ ] verify ZIP local header flags match the central directory.
 * [ ] require a real host in catalog HTTP URLs.
 
 ## Recently Completed
+
+* [x] let the last duplicate Default Applications entry win in the mimeapps editor (2026-12-22):
+    * [x] index the last duplicate entry so reads and updates match the mimeapps parser, and remove all duplicate lines when clearing a default;
+    * [x] test duplicate Default Applications keys through the mimeapps editor in the desktop integration unit test.
 
 * [x] preserve XDG path entries without trimming whitespace (2026-12-22):
     * [x] stop trimming XDG path list entries so relative entries with leading whitespace stay invalid and spaced paths stay intact;

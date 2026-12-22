@@ -112,6 +112,26 @@ int main() {
     EXPECT_TRUE(o_editor.set("image/png", ""));
     EXPECT_EQ(std::string(""), o_editor.get("image/png"));
     EXPECT_EQ(std::string("added.desktop"), o_editor.get("application/x-added"));
+    const std::string s_dup_editor_list = s_base + "/dup-editor.list";
+    util::write_text_atomic(
+        s_dup_editor_list,
+        "[Default Applications]\ntext/plain=first.desktop;\ntext/plain=second.desktop;\n");
+    integration::mimeapps_editor_c o_dup_editor(s_dup_editor_list);
+    EXPECT_EQ(std::string("second.desktop"), o_dup_editor.get("text/plain"));
+    EXPECT_TRUE(o_dup_editor.set("text/plain", "updated.desktop"));
+    EXPECT_EQ(std::string("updated.desktop"), o_dup_editor.get("text/plain"));
+    std::string s_dup_backup;
+    EXPECT_TRUE(o_dup_editor.save(s_dup_backup));
+    const auto o_dup_after_update = desktop::read_mimeapps(s_dup_editor_list);
+    EXPECT_EQ(std::string("updated.desktop"),
+              o_dup_after_update.at("Default Applications").at("text/plain").at(0));
+    EXPECT_TRUE(o_dup_editor.set("text/plain", ""));
+    EXPECT_EQ(std::string(""), o_dup_editor.get("text/plain"));
+    EXPECT_TRUE(o_dup_editor.save(s_dup_backup));
+    const auto o_dup_after_remove = desktop::read_mimeapps(s_dup_editor_list);
+    const auto o_dup_section = o_dup_after_remove.find("Default Applications");
+    EXPECT_TRUE(o_dup_section == o_dup_after_remove.end() ||
+                o_dup_section->second.count("text/plain") == 0);
 
     EXPECT_EQ(std::string("/opt/100%%/filetype"),
               integration::desktop_quote("/opt/100%/filetype"));

@@ -462,7 +462,7 @@ void mimeapps_editor_c::rebuild_default_index() {
     for (std::size_t u_index = o_default_bounds_.first + 1; u_index < o_default_bounds_.second;
          ++u_index) {
         const std::string s_key = line_key(o_lines_[u_index]);
-        if (!s_key.empty() && o_default_index_.count(s_key) == 0) {
+        if (!s_key.empty()) {
             o_default_index_[s_key] = u_index;
         }
     }
@@ -515,14 +515,15 @@ bool mimeapps_editor_c::set(const std::string &s_mime, const std::string &s_desk
     if (o_existing != o_default_index_.end()) {
         const std::size_t u_existing = o_existing->second;
         if (s_new_line.empty()) {
-            o_lines_.erase(o_lines_.begin() + static_cast<long>(u_existing));
-            o_default_index_.erase(s_key);
-            o_default_bounds_.second--;
-            for (auto &o_pair : o_default_index_) {
-                if (o_pair.second > u_existing) {
-                    o_pair.second--;
+            const std::size_t u_first = o_default_bounds_.first + 1;
+            std::size_t u_index = o_default_bounds_.second;
+            while (u_index > u_first) {
+                --u_index;
+                if (line_key(o_lines_[u_index]) == s_key) {
+                    o_lines_.erase(o_lines_.begin() + static_cast<long>(u_index));
                 }
             }
+            rebuild_default_index();
             return true;
         }
         if (o_lines_[u_existing] != s_new_line) {
