@@ -36,6 +36,8 @@ int main() {
           "50:application/x-custom-format:*.custom\n"
           "60:application/x-custom-format:*.CUSTOM2:cs\n"
           "-1:application/x-negative:*.neg\n"
+          "+50:application/x-plusweight:*.plus\n"
+          "-0:application/x-negzero:*.negzero\n"
           "101:application/x-highweight:*.high\n");
     write(s_second + "/globs2", "80:image/png:*.png\n50:image/jpeg:*.jpg\n");
     write(s_first + "/aliases",
@@ -116,6 +118,8 @@ int main() {
     EXPECT_TRUE(o_index.lookup_extension("notes.unknown").empty());
     EXPECT_TRUE(o_index.lookup_extension(".bashrc").empty());
     EXPECT_TRUE(o_index.lookup_extension("file.neg").empty());
+    EXPECT_TRUE(o_index.lookup_extension("file.plus").empty());
+    EXPECT_TRUE(o_index.lookup_extension("file.negzero").empty());
     EXPECT_TRUE(o_index.lookup_extension("file.high").empty());
     EXPECT_TRUE(std::find(o_index.extensions_for("application/x-compressed-tar").begin(),
                           o_index.extensions_for("application/x-compressed-tar").end(),

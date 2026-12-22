@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject non-digit glob weights.
 * [ ] count unreadable scan directories as errors.
 * [ ] skip empty XDG_CURRENT_DESKTOP segments.
 
 ## Recently Completed
+
+* [x] reject non-digit glob weights (2026-12-22):
+    * [x] require `globs2` weight fields to contain only digits before parsing;
+    * [x] test signed weights in the MIME index unit test.
 
 * [x] avoid localized desktop fallback in the C locale (2026-12-22):
     * [x] skip the arbitrary localized-key fallback when no locale candidates exist;

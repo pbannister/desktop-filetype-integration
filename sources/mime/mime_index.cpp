@@ -323,6 +323,14 @@ glob_rule_o type_index_c::parse_glob_line(const std::string &s_line, const std::
         return o_rule;
     }
     const std::string s_weight = s_line.substr(0, u_first);
+    if (s_weight.empty()) {
+        return o_rule;
+    }
+    for (const char c : s_weight) {
+        if (!std::isdigit(static_cast<unsigned char>(c))) {
+            return o_rule;
+        }
+    }
     try {
         std::size_t u_used = 0;
         o_rule.i_weight = std::stoi(s_weight, &u_used);
