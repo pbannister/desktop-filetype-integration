@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] reject ZIP members whose local header name differs from the central name.
 * [ ] handle backslash-CRLF continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] reject ZIP members whose local header name differs from the central name (2026-12-21):
+    * [x] bounds-check and compare the local header name with the central entry name before extracting;
+    * [x] test a mismatched local header name in the clue unit test.
 
 * [x] accept reversed title and href order in Debian homepage extraction (2026-12-21):
     * [x] add patterns matching the homepage title attribute before the href attribute;

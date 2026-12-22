@@ -224,7 +224,16 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
     }
     const std::uint16_t u_size_name = read_u16(s_data_, u_local + 26);
     const std::uint16_t u_size_extra = read_u16(s_data_, u_local + 28);
-    const std::size_t u_data = u_local + 30 + u_size_name + u_size_extra;
+    const std::size_t u_local_name = u_local + 30;
+    if (!range_ok(s_data_.size(), u_local_name, u_size_name)) {
+        s_error = "the local header name runs past the end of the file";
+        return false;
+    }
+    if (0 != s_data_.compare(u_local_name, u_size_name, o_entry.s_name)) {
+        s_error = "the local header name does not match the central directory";
+        return false;
+    }
+    const std::size_t u_data = u_local_name + u_size_name + u_size_extra;
     const std::size_t u_size_compressed = static_cast<std::size_t>(o_entry.u_size_compressed);
     if (!range_ok(s_data_.size(), u_data, u_size_compressed)) {
         s_error = "the member data runs past the end of the file";

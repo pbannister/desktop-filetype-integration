@@ -325,6 +325,17 @@ int main() {
                 o_bad_encrypted_zip.extract(*p_bad_encrypted_entry, s_bad_out, s_zip_error));
             EXPECT_CONTAINS(s_zip_error, "encrypted");
         }
+        std::string s_bad_local = s_good_zip;
+        s_bad_local[30] = 'b';
+        util::zip_archive_c o_bad_local_zip;
+        EXPECT_TRUE(o_bad_local_zip.load_bytes(s_bad_local, 10, s_zip_error));
+        const auto *p_bad_local_entry = o_bad_local_zip.find("a.txt");
+        EXPECT_TRUE(nullptr != p_bad_local_entry);
+        if (nullptr != p_bad_local_entry) {
+            std::string s_bad_out;
+            EXPECT_FALSE(o_bad_local_zip.extract(*p_bad_local_entry, s_bad_out, s_zip_error));
+            EXPECT_CONTAINS(s_zip_error, "local header name");
+        }
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");
