@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] report permission-denied paths distinctly in file identification.
 * [ ] verify ZIP local header sizes match the central directory.
 * [ ] report curl exit status when curl fails without a stderr message.
 
 ## Recently Completed
+
+* [x] report permission-denied paths distinctly in file identification (2026-12-21):
+    * [x] inspect the `lstat` error and report permission-denied paths as inaccessible instead of missing;
+    * [x] test an inaccessible directory path in the identifier unit test.
 
 * [x] skip `env -a` and `--argv0` arguments when finding desktop and shebang programs (2026-12-21):
     * [x] treat `-a` and `--argv0` as option arguments that consume the next token;

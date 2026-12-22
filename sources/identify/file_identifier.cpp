@@ -5,7 +5,9 @@
 #include "util/text.h"
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
+#include <cstring>
 #include <map>
 #include <set>
 #include <sys/stat.h>
@@ -258,7 +260,9 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
     const std::string s_target = util::expand_user(s_path);
     o_id.s_path = s_target;
     struct stat o_lstat;
+    errno = 0;
     const bool b_exists = 0 == ::lstat(s_target.c_str(), &o_lstat);
+    const int i_lstat_error = b_exists ? 0 : errno;
     bool b_is_symlink = false;
     bool b_broken_symlink = false;
     bool b_is_directory = false;
@@ -283,16 +287,19 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
         i_size = static_cast<long long>(o_followed.st_size);
     }
     if (!b_exists) {
+        const bool b_denied = (EACCES == i_lstat_error || EPERM == i_lstat_error);
         o_id.s_mime = "application/x-missing-file";
-        o_id.s_description = "Missing file";
+        o_id.s_description = b_denied ? "Inaccessible file" : "Missing file";
         o_id.s_category = "unknown";
         o_id.s_category_label = mime::category_label("unknown");
         o_id.s_source = "filesystem";
         o_id.d_confidence = 1.0;
-        o_id.o_magic.s_error = "path does not exist";
+        o_id.o_magic.s_error = b_denied ? "permission denied" : "path does not exist";
         o_id.b_exists = false;
         o_id.s_generic_icon = "text-x-generic";
-        o_id.o_reasons.push_back("The path does not exist on this machine.");
+        o_id.o_reasons.push_back(
+            b_denied ? "The path cannot be accessed: permission denied."
+                     : "The path does not exist on this machine.");
         return o_id;
     }
     if (b_broken_symlink) {

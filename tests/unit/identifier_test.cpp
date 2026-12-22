@@ -166,6 +166,28 @@ int main() {
         EXPECT_TRUE(b_reason);
         ::unlink(s_link.c_str());
     }
+    if (0 != ::geteuid()) {
+        const std::string s_denied_dir =
+            filetype_test::temp_root() + "/filetype-denied-dir";
+        const std::string s_denied_path = s_denied_dir + "/file.txt";
+        if (0 == ::mkdir(s_denied_dir.c_str(), 0700) &&
+            0 == ::chmod(s_denied_dir.c_str(), 0000)) {
+            const identify::identification_o o_denied =
+                identify::identify(s_denied_path, o_index);
+            EXPECT_EQ(0, ::chmod(s_denied_dir.c_str(), 0700));
+            ::rmdir(s_denied_dir.c_str());
+            EXPECT_FALSE(o_denied.b_exists);
+            EXPECT_EQ(std::string("Inaccessible file"), o_denied.s_description);
+            bool b_denied_reason = false;
+            for (const std::string &s_reason : o_denied.o_reasons) {
+                if (std::string::npos != s_reason.find("permission denied")) {
+                    b_denied_reason = true;
+                }
+            }
+            EXPECT_TRUE(b_denied_reason);
+        }
+    }
+
     // Special files are reported without probing their contents.
     const std::string s_fifo = filetype_test::temp_root() + "/filetype-fifo-test";
     ::unlink(s_fifo.c_str());
