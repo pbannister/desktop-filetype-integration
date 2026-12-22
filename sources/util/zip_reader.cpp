@@ -248,6 +248,11 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
         return false;
     }
     if (0 == (o_entry.u_flags & 0x8)) {
+        const std::uint32_t u_local_crc = read_u32(s_data_, u_local + 14);
+        if (u_local_crc != o_entry.u_crc32) {
+            s_error = "the local header checksum does not match the central directory";
+            return false;
+        }
         const std::uint32_t u_local_compressed = read_u32(s_data_, u_local + 18);
         const std::uint32_t u_local_uncompressed = read_u32(s_data_, u_local + 22);
         if (u_local_compressed != o_entry.u_size_compressed ||

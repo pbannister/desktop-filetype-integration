@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] verify ZIP local header checksums match the central directory.
-
 ## Recently Completed
+
+* [x] verify ZIP local header checksums match the central directory (2026-12-22):
+    * [x] compare the local header CRC with the central entry unless a data descriptor is used;
+    * [x] test a mismatched local header checksum in the clue unit test.
 
 * [x] reject malformed bracketed hosts in About URLs (2026-12-22):
     * [x] clear the parsed host when a bracketed host is unclosed, empty, or has trailing non-port characters;
