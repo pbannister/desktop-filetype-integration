@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] fall back to `xdg-open` when Nautilus cannot start.
 * [ ] avoid classifying `github.com.evil.example` as a repository host.
 * [ ] ignore curl stderr warnings when curl exits successfully.
 * [ ] recognize dash-style open TODO bullets in `status.sh`.
 
 ## Recently Completed
+
+* [x] fall back to `xdg-open` when Nautilus cannot start (2026-12-21):
+    * [x] try `xdg-open` when spawning Nautilus fails, preserving the Nautilus error only when no fallback exists;
+    * [x] test a broken Nautilus with a working `xdg-open` in the desktop integration unit test.
 
 * [x] handle repository paths with spaces in `site-condense` (2026-12-21):
     * [x] read sorted markdown file lists with newline-only splitting in the tree publishers;

@@ -224,6 +224,7 @@ launch_result_o reveal_in_file_manager(const std::string &s_path, bool b_dry_run
     const bool b_is_dir = util::path_is_dir(s_path);
     const std::string s_directory = b_is_dir ? s_absolute : util::dirname(s_absolute);
     const std::string s_nautilus = util::find_in_path("nautilus");
+    launch_result_o o_nautilus_failure;
     if (!s_nautilus.empty()) {
         const std::vector<std::string> o_command =
             b_is_dir ? std::vector<std::string>{s_nautilus, s_absolute}
@@ -235,7 +236,10 @@ launch_result_o reveal_in_file_manager(const std::string &s_path, bool b_dry_run
             o_result.s_method = "dry-run";
             return o_result;
         }
-        return spawn_result(o_command);
+        o_nautilus_failure = spawn_result(o_command);
+        if (o_nautilus_failure.b_ok) {
+            return o_nautilus_failure;
+        }
     }
     const std::string s_xdg = util::find_in_path("xdg-open");
     if (!s_xdg.empty()) {
@@ -247,6 +251,9 @@ launch_result_o reveal_in_file_manager(const std::string &s_path, bool b_dry_run
             return o_result;
         }
         return spawn_result({s_xdg, s_directory});
+    }
+    if (!o_nautilus_failure.s_message.empty()) {
+        return o_nautilus_failure;
     }
     o_result.s_message = "No file manager launcher was found.";
     return o_result;

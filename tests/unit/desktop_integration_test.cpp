@@ -53,6 +53,20 @@ int main() {
         EXPECT_TRUE(util::path_is_absolute(o_reveal.o_command[2]));
         EXPECT_TRUE(util::ends_with(o_reveal.o_command[2], "/sub/file.txt"));
     }
+    util::write_text_atomic(s_launch_bin + "/nautilus", "#!/nonexistent\n", 0755);
+    util::write_text_atomic(s_launch_bin + "/xdg-open", "#!/bin/sh\nexit 0\n", 0755);
+    ::setenv("PATH", (s_launch_bin + ":" + s_old_path).c_str(), 1);
+    const launch::launch_result_o o_reveal_fallback =
+        launch::reveal_in_file_manager("sub/file.txt", false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_reveal_fallback.b_ok);
+    if (!o_reveal_fallback.o_command.empty()) {
+        EXPECT_TRUE(util::ends_with(o_reveal_fallback.o_command[0], "/xdg-open"));
+    }
 
     // Fixings for the sandbox desktop.
     util::write_text_atomic(
