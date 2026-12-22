@@ -355,6 +355,18 @@ int main() {
                 o_bad_local_sizes_zip.extract(*p_bad_local_sizes_entry, s_bad_out, s_zip_error));
             EXPECT_CONTAINS(s_zip_error, "local header sizes");
         }
+        std::string s_bad_local_method = s_good_zip;
+        put_u16(s_bad_local_method, 8, 8);
+        util::zip_archive_c o_bad_local_method_zip;
+        EXPECT_TRUE(o_bad_local_method_zip.load_bytes(s_bad_local_method, 10, s_zip_error));
+        const auto *p_bad_local_method_entry = o_bad_local_method_zip.find("a.txt");
+        EXPECT_TRUE(nullptr != p_bad_local_method_entry);
+        if (nullptr != p_bad_local_method_entry) {
+            std::string s_bad_out;
+            EXPECT_FALSE(o_bad_local_method_zip.extract(*p_bad_local_method_entry, s_bad_out,
+                                                        s_zip_error));
+            EXPECT_CONTAINS(s_zip_error, "local header compression method");
+        }
     }
     EXPECT_FALSE(o_zip.load_file_bounded(s_base + "/book", 1, 10, s_zip_error));
     EXPECT_CONTAINS(s_zip_error, "too large");

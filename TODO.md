@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] verify ZIP local header compression method matches the central directory.
 * [ ] use unique temporary names in atomic writes.
 
 ## Recently Completed
+
+* [x] verify ZIP local header compression method matches the central directory (2026-12-21):
+    * [x] compare the local header method with the central entry before extracting;
+    * [x] test a mismatched local compression method in the clue unit test.
 
 * [x] reject overflowing numeric XML character references (2026-12-21):
     * [x] check each numeric character reference digit against the code-point limit before multiplying;
