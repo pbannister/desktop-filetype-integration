@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] skip `env -a` and `--argv0` arguments when finding desktop and shebang programs.
 * [ ] report permission-denied paths distinctly in file identification.
 * [ ] verify ZIP local header sizes match the central directory.
 * [ ] report curl exit status when curl fails without a stderr message.
 
 ## Recently Completed
+
+* [x] skip `env -a` and `--argv0` arguments when finding desktop and shebang programs (2026-12-21):
+    * [x] treat `-a` and `--argv0` as option arguments that consume the next token;
+    * [x] test `env -a` and `--argv0=` command lines in the desktop application and clue unit tests.
 
 * [x] preserve an existing file mode when writing atomically with the default mode (2026-12-21):
     * [x] reuse the existing target mode when `write_text_atomic` is called with its default 0644 mode;

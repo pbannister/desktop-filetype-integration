@@ -429,7 +429,8 @@ std::string executable_from_command(const std::string &s_command) {
             continue;
         }
         if (b_in_env) {
-            if ("-u" == s_part || "--unset" == s_part || "-C" == s_part || "--chdir" == s_part) {
+            if ("-u" == s_part || "--unset" == s_part || "-C" == s_part || "--chdir" == s_part ||
+                "-a" == s_part || "--argv0" == s_part) {
                 b_skip_next = true;
                 continue;
             }

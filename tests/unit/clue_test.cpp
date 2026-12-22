@@ -175,6 +175,9 @@ int main() {
         write("env-attached-split", "#!/usr/bin/env -S'python3 -u'\n"), "text/plain", "");
     EXPECT_TRUE(1u == o_env_attached_split.size() &&
                 "shebang:python" == o_env_attached_split[0].token());
+    const auto o_env_argv0 = clues::collect_clues(
+        write("env-argv0-py", "#!/usr/bin/env -a fake python3\n"), "text/plain", "");
+    EXPECT_TRUE(1u == o_env_argv0.size() && "shebang:python" == o_env_argv0[0].token());
 
     // Signature clue.
     std::string s_elf = "\x7f" "ELF";

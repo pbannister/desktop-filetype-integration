@@ -264,7 +264,7 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
                 continue;
             }
             if ("-u" == s_token || "--unset" == s_token || "-C" == s_token ||
-                "--chdir" == s_token) {
+                "--chdir" == s_token || "-a" == s_token || "--argv0" == s_token) {
                 b_skip_next = true;
                 continue;
             }
