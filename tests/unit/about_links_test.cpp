@@ -284,6 +284,19 @@ int main() {
     }
     EXPECT_FALSE(o_exit.b_ok);
     EXPECT_CONTAINS(o_exit.s_error, "curl exited 7");
+    util::write_text_atomic(
+        s_fakebin + "/curl",
+        "#!/bin/sh\necho 'warning' >&2\nprintf '200'\n", 0755);
+    ::setenv("PATH", s_fakebin.c_str(), 1);
+    const about::probe_result_o o_warning =
+        about::probe_url("https://example.test/warning", 1.0, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_TRUE(o_warning.b_ok);
+    EXPECT_EQ(200, o_warning.i_status);
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));

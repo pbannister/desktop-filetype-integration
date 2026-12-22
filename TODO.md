@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] ignore curl stderr warnings when curl exits successfully.
 * [ ] recognize dash-style open TODO bullets in `status.sh`.
 
 ## Recently Completed
+
+* [x] ignore curl stderr warnings when curl exits successfully (2026-12-21):
+    * [x] only treat stderr as an error when curl fails to start or exits non-zero;
+    * [x] test a successful curl response with a stderr warning in the About links unit test.
 
 * [x] avoid classifying `github.com.evil.example` as a repository host (2026-12-21):
     * [x] require exact forge domains or a non-`gitlab.com.` `gitlab.` prefix instead of broad forge-prefix checks;
