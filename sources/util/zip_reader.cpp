@@ -233,6 +233,15 @@ bool zip_archive_c::extract(const zip_entry_o &o_entry, std::string &s_out,
         s_error = "the local header name does not match the central directory";
         return false;
     }
+    if (0 == (o_entry.u_flags & 0x8)) {
+        const std::uint32_t u_local_compressed = read_u32(s_data_, u_local + 18);
+        const std::uint32_t u_local_uncompressed = read_u32(s_data_, u_local + 22);
+        if (u_local_compressed != o_entry.u_size_compressed ||
+            u_local_uncompressed != o_entry.u_size_uncompressed) {
+            s_error = "the local header sizes do not match the central directory";
+            return false;
+        }
+    }
     const std::size_t u_data = u_local_name + u_size_name + u_size_extra;
     const std::size_t u_size_compressed = static_cast<std::size_t>(o_entry.u_size_compressed);
     if (!range_ok(s_data_.size(), u_data, u_size_compressed)) {

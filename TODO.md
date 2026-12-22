@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] verify ZIP local header sizes match the central directory.
 * [ ] report curl exit status when curl fails without a stderr message.
 
 ## Recently Completed
+
+* [x] verify ZIP local header sizes match the central directory (2026-12-21):
+    * [x] compare local compressed and uncompressed sizes with the central entry unless a data descriptor is used;
+    * [x] test a mismatched local header size in the clue unit test.
 
 * [x] report permission-denied paths distinctly in file identification (2026-12-21):
     * [x] inspect the `lstat` error and report permission-denied paths as inaccessible instead of missing;
