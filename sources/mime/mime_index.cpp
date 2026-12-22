@@ -325,7 +325,7 @@ glob_rule_o type_index_c::parse_glob_line(const std::string &s_line, const std::
     try {
         std::size_t u_used = 0;
         o_rule.i_weight = std::stoi(s_weight, &u_used);
-        if (u_used != s_weight.size()) {
+        if (u_used != s_weight.size() || 0 > o_rule.i_weight || 100 < o_rule.i_weight) {
             return o_rule;
         }
     } catch (...) {

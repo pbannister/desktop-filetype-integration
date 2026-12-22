@@ -31,7 +31,9 @@ int main() {
           "50:application/x-compressed-tar:*.tar.gz\n"
           "50:application/gzip:*.gz\n"
           "50:application/x-custom-format:*.custom\n"
-          "60:application/x-custom-format:*.CUSTOM2:cs\n");
+          "60:application/x-custom-format:*.CUSTOM2:cs\n"
+          "-1:application/x-negative:*.neg\n"
+          "101:application/x-highweight:*.high\n");
     write(s_second + "/globs2", "80:image/png:*.png\n50:image/jpeg:*.jpg\n");
     write(s_first + "/aliases",
           "text/x-php application/x-php\napplication/x-pdf application/pdf\n");
@@ -110,6 +112,8 @@ int main() {
     EXPECT_EQ(std::string("application/gzip"), o_index.lookup_extension("archive.gz")[0].s_mime);
     EXPECT_TRUE(o_index.lookup_extension("notes.unknown").empty());
     EXPECT_TRUE(o_index.lookup_extension(".bashrc").empty());
+    EXPECT_TRUE(o_index.lookup_extension("file.neg").empty());
+    EXPECT_TRUE(o_index.lookup_extension("file.high").empty());
     EXPECT_TRUE(std::find(o_index.extensions_for("application/x-compressed-tar").begin(),
                           o_index.extensions_for("application/x-compressed-tar").end(),
                           "tar.gz") != o_index.extensions_for("application/x-compressed-tar").end());
