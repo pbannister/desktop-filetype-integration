@@ -58,7 +58,8 @@ std::vector<std::string> locale_candidates() {
 
 std::string localized(const std::map<std::string, std::string> &o_values,
                       const std::string &s_key) {
-    for (const std::string &s_candidate : locale_candidates()) {
+    const std::vector<std::string> o_candidates = locale_candidates();
+    for (const std::string &s_candidate : o_candidates) {
         auto o_value = o_values.find(s_key + "[" + s_candidate + "]");
         if (o_value != o_values.end()) {
             return o_value->second;
@@ -67,6 +68,9 @@ std::string localized(const std::map<std::string, std::string> &o_values,
     auto o_value = o_values.find(s_key);
     if (o_value != o_values.end()) {
         return o_value->second;
+    }
+    if (o_candidates.empty()) {
+        return "";
     }
     for (const auto &o_pair : o_values) {
         if (util::starts_with(o_pair.first, s_key + "[")) {

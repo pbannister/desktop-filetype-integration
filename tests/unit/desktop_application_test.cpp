@@ -337,6 +337,16 @@ int main() {
     EXPECT_TRUE(o_noexec.count("test-noexec.desktop") > 0 &&
                 !o_noexec.at("test-noexec.desktop").b_executable_available);
 
+    // The C locale does not fall back to an arbitrary translation.
+    const std::string s_localized_only_xdg = s_base + "/locale-only-xdg";
+    write_desktop(s_localized_only_xdg, "test-only-localized.desktop",
+                  "[Desktop Entry]\nType=Application\nName[fr]=Nom seulement\n"
+                  "Exec=/bin/true %f\n");
+    ::setenv("LC_ALL", "C", 1);
+    const auto o_only_localized_c = desktop::discover_desktop_entries(
+        {s_localized_only_xdg}, s_base + "/locale-only-home");
+    EXPECT_TRUE(o_only_localized_c.empty());
+
     // Localized desktop names and comments follow LC_ALL/LC_MESSAGES/LANG.
     const std::string s_locale_xdg = s_base + "/locale-xdg";
     util::write_text_atomic(

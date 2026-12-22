@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] avoid localized desktop fallback in the C locale.
 * [ ] reject non-digit glob weights.
 * [ ] count unreadable scan directories as errors.
 * [ ] skip empty XDG_CURRENT_DESKTOP segments.
 
 ## Recently Completed
+
+* [x] avoid localized desktop fallback in the C locale (2026-12-22):
+    * [x] skip the arbitrary localized-key fallback when no locale candidates exist;
+    * [x] test an entry with only a localized name under the C locale in the desktop application unit test.
 
 * [x] skip invalid URLs when collecting About candidates (2026-12-22):
     * [x] validate candidate URLs with the shared HTTP(S) URL check before adding them;
