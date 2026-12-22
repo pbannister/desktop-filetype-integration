@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] set the default icon name for chooser dialogs.
 * [ ] match installed applications by catalog ID in `open --app`.
 * [ ] trim catalog homepage and About URLs when loading.
 * [ ] note a missing handler icon in handler status.
 * [ ] skip the About GET retry after a transport failure.
 
 ## Recently Completed
+
+* [x] set the default icon name for chooser dialogs (2026-12-21):
+    * [x] set `filetype-chooser` as the GTK default icon name and check it in the self-test;
+    * [x] verify the chooser self-test through the GTK chooser test.
 
 * [x] use a workspace-relative CMake source path in VS Code settings (2026-12-21):
     * [x] replace the absolute home path with `${workspaceFolder}/sources` in the committed VS Code configuration.

@@ -1244,8 +1244,11 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
     gtk_widget_add_controller(p_window, p_key_controller);
     if (b_self_test) {
         const gchar *s_icon_name = gtk_window_get_icon_name(GTK_WINDOW(p_window));
+        const gchar *s_default_icon_name = gtk_window_get_default_icon_name();
         if (nullptr == s_icon_name ||
-            0 != g_strcmp0(s_icon_name, paths::HANDLER_ICON_NAME)) {
+            0 != g_strcmp0(s_icon_name, paths::HANDLER_ICON_NAME) ||
+            nullptr == s_default_icon_name ||
+            0 != g_strcmp0(s_default_icon_name, paths::HANDLER_ICON_NAME)) {
             std::cerr << "filetype: chooser window has no icon\n";
         } else {
             std::cerr << "filetype: chooser window built\n";
@@ -1274,6 +1277,7 @@ int gtk_chooser_run(const std::string &s_path, bool b_self_test) {
         std::cerr << "the graphical chooser is unavailable: cannot open a display\n";
         return 1;
     }
+    gtk_window_set_default_icon_name(paths::HANDLER_ICON_NAME);
     auto p_state = std::make_shared<chooser_state_o>();
     p_state->o_index = mime::type_index_c::load();
     p_state->p_installed = std::make_unique<desktop::application_index_c>(p_state->o_index);
