@@ -177,6 +177,12 @@ int main() {
     const integration::handler_status_o o_status = integration::handler_status(o_index, o_apps);
     EXPECT_TRUE(o_status.b_installed && o_status.b_desktop_entry_present && o_status.b_icon_present);
     EXPECT_TRUE(o_status.i_defaults_owned >= 3);
+    EXPECT_EQ(0, ::unlink(paths::handler_icon_path().c_str()));
+    const integration::handler_status_o o_missing_icon_status =
+        integration::handler_status(o_index, o_apps);
+    EXPECT_TRUE(o_missing_icon_status.b_installed);
+    EXPECT_FALSE(o_missing_icon_status.b_icon_present);
+    EXPECT_CONTAINS(util::join(o_missing_icon_status.o_notes, "|"), "icon is missing");
 
     // A choice the user makes after installing survives uninstall.
     std::string s_modified = util::read_text_file(paths::writable_mimeapps_path(), b_has_custom);

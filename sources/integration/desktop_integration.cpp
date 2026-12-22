@@ -1009,6 +1009,9 @@ handler_status_o handler_status(const mime::type_index_c &o_index,
     } else if (!util::path_is_file(s_desktop_path)) {
         o_status.o_notes.push_back(
             "A manifest exists, but the desktop entry is gone; run handler install again.");
+    } else if (!util::path_is_file(s_icon_path)) {
+        o_status.o_notes.push_back(
+            "The handler icon is missing; run handler install again.");
     }
     if (!b_nautilus) {
         o_status.o_notes.push_back(

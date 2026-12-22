@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] note a missing handler icon in handler status.
 * [ ] skip the About GET retry after a transport failure.
 
 ## Recently Completed
+
+* [x] note a missing handler icon in handler status (2026-12-21):
+    * [x] add a status note when the manifest and desktop entry exist but the icon is gone;
+    * [x] test the missing-icon status note in the desktop integration unit test.
 
 * [x] trim catalog homepage and About URLs when loading (2026-12-21):
     * [x] trim homepage and About URL strings before validating and storing them;
