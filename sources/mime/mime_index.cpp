@@ -204,7 +204,8 @@ std::string normalize_mime(const std::string &s_value) {
 bool is_valid_mime(const std::string &s_value) {
     const std::string s_mime = normalize_mime(s_value);
     const std::size_t u_slash = s_mime.find('/');
-    if (std::string::npos == u_slash || 0 == u_slash || s_mime.size() - 1 == u_slash) {
+    if (std::string::npos == u_slash || 0 == u_slash || s_mime.size() - 1 == u_slash ||
+        std::string::npos != s_mime.find('/', u_slash + 1)) {
         return false;
     }
     for (const char c : s_mime) {

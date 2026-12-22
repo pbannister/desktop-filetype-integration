@@ -24,6 +24,9 @@ void write(const std::string &s_path, const std::string &s_text) {
 int main() {
     const std::string s_base = make_temp_directory();
     EXPECT_FALSE(s_base.empty());
+    EXPECT_TRUE(is_valid_mime("application/pdf"));
+    EXPECT_FALSE(is_valid_mime("application//pdf"));
+    EXPECT_FALSE(is_valid_mime("application/vnd/pdf"));
     const std::string s_first = s_base + "/first";
     const std::string s_second = s_base + "/second";
     write(s_first + "/globs2",

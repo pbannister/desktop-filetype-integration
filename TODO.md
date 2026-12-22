@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] reject MIME types with more than one slash or empty segments.
 * [ ] reject catalog HTTP URLs with no host.
 * [ ] reject overflowing numeric XML character references.
 * [ ] verify ZIP local header compression method matches the central directory.
 * [ ] use unique temporary names in atomic writes.
 
 ## Recently Completed
+
+* [x] reject MIME types with more than one slash or empty segments (2026-12-21):
+    * [x] require exactly one slash in `is_valid_mime` so empty or extra segments are rejected;
+    * [x] test multiple-slash and multi-segment MIME values in the MIME index unit test.
 
 * [x] recognize dash-style open TODO bullets in `status.sh` (2026-12-21):
     * [x] match `*` and `-` open bullets with optional indentation in the next-item query;
