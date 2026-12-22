@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <pwd.h>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 
 using namespace filetype;
@@ -29,6 +30,13 @@ int main() {
     EXPECT_TRUE(util::write_text_atomic(s_target, ""));
     EXPECT_EQ(std::string(""), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);
+    const std::string s_mode_target = s_directory + "/mode.txt";
+    EXPECT_TRUE(util::write_text_atomic(s_mode_target, "first"));
+    EXPECT_EQ(0, ::chmod(s_mode_target.c_str(), 0600));
+    EXPECT_TRUE(util::write_text_atomic(s_mode_target, "second"));
+    struct stat o_mode_status;
+    EXPECT_EQ(0, ::stat(s_mode_target.c_str(), &o_mode_status));
+    EXPECT_EQ(0600, static_cast<int>(o_mode_status.st_mode & 0777));
     bool b_read_ok = true;
     EXPECT_EQ(std::string(""), util::read_text_file(s_directory, b_read_ok));
     EXPECT_FALSE(b_read_ok);

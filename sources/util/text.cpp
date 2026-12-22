@@ -311,8 +311,15 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
     create_parent_directories(s_path);
     const std::string s_temporary =
         dirname(s_path) + "/." + basename(s_path) + ".tmp-" + std::to_string(::getpid());
+    mode_t u_open_mode = static_cast<mode_t>(u_mode);
+    if (0644 == u_mode) {
+        struct stat o_status;
+        if (0 == ::stat(s_path.c_str(), &o_status)) {
+            u_open_mode = o_status.st_mode & 0777;
+        }
+    }
     const int i_fd =
-        ::open(s_temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, u_mode);
+        ::open(s_temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, u_open_mode);
     if (0 > i_fd) {
         return false;
     }
@@ -335,7 +342,7 @@ bool write_text_atomic(const std::string &s_path, const std::string &s_text,
         }
         u_written += static_cast<std::size_t>(i_count);
     }
-    bool b_ok = 0 == ::fchmod(i_fd, static_cast<mode_t>(u_mode));
+    bool b_ok = 0 == ::fchmod(i_fd, u_open_mode);
     if (0 != ::close(i_fd)) {
         b_ok = false;
     }

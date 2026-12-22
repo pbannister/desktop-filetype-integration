@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] preserve an existing file mode when writing atomically with the default mode.
 * [ ] skip `env -a` and `--argv0` arguments when finding desktop and shebang programs.
 * [ ] report permission-denied paths distinctly in file identification.
 * [ ] verify ZIP local header sizes match the central directory.
 * [ ] report curl exit status when curl fails without a stderr message.
 
 ## Recently Completed
+
+* [x] preserve an existing file mode when writing atomically with the default mode (2026-12-21):
+    * [x] reuse the existing target mode when `write_text_atomic` is called with its default 0644 mode;
+    * [x] test a 0600 target keeps its mode after an atomic overwrite in the text utility test.
 
 * [x] count non-regular scan roots as skipped (2026-12-21):
     * [x] increment the skipped count when a scan root is neither a regular file nor a directory;
