@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] accept reversed title and href order in Debian homepage extraction.
 * [ ] reject ZIP members whose local header name differs from the central name.
 * [ ] handle backslash-CRLF continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] accept reversed title and href order in Debian homepage extraction (2026-12-21):
+    * [x] add patterns matching the homepage title attribute before the href attribute;
+    * [x] test reversed attribute order in the About links unit test.
 
 * [x] handle repository paths with spaces in the test runner (2026-12-21):
     * [x] iterate the newline-separated test list with newline-only word splitting;

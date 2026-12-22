@@ -70,8 +70,10 @@ std::string extract_debian_homepage(const std::string &s_html) {
     }
     for (const char *s_pattern :
          {"href=\"(https?://[^\"]+)\"[^>]*title=\"upstream web homepage\"",
+          "title=\"upstream web homepage\"[^>]*href=\"(https?://[^\"]+)\"",
           "href=\"(https?://[^\"]+)\"[^>]*>homepage</a>",
           "href='(https?://[^']+)'[^>]*title='upstream web homepage'",
+          "title='upstream web homepage'[^>]*href='(https?://[^']+)'",
           "href='(https?://[^']+)'[^>]*>homepage</a>"}) {
         std::string s_candidate = find_first_match(s_html, s_pattern);
         if (!s_candidate.empty() &&
