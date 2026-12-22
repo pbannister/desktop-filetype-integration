@@ -312,7 +312,7 @@ private:
         char *p_end = nullptr;
         errno = 0;
         const double d_value = std::strtod(s_number.c_str(), &p_end);
-        if (nullptr == p_end || '\0' != *p_end || !std::isfinite(d_value)) {
+        if (nullptr == p_end || '\0' != *p_end || !std::isfinite(d_value) || ERANGE == errno) {
             return fail("number out of range");
         }
         o_value = value_c::make_number(d_value);

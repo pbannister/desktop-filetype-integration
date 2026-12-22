@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject underflowed JSON numbers.
 * [ ] keep trying text editors when the first installed text handler fails to launch.
 * [ ] trim catalog desktop IDs and reject empty ones.
 
 ## Recently Completed
+
+* [x] reject underflowed JSON numbers (2026-12-21):
+    * [x] reject a parsed number when `strtod` reports `ERANGE`;
+    * [x] test an underflowing exponent in the JSON unit test.
 
 * [x] end CLI tables with a newline (2026-12-21):
     * [x] append a newline in `table_text` and adjust callers that added their own separator;
