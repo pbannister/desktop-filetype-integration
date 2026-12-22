@@ -85,7 +85,26 @@ bool is_http_url(const std::string &s_url) {
         }
     }
     const std::size_t u_end = s_rest.find_first_of("/?#");
-    const std::string s_host = (std::string::npos == u_end) ? s_rest : s_rest.substr(0, u_end);
+    const std::string s_authority = (std::string::npos == u_end) ? s_rest : s_rest.substr(0, u_end);
+    std::string s_host_part = s_authority;
+    const std::size_t u_at = s_host_part.rfind('@');
+    if (std::string::npos != u_at) {
+        s_host_part = s_host_part.substr(u_at + 1);
+    }
+    std::string s_host;
+    if (!s_host_part.empty() && '[' == s_host_part[0]) {
+        const std::size_t u_close = s_host_part.find(']');
+        if (std::string::npos == u_close || 1 == u_close) {
+            return false;
+        }
+        if (u_close + 1 < s_host_part.size() && ':' != s_host_part[u_close + 1]) {
+            return false;
+        }
+        s_host = s_host_part.substr(0, u_close + 1);
+    } else {
+        const std::size_t u_colon = s_host_part.find(':');
+        s_host = (std::string::npos == u_colon) ? s_host_part : s_host_part.substr(0, u_colon);
+    }
     return !s_host.empty();
 }
 

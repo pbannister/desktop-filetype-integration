@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] require a real host in catalog HTTP URLs.
-
 ## Recently Completed
+
+* [x] require a real host in catalog HTTP URLs (2026-12-22):
+    * [x] strip userinfo and parse bracketed or plain hosts so authority-only and port-only URLs are rejected;
+    * [x] test userinfo-only, port-only, and valid IPv6 authorities in the catalog unit test.
 
 * [x] verify ZIP local header flags match the central directory (2026-12-22):
     * [x] compare the local header general-purpose flags with the central entry before extracting;

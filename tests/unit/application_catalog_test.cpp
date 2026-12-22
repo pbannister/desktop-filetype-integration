@@ -267,6 +267,29 @@ int main() {
     const std::string s_hostless_errors = util::join(o_hostless_urls.validate(), "|");
     EXPECT_CONTAINS(s_hostless_errors, "homepage");
     EXPECT_CONTAINS(s_hostless_errors, "install.url");
+    const catalog::application_catalog_c o_bad_authority_urls = parse_catalog(R"({
+      "schema": 1, "applications": [
+        {"id":"userinfo.only","name":"Userinfo Only","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"homepage":"https://user@/path",
+         "install":{"apt":"x"}},
+        {"id":"port.only","name":"Port Only","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"install":{"url":"https://:8080/download"}}
+      ]
+    })");
+    const std::string s_bad_authority_errors = util::join(o_bad_authority_urls.validate(), "|");
+    EXPECT_CONTAINS(s_bad_authority_errors, "homepage");
+    EXPECT_CONTAINS(s_bad_authority_errors, "install.url");
+    const catalog::application_catalog_c o_ipv6_url = parse_catalog(R"({
+      "schema": 1, "applications": [
+        {"id":"ipv6.url","name":"IPv6 URL","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":1,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"homepage":"https://[::1]:8080/path",
+         "install":{"apt":"x"}}
+      ]
+    })");
+    EXPECT_TRUE(std::string::npos == util::join(o_ipv6_url.validate(), "|").find("homepage"));
 
     const char *s_fixtures = std::getenv("FILETYPE_FIXTURES");
     if (nullptr != s_fixtures) {
