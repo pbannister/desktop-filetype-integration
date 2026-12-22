@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] preserve an existing file mode when writing atomically with the default mode.
+* [ ] skip `env -a` and `--argv0` arguments when finding desktop and shebang programs.
+* [ ] report permission-denied paths distinctly in file identification.
+* [ ] verify ZIP local header sizes match the central directory.
+* [ ] report curl exit status when curl fails without a stderr message.
+
 ## Recently Completed
 
 * [x] count non-regular scan roots as skipped (2026-12-21):
