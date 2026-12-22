@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] escape quotes in generated site HTML.
-
 ## Recently Completed
+
+* [x] escape quotes in generated site HTML (2026-12-21):
+    * [x] escape double and single quotes in the shell and awk HTML escaping helpers;
+    * [x] test quotes in a document heading and an open TODO item through the condenser test.
 
 * [x] preserve locale modifiers when stripping codesets in desktop localization (2026-12-21):
     * [x] split the `@modifier` before removing the `.codeset` so modifier-qualified candidates survive;

@@ -30,6 +30,7 @@ mkdir -p "$DIRECTORY_TEST/scripts" "$DIRECTORY_TEST/site.in" \
     "$DIRECTORY_TEST/prompts" "$DIRECTORY_TEST/documents" "$DIRECTORY_TEST/records"
 cp "$REPOSITORY_ROOT/scripts/site-condense.sh" "$DIRECTORY_TEST/scripts/site-condense.sh"
 cp "$REPOSITORY_ROOT/site.in/template.html" "$DIRECTORY_TEST/site.in/template.html"
+printf '# A "quoted" heading\n\nBody.\n' > "$DIRECTORY_TEST/documents/quotes.md"
 
 cat > "$DIRECTORY_TEST/TODO.md" <<'FIXTURE'
 # TODO
@@ -42,7 +43,7 @@ cat > "$DIRECTORY_TEST/TODO.md" <<'FIXTURE'
     * [ ] nested item one.
     * [ ] nested item two,
           continued under itself.
-* [ ] last open item.
+* [ ] last open item with "quotes".
 
 ## Recently Completed
 
@@ -86,12 +87,16 @@ assert "nested item two, continued under itself" in body, \
 # completed items are summarised, not listed
 assert re.search(r"[0-9]+ open item\(s\), 2 completed", body), "the counts are wrong"
 assert "a completed item that must not be listed" not in body, "a completed item was listed"
+assert "&quot;quotes&quot;" in body, "quotes in an open item were not escaped"
 
 # every open item appears exactly once
 for text_item in ("first open item", "parent item", "nested item one",
                   "nested item two", "last open item"):
     assert 1 == body.count(text_item), f"{text_item} appears {body.count(text_item)} times"
 PYTHON_CHECK
+
+grep -F 'A &quot;quoted&quot; heading' "$DIRECTORY_TEST/site.out/documents.html" >/dev/null \
+    || fail 'quotes in a document heading were not escaped'
 
 DIRECTORY_SPACE="$DIRECTORY_TEST/space repo"
 mkdir -p "$DIRECTORY_SPACE/scripts" "$DIRECTORY_SPACE/site.in" "$DIRECTORY_SPACE/documents"

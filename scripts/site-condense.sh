@@ -36,7 +36,7 @@ mkdir -p "$DIRECTORY_OUTPUT"
 
 # html_escape: escape & < > for safe inclusion in HTML text.
 html_escape() {
-    sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'
+    sed "s/&/\\&amp;/g; s/</\\&lt;/g; s/>/\\&gt;/g; s/\"/\\&quot;/g; s/'/\\&#39;/g"
 }
 
 # page: wrap the given content file in the site template.
@@ -257,6 +257,8 @@ if [ -f "$FILE_TODO" ]; then
             gsub(/&/, "\\&amp;", text)
             gsub(/</, "\\&lt;", text)
             gsub(/>/, "\\&gt;", text)
+            gsub(/"/, "\\&quot;", text)
+            gsub(/\047/, "\\&#39;", text)
             return text
         }
         function item_body(text) {
