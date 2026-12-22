@@ -66,12 +66,17 @@ int main() {
     const auto o_trimmed_catalog = parse_catalog(R"({"schema": 1, "applications": [
         {"id":"trim.app","name":"Trim","purpose":"Views example files.","kind":"gui",
          "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
-         "handles":{"categories":["text"]},"install":{"apt":"  trim-package  "}}
+         "handles":{"categories":["text"]},"install":{"apt":"  trim-package  "},
+         "homepage":"  https://example.org/trim  ",
+         "about":["  https://example.org/about  "]}
     ]})");
     const auto p_trimmed = o_trimmed_catalog.get("trim.app");
     EXPECT_TRUE(nullptr != p_trimmed);
     if (p_trimmed) {
         EXPECT_EQ(std::string("trim-package"), p_trimmed->o_install.at("apt"));
+        EXPECT_EQ(std::string("https://example.org/trim"), p_trimmed->s_homepage);
+        EXPECT_TRUE(1u == p_trimmed->o_about.size() &&
+                    "https://example.org/about" == p_trimmed->o_about[0]);
         const auto o_trimmed_commands = catalog::install_commands(*p_trimmed);
         EXPECT_TRUE(!o_trimmed_commands.empty());
         if (!o_trimmed_commands.empty()) {

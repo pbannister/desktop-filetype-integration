@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] trim catalog homepage and About URLs when loading.
 * [ ] note a missing handler icon in handler status.
 * [ ] skip the About GET retry after a transport failure.
 
 ## Recently Completed
+
+* [x] trim catalog homepage and About URLs when loading (2026-12-21):
+    * [x] trim homepage and About URL strings before validating and storing them;
+    * [x] test whitespace-padded homepage and About URLs in the application catalog unit test.
 
 * [x] match installed applications by catalog ID in `open --app` (2026-12-21):
     * [x] compare the requested app against the catalog ID of a matched installed application;

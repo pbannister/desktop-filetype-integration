@@ -201,7 +201,7 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
         if (!p_homepage->is_string()) {
             throw catalog_error_c(s_label + ": homepage must be a URL string");
         }
-        p_app->s_homepage = p_homepage->as_string();
+        p_app->s_homepage = util::trim(p_homepage->as_string());
     }
     const json::value_c *p_about = o_raw.member("about");
     if (nullptr != p_about) {
@@ -212,11 +212,12 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
             if (!o_item.is_string()) {
                 throw catalog_error_c(s_label + ": about must be a list of URL strings");
             }
-            if (!util::starts_with(o_item.as_string(), "http://") &&
-                !util::starts_with(o_item.as_string(), "https://")) {
+            const std::string s_url = util::trim(o_item.as_string());
+            if (!util::starts_with(s_url, "http://") &&
+                !util::starts_with(s_url, "https://")) {
                 throw catalog_error_c(s_label + ": about entries must be HTTP(S) URLs");
             }
-            p_app->o_about.push_back(o_item.as_string());
+            p_app->o_about.push_back(s_url);
         }
     }
     const json::value_c *p_desktop_ids = o_raw.member("desktop_ids");
