@@ -241,6 +241,19 @@ int main() {
     EXPECT_CONTAINS(s_errors, "homepage");
     EXPECT_CONTAINS(s_errors, "install.url");
     EXPECT_CONTAINS(s_errors, "duplicate desktop_id");
+    const catalog::application_catalog_c o_space_url = parse_catalog(R"({
+      "schema": 1, "applications": [
+        {"id":"space","name":"Space","purpose":"Views files.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
+         "handles":{"categories":["text"]},"homepage":"https://example.org/a b",
+         "install":{"apt":"x"}}
+      ]
+    })");
+    EXPECT_CONTAINS(util::join(o_space_url.validate(), "|"), "homepage");
+    expect_bad(R"({"schema":1,"applications":[{"id":"space.about","name":"Space",
+      "purpose":"Views files.","kind":"gui","maturity":"stable","popularity":1,
+      "usefulness":"general","roles":["view"],"handles":{"categories":["text"]},
+      "about":["https://example.org/a b"],"install":{"apt":"x"}}]})", "about");
 
     const char *s_fixtures = std::getenv("FILETYPE_FIXTURES");
     if (nullptr != s_fixtures) {

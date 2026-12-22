@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject whitespace or control characters in catalog URLs.
 * [ ] support attached `env -S` split strings.
 * [ ] count non-regular scan roots as skipped.
 
 ## Recently Completed
+
+* [x] reject whitespace or control characters in catalog URLs (2026-12-21):
+    * [x] share an HTTP(S) URL validator that rejects whitespace and control characters for homepage, About, and install URLs;
+    * [x] test whitespace in homepage and About URLs in the application catalog unit test.
 
 * [x] ignore a relative `HOME` in `expand_user` (2026-12-21):
     * [x] require `HOME` to be absolute before using it for tilde expansion, otherwise fall back to the password database;

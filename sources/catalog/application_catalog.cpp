@@ -69,6 +69,19 @@ const std::vector<std::string> &role_order() {
     return ORDER;
 }
 
+bool is_http_url(const std::string &s_url) {
+    if (!util::starts_with(s_url, "http://") && !util::starts_with(s_url, "https://")) {
+        return false;
+    }
+    for (const char c : s_url) {
+        const unsigned char u_byte = static_cast<unsigned char>(c);
+        if (0x20 >= u_byte || 0x7f == u_byte) {
+            return false;
+        }
+    }
+    return true;
+}
+
 std::string require_string(const json::value_c &o_raw, const std::string &s_key,
                            const std::string &s_label) {
     const json::value_c *p_value = o_raw.member(s_key);
@@ -213,8 +226,7 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
                 throw catalog_error_c(s_label + ": about must be a list of URL strings");
             }
             const std::string s_url = util::trim(o_item.as_string());
-            if (!util::starts_with(s_url, "http://") &&
-                !util::starts_with(s_url, "https://")) {
+            if (!is_http_url(s_url)) {
                 throw catalog_error_c(s_label + ": about entries must be HTTP(S) URLs");
             }
             p_app->o_about.push_back(s_url);
@@ -1133,17 +1145,14 @@ std::vector<std::string> application_catalog_c::validate() const {
                 }
             }
         }
-        if (!p_application->s_homepage.empty() &&
-            !util::starts_with(p_application->s_homepage, "http://") &&
-            !util::starts_with(p_application->s_homepage, "https://")) {
+        if (!p_application->s_homepage.empty() && !is_http_url(p_application->s_homepage)) {
             o_errors.push_back(p_application->s_id +
                                ": homepage must be an HTTP(S) URL: " +
                                p_application->s_homepage);
         }
         auto o_url = p_application->o_install.find("url");
         if (o_url != p_application->o_install.end() && !o_url->second.empty() &&
-            !util::starts_with(o_url->second, "http://") &&
-            !util::starts_with(o_url->second, "https://")) {
+            !is_http_url(o_url->second)) {
             o_errors.push_back(p_application->s_id +
                                ": install.url must be an HTTP(S) URL: " + o_url->second);
         }
