@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] handle repository paths with spaces in the test runner.
 * [ ] accept reversed title and href order in Debian homepage extraction.
 * [ ] reject ZIP members whose local header name differs from the central name.
 * [ ] handle backslash-CRLF continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] handle repository paths with spaces in the test runner (2026-12-21):
+    * [x] iterate the newline-separated test list with newline-only word splitting;
+    * [x] test the runner in a temporary repository path containing spaces.
 
 * [x] replace invalid UTF-8 with U+FFFD when serializing JSON strings (2026-12-21):
     * [x] validate multi-byte sequences during escaping and emit U+FFFD for malformed bytes;

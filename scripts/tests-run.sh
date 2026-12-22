@@ -36,6 +36,9 @@ LIST_TESTS=$(
 )
 
 status_run=0
+IFS_OLD=$IFS
+IFS='
+'
 for file_test in $LIST_TESTS; do
     name_test=$(basename "$file_test")
     echo "=== $name_test" | tee -a "$FILE_LOG"
@@ -60,6 +63,7 @@ for file_test in $LIST_TESTS; do
         status_run=1
     fi
 done
+IFS=$IFS_OLD
 
 # Working directories: tests.out/ may hold only one subdirectory per test, named
 # after that test (common.in/prompts/01-contract.md section 7).
