@@ -11,6 +11,8 @@
 namespace filetype::json {
 namespace {
 
+constexpr std::size_t MAX_NESTING_DEPTH = 256;
+
 const std::string &empty_string() {
     static const std::string s_empty;
     return s_empty;
@@ -66,16 +68,16 @@ public:
     reader_c(const std::string &s_text, std::string &s_error)
         : s_text_(s_text), s_error_(s_error) {}
 
-    bool read_value(value_c &o_value) {
+    bool read_value(value_c &o_value, std::size_t u_depth = 0) {
         skip_space();
         if (u_at_ >= s_text_.size()) {
             return fail("unexpected end of input");
         }
         switch (s_text_[u_at_]) {
             case '{':
-                return read_object(o_value);
+                return read_object(o_value, u_depth + 1);
             case '[':
-                return read_array(o_value);
+                return read_array(o_value, u_depth + 1);
             case '"': {
                 std::string s_text;
                 if (!read_string(s_text)) {
@@ -319,7 +321,10 @@ private:
         return true;
     }
 
-    bool read_array(value_c &o_value) {
+    bool read_array(value_c &o_value, std::size_t u_depth) {
+        if (u_depth > MAX_NESTING_DEPTH) {
+            return fail("nesting is too deep");
+        }
         ++u_at_;  // the opening bracket
         o_value = value_c::make_array();
         skip_space();
@@ -329,7 +334,7 @@ private:
         }
         for (;;) {
             value_c o_item;
-            if (!read_value(o_item)) {
+            if (!read_value(o_item, u_depth)) {
                 return false;
             }
             o_value.append_item(o_item);
@@ -349,7 +354,10 @@ private:
         }
     }
 
-    bool read_object(value_c &o_value) {
+    bool read_object(value_c &o_value, std::size_t u_depth) {
+        if (u_depth > MAX_NESTING_DEPTH) {
+            return fail("nesting is too deep");
+        }
         ++u_at_;  // the opening brace
         o_value = value_c::make_object();
         skip_space();
@@ -375,7 +383,7 @@ private:
             }
             ++u_at_;
             value_c o_member;
-            if (!read_value(o_member)) {
+            if (!read_value(o_member, u_depth)) {
                 return false;
             }
             o_value.set_member(s_key, o_member);

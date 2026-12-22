@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] limit JSON nesting depth.
 * [ ] reject ZIP central directories that overlap the end record.
 * [ ] preserve locale modifiers when stripping codesets in desktop localization.
 * [ ] escape quotes in generated site HTML.
 
 ## Recently Completed
+
+* [x] limit JSON nesting depth (2026-12-21):
+    * [x] track container depth in the JSON reader and reject documents nested deeper than 256 levels;
+    * [x] test deeply nested arrays in the JSON utility test.
 
 * [x] reject duplicate object keys in JSON parsing (2026-12-21):
     * [x] fail an object member when the key was already defined;
