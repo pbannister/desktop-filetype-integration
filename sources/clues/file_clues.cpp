@@ -279,6 +279,13 @@ clue_o shebang_clue(const std::string &s_path, const std::string &s_header) {
                 }
                 continue;
             }
+            if (util::starts_with(s_token, "-S") && 2 < s_token.size()) {
+                s_interpreter = first_command(s_token.substr(2));
+                if (!s_interpreter.empty()) {
+                    break;
+                }
+                continue;
+            }
             if ('-' == s_token[0] || is_env_assignment(s_token)) {
                 continue;
             }

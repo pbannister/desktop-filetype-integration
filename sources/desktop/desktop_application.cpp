@@ -421,6 +421,13 @@ std::string executable_from_command(const std::string &s_command) {
             }
             continue;
         }
+        if (b_in_env && util::starts_with(s_part, "-S") && 2 < s_part.size()) {
+            const std::string s_token = first_command_token(s_part.substr(2));
+            if (!s_token.empty()) {
+                return s_token;
+            }
+            continue;
+        }
         if (b_in_env) {
             if ("-u" == s_part || "--unset" == s_part || "-C" == s_part || "--chdir" == s_part) {
                 b_skip_next = true;

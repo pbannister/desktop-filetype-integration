@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] support attached `env -S` split strings.
 * [ ] count non-regular scan roots as skipped.
 
 ## Recently Completed
+
+* [x] support attached `env -S` split strings (2026-12-21):
+    * [x] parse `-S<command>` attached arguments in desktop Exec and shebang resolution;
+    * [x] test attached split strings in the desktop application and clue unit tests.
 
 * [x] reject whitespace or control characters in catalog URLs (2026-12-21):
     * [x] share an HTTP(S) URL validator that rejects whitespace and control characters for homepage, About, and install URLs;
