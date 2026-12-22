@@ -46,6 +46,16 @@ int main() {
     if (1u == o_continuation.size()) {
         EXPECT_EQ(std::string("ab"), o_continuation[0]);
     }
+    const std::vector<std::string> o_crlf = util::shell_split("a\\\r\nb");
+    EXPECT_EQ(1u, o_crlf.size());
+    if (1u == o_crlf.size()) {
+        EXPECT_EQ(std::string("ab"), o_crlf[0]);
+    }
+    const std::vector<std::string> o_quoted_crlf = util::shell_split("\"a\\\r\nb\"");
+    EXPECT_EQ(1u, o_quoted_crlf.size());
+    if (1u == o_quoted_crlf.size()) {
+        EXPECT_EQ(std::string("ab"), o_quoted_crlf[0]);
+    }
     EXPECT_EQ(5u, util::utf8_length("héllo"));
     EXPECT_EQ(1u, util::utf8_length("\xf0\x9f\x98\x80"));
     EXPECT_EQ(2u, util::utf8_length("\xff\xfe"));

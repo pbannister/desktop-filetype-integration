@@ -418,6 +418,11 @@ std::vector<std::string> shell_split(const std::string &s_text) {
                     ++u_at;
                     continue;
                 }
+                if ('\r' == c_next && u_at + 2 < s_text.size() &&
+                    '\n' == s_text[u_at + 2]) {
+                    u_at += 2;
+                    continue;
+                }
             }
             s_current.push_back(c);
             b_have = true;
@@ -430,6 +435,11 @@ std::vector<std::string> shell_split(const std::string &s_text) {
         }
         if ('\\' == c && u_at + 1 < s_text.size()) {
             ++u_at;
+            if ('\r' == s_text[u_at] && u_at + 1 < s_text.size() &&
+                '\n' == s_text[u_at + 1]) {
+                ++u_at;
+                continue;
+            }
             if ('\n' != s_text[u_at]) {
                 s_current.push_back(s_text[u_at]);
                 b_have = true;

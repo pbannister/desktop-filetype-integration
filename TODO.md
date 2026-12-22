@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] handle backslash-CRLF continuations in `shell_split`.
-
 ## Recently Completed
+
+* [x] handle backslash-CRLF continuations in `shell_split` (2026-12-21):
+    * [x] drop quoted and unquoted backslash-CR-LF pairs as line continuations;
+    * [x] test quoted and unquoted CRLF continuations in the text utility test.
 
 * [x] reject ZIP members whose local header name differs from the central name (2026-12-21):
     * [x] bounds-check and compare the local header name with the central entry name before extracting;
