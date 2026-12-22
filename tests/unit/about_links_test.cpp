@@ -246,6 +246,25 @@ int main() {
     }
     EXPECT_TRUE(s_dup_url.empty());
     EXPECT_EQ(1u, util::read_lines(s_dup_log).size());
+    const std::string s_transport_log = s_base + "/transport-calls.txt";
+    util::write_text_atomic(
+        s_fakebin + "/curl",
+        "#!/bin/sh\necho call >> \"$FILETYPE_FAKE_CURL_LOG\"\n"
+        "echo 'network failure' >&2\nexit 7\n",
+        0755);
+    util::write_text_atomic(s_transport_log, "");
+    ::setenv("FILETYPE_FAKE_CURL_LOG", s_transport_log.c_str(), 1);
+    ::setenv("PATH", s_fakebin.c_str(), 1);
+    const about::probe_result_o o_transport =
+        about::probe_url("https://example.test/transport", 1.0, false);
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+    EXPECT_FALSE(o_transport.b_ok);
+    EXPECT_CONTAINS(o_transport.s_error, "network failure");
+    EXPECT_EQ(1u, util::read_lines(s_transport_log).size());
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));

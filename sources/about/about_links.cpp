@@ -143,8 +143,8 @@ probe_result_o probe_internal(const std::string &s_url, double d_timeout) {
     std::string s_response = probe_via_curl(s_url, "HEAD", d_timeout);
     parse_response(s_response);
     bool b_ok = 200 <= i_status && 400 > i_status;
-    if (!b_ok && (0 == i_status || 400 == i_status || 403 == i_status || 405 == i_status ||
-                  501 == i_status)) {
+    if (!b_ok && (400 == i_status || 403 == i_status || 405 == i_status || 501 == i_status ||
+                  (0 == i_status && s_message.empty()))) {
         s_response = probe_via_curl(s_url, "GET", d_timeout);
         parse_response(s_response);
         b_ok = 200 <= i_status && 400 > i_status;

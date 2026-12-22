@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] skip the About GET retry after a transport failure.
-
 ## Recently Completed
+
+* [x] skip the About GET retry after a transport failure (2026-12-21):
+    * [x] retry with GET only for retryable HTTP statuses or a zero status without a transport error message;
+    * [x] test a failing fake curl is invoked once and its error is preserved in the About links unit test.
 
 * [x] note a missing handler icon in handler status (2026-12-21):
     * [x] add a status note when the manifest and desktop entry exist but the icon is gone;
