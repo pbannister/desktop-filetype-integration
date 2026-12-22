@@ -49,6 +49,10 @@ int main() {
     value_c o_precise_round;
     EXPECT_TRUE(value_c::parse(o_precise.to_text(), o_precise_round, s_error));
     EXPECT_EQ(0.123456789012345, o_precise_round.as_number());
+    const value_c o_bad_utf8 = value_c::make_string(std::string("a\xff") + "b");
+    value_c o_bad_utf8_round;
+    EXPECT_TRUE(value_c::parse(o_bad_utf8.to_text(), o_bad_utf8_round, s_error));
+    EXPECT_EQ(std::string("a\xef\xbf\xbd" "b"), o_bad_utf8_round.as_string());
     value_c o_huge;
     EXPECT_TRUE(value_c::parse("1e300", o_huge, s_error));
     EXPECT_EQ(42LL, o_huge.as_int(42));

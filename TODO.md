@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] replace invalid UTF-8 with U+FFFD when serializing JSON strings.
 * [ ] handle repository paths with spaces in the test runner.
 * [ ] accept reversed title and href order in Debian homepage extraction.
 * [ ] reject ZIP members whose local header name differs from the central name.
 * [ ] handle backslash-CRLF continuations in `shell_split`.
 
 ## Recently Completed
+
+* [x] replace invalid UTF-8 with U+FFFD when serializing JSON strings (2026-12-21):
+    * [x] validate multi-byte sequences during escaping and emit U+FFFD for malformed bytes;
+    * [x] test an invalid byte round-trips as the replacement character in the JSON unit test.
 
 * [x] skip the About GET retry after a transport failure (2026-12-21):
     * [x] retry with GET only for retryable HTTP statuses or a zero status without a transport error message;

@@ -399,8 +399,50 @@ private:
 
 void write_escaped(std::ostringstream &s_stream, const std::string &s_text) {
     s_stream << '"';
-    for (const char c_next : s_text) {
+    for (std::size_t u_at = 0; u_at < s_text.size(); ++u_at) {
+        const char c_next = s_text[u_at];
         const unsigned char u_next = static_cast<unsigned char>(c_next);
+        if (0x80 <= u_next) {
+            std::size_t u_length = 0;
+            std::uint32_t u_code = 0;
+            bool b_valid = false;
+            if (0xc2 <= u_next && 0xe0 > u_next) {
+                u_length = 2;
+                u_code = u_next & 0x1f;
+                b_valid = true;
+            } else if (0xe0 <= u_next && 0xf0 > u_next) {
+                u_length = 3;
+                u_code = u_next & 0x0f;
+                b_valid = true;
+            } else if (0xf0 <= u_next && 0xf5 > u_next) {
+                u_length = 4;
+                u_code = u_next & 0x07;
+                b_valid = true;
+            }
+            if (b_valid && u_at + u_length <= s_text.size()) {
+                for (std::size_t u_index = 1; u_index < u_length; ++u_index) {
+                    const unsigned char u_more =
+                        static_cast<unsigned char>(s_text[u_at + u_index]);
+                    if (0x80 != (u_more & 0xc0)) {
+                        b_valid = false;
+                        break;
+                    }
+                    u_code = (u_code << 6) | (u_more & 0x3f);
+                }
+            } else {
+                b_valid = false;
+            }
+            if (b_valid &&
+                !((3 == u_length && 0x800 > u_code) ||
+                  (4 == u_length && 0x10000 > u_code) ||
+                  (0xd800 <= u_code && 0xe000 > u_code) || 0x10ffff < u_code)) {
+                s_stream.write(s_text.data() + u_at, static_cast<std::streamsize>(u_length));
+                u_at += u_length - 1;
+            } else {
+                s_stream << "\xef\xbf\xbd";
+            }
+            continue;
+        }
         switch (c_next) {
             case '"':
                 s_stream << "\\\"";
