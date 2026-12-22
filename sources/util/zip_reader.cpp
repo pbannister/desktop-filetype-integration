@@ -160,6 +160,10 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
     }
     const std::size_t u_directory_end =
         static_cast<std::size_t>(u_offset_directory) + u_size_directory;
+    if (u_directory_end > u_end) {
+        s_error = "the central directory overlaps the end record";
+        return false;
+    }
     std::size_t u_at = u_offset_directory;
     for (std::uint16_t u_index = 0; u_index < u_count; ++u_index) {
         if (!range_ok(u_directory_end, u_at, 46) ||

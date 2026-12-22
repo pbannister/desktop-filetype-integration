@@ -262,6 +262,18 @@ int main() {
         s_data[u_at] = static_cast<char>(u_value & 0xff);
         s_data[u_at + 1] = static_cast<char>((u_value >> 8) & 0xff);
     };
+    auto get_u32 = [](const std::string &s_data, std::size_t u_at) {
+        return static_cast<std::uint32_t>(static_cast<unsigned char>(s_data[u_at])) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(s_data[u_at + 1])) << 8) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(s_data[u_at + 2])) << 16) |
+               (static_cast<std::uint32_t>(static_cast<unsigned char>(s_data[u_at + 3])) << 24);
+    };
+    auto put_u32 = [](std::string &s_data, std::size_t u_at, std::uint32_t u_value) {
+        s_data[u_at] = static_cast<char>(u_value & 0xff);
+        s_data[u_at + 1] = static_cast<char>((u_value >> 8) & 0xff);
+        s_data[u_at + 2] = static_cast<char>((u_value >> 16) & 0xff);
+        s_data[u_at + 3] = static_cast<char>((u_value >> 24) & 0xff);
+    };
     const std::size_t u_end = find_signature(s_good_zip, '\x05', '\x06');
     EXPECT_TRUE(std::string::npos != u_end);
     if (std::string::npos != u_end) {
@@ -275,6 +287,11 @@ int main() {
         util::zip_archive_c o_bad_count_zip;
         EXPECT_FALSE(o_bad_count_zip.load_bytes(s_bad_count, 10, s_zip_error));
         EXPECT_CONTAINS(s_zip_error, "counts");
+        std::string s_overlap = s_good_zip;
+        put_u32(s_overlap, u_end + 12, get_u32(s_overlap, u_end + 12) + 22);
+        util::zip_archive_c o_overlap_zip;
+        EXPECT_FALSE(o_overlap_zip.load_bytes(s_overlap, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "overlaps the end record");
         std::string s_with_comment = s_good_zip;
         std::string s_comment = "PK\x05\x06";
         s_comment.append(18, '\0');

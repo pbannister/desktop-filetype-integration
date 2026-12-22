@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject ZIP central directories that overlap the end record.
 * [ ] preserve locale modifiers when stripping codesets in desktop localization.
 * [ ] escape quotes in generated site HTML.
 
 ## Recently Completed
+
+* [x] reject ZIP central directories that overlap the end record (2026-12-21):
+    * [x] require the central directory to end at or before the end-of-central-directory record;
+    * [x] test an end-record directory size that extends into the end record in the clue unit test.
 
 * [x] limit JSON nesting depth (2026-12-21):
     * [x] track container depth in the JSON reader and reject documents nested deeper than 256 levels;
