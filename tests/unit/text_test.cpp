@@ -82,6 +82,10 @@ int main() {
     EXPECT_EQ(std::string("é"), util::xml_unescape("&#xE9;"));
     EXPECT_EQ(std::string("\xf0\x9f\x98\x80"), util::xml_unescape("&#x1F600;"));
     EXPECT_EQ(std::string("&bogus;"), util::xml_unescape("&bogus;"));
+    EXPECT_EQ(std::string("&#99999999999999999999;"),
+              util::xml_unescape("&#99999999999999999999;"));
+    EXPECT_EQ(std::string("&#xFFFFFFFFFFFFFFFF;"),
+              util::xml_unescape("&#xFFFFFFFFFFFFFFFF;"));
     const char *p_old_home = std::getenv("HOME");
     const std::string s_old_home = (nullptr == p_old_home) ? "" : p_old_home;
     ::setenv("HOME", "/home/tester", 1);

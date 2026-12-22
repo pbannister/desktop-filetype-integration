@@ -546,12 +546,12 @@ std::string xml_unescape(const std::string &s_text) {
                     b_valid = false;
                     break;
                 }
-                u_code = u_code * static_cast<std::uint32_t>(b_hex ? 16 : 10) +
-                         static_cast<std::uint32_t>(i_digit);
-                if (0x10ffff < u_code) {
+                const std::uint32_t u_base = b_hex ? 16U : 10U;
+                if (u_code > (0x10ffffU - static_cast<std::uint32_t>(i_digit)) / u_base) {
                     b_valid = false;
                     break;
                 }
+                u_code = u_code * u_base + static_cast<std::uint32_t>(i_digit);
             }
             if (b_valid && 0 != u_code && !(0xd800 <= u_code && 0xe000 > u_code)) {
                 if (0x80 > u_code) {

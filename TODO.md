@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] reject overflowing numeric XML character references.
 * [ ] verify ZIP local header compression method matches the central directory.
 * [ ] use unique temporary names in atomic writes.
 
 ## Recently Completed
+
+* [x] reject overflowing numeric XML character references (2026-12-21):
+    * [x] check each numeric character reference digit against the code-point limit before multiplying;
+    * [x] test overflowing decimal and hex references in the text utility test.
 
 * [x] reject catalog HTTP URLs with no host (2026-12-21):
     * [x] require a non-empty authority before any path, query, or fragment in `is_http_url`;
