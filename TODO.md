@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] recognize dash-style open TODO bullets in `status.sh`.
-
 ## Recently Completed
+
+* [x] recognize dash-style open TODO bullets in `status.sh` (2026-12-21):
+    * [x] match `*` and `-` open bullets with optional indentation in the next-item query;
+    * [x] test a dash-style open item through the status test.
 
 * [x] ignore curl stderr warnings when curl exits successfully (2026-12-21):
     * [x] only treat stderr as an error when curl fails to start or exits non-zero;

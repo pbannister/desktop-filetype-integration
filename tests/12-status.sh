@@ -27,7 +27,7 @@ cat > "$DIRECTORY_ROOT/TODO.md" <<'EOF'
 
 ## Open Questions
 
-* [ ] decide the next episode.
+- [ ] decide the next episode.
 
 ## Recently Completed
 

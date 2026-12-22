@@ -15,7 +15,7 @@ PROJECT_ROOT=$(CDPATH= cd -- "${1:-"$DIRECTORY_SCRIPT/.."}" && pwd)
 echo "== project: $PROJECT_ROOT"
 
 if [ -f "$PROJECT_ROOT/TODO.md" ]; then
-    item_next=$(grep -m1 '^\* \[ \]' "$PROJECT_ROOT/TODO.md" || true)
+    item_next=$(grep -m1 -E '^[[:space:]]*[*\-] \[ \]' "$PROJECT_ROOT/TODO.md" || true)
     echo "== next TODO: ${item_next:-none open}"
 else
     echo "== next TODO: TODO.md missing"
