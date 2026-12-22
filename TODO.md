@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] keep trying text editors when the first installed text handler fails to launch.
 * [ ] trim catalog desktop IDs and reject empty ones.
 
 ## Recently Completed
+
+* [x] keep trying text editors when the first installed text handler fails to launch (2026-12-21):
+    * [x] continue through installed `text/plain` handlers until one produces a launchable command;
+    * [x] test an unusable default handler falls through to the next text handler in the desktop integration unit test.
 
 * [x] reject underflowed JSON numbers (2026-12-21):
     * [x] reject a parsed number when `strtod` reports `ERANGE`;

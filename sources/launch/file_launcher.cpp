@@ -258,8 +258,13 @@ launch_result_o open_as_text(const std::string &s_path,
     if (nullptr != p_installed) {
         for (const desktop::installed_application_o &o_application :
              p_installed->for_mime("text/plain")) {
-            if (o_application.b_executable_available) {
-                return launch_application(o_application, s_path, b_dry_run);
+            if (!o_application.b_executable_available) {
+                continue;
+            }
+            const launch_result_o o_result =
+                launch_application(o_application, s_path, b_dry_run);
+            if (o_result.b_ok) {
+                return o_result;
             }
         }
     }

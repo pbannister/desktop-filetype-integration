@@ -130,6 +130,31 @@ int main() {
     EXPECT_TRUE(b_has_custom);
     EXPECT_FALSE(b_has_inode);
     const desktop::application_index_c o_apps(o_index);
+    desktop::installed_application_o o_empty_handler;
+    o_empty_handler.s_desktop_id = "empty-handler.desktop";
+    o_empty_handler.s_name = "Empty Handler";
+    o_empty_handler.o_mime_types = {"text/plain"};
+    o_empty_handler.b_executable_available = true;
+    desktop::installed_application_o o_good_handler;
+    o_good_handler.s_desktop_id = "good-handler.desktop";
+    o_good_handler.s_name = "Good Handler";
+    o_good_handler.s_exec_line = "/bin/true %f";
+    o_good_handler.s_executable = "/bin/true";
+    o_good_handler.o_mime_types = {"text/plain"};
+    o_good_handler.b_executable_available = true;
+    const std::map<std::string, desktop::installed_application_o> o_handlers = {
+        {"empty-handler.desktop", o_empty_handler},
+        {"good-handler.desktop", o_good_handler}};
+    desktop::mime_defaults_o o_handler_defaults;
+    o_handler_defaults.o_defaults["text/plain"] = "empty-handler.desktop";
+    const desktop::application_index_c o_handler_apps(o_index, o_handlers, o_handler_defaults,
+                                                      false);
+    const launch::launch_result_o o_text_fallback =
+        launch::open_as_text("file.txt", &o_handler_apps, true);
+    EXPECT_TRUE(o_text_fallback.b_ok);
+    if (o_text_fallback.b_ok) {
+        EXPECT_EQ(std::string("/bin/true"), o_text_fallback.o_command[0]);
+    }
 
     // Dry run writes nothing.
     const integration::install_result_o o_dry =
