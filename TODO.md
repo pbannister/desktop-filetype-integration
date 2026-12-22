@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] skip empty XDG_CURRENT_DESKTOP segments.
-
 ## Recently Completed
+
+* [x] skip empty XDG_CURRENT_DESKTOP segments (2026-12-22):
+    * [x] return the first non-empty desktop name instead of only the first colon-separated segment;
+    * [x] test a leading empty desktop segment in the paths unit test.
 
 * [x] count unreadable scan directories as errors (2026-12-22):
     * [x] count directory open and directory entry stat failures during scan as errors;

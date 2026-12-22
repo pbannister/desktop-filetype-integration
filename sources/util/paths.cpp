@@ -52,7 +52,13 @@ std::string xdg_home(const char *s_variable, const std::string &s_fallback) {
 
 std::string first_desktop_name() {
     const std::string s_desktop = environment_value("XDG_CURRENT_DESKTOP");
-    return util::trim(util::split(s_desktop, ':')[0]);
+    for (const std::string &s_item : util::split(s_desktop, ':')) {
+        const std::string s_name = util::trim(s_item);
+        if (!s_name.empty()) {
+            return s_name;
+        }
+    }
+    return "";
 }
 
 }  // namespace

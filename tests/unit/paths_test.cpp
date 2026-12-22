@@ -67,6 +67,20 @@ int main() {
         EXPECT_EQ(util::path_normalize(p_entry->pw_dir), paths::home());
     }
     ::setenv("HOME", "/home/tester", 1);
+    ::setenv("XDG_CURRENT_DESKTOP", ":GNOME:Ubuntu", 1);
+    ::setenv("XDG_CONFIG_HOME", "/cfg", 1);
+    ::setenv("XDG_CONFIG_DIRS", "/xdgconfig", 1);
+    ::setenv("XDG_DATA_HOME", "/data", 1);
+    ::setenv("XDG_DATA_DIRS", "/usr/share", 1);
+    EXPECT_EQ(std::string("/cfg/gnome-mimeapps.list\n"
+                          "/cfg/mimeapps.list\n"
+                          "/xdgconfig/gnome-mimeapps.list\n"
+                          "/xdgconfig/mimeapps.list\n"
+                          "/data/applications/gnome-mimeapps.list\n"
+                          "/data/applications/mimeapps.list\n"
+                          "/usr/share/applications/gnome-mimeapps.list\n"
+                          "/usr/share/applications/mimeapps.list"),
+              util::join(paths::mimeapps_files(), "\n"));
     ::setenv("XDG_CURRENT_DESKTOP", "", 1);
     ::setenv("XDG_CONFIG_HOME", "/cfg", 1);
     ::setenv("XDG_CONFIG_DIRS", " /relative", 1);
