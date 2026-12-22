@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] skip invalid URLs when collecting About candidates.
+* [ ] avoid localized desktop fallback in the C locale.
+* [ ] reject non-digit glob weights.
+* [ ] count unreadable scan directories as errors.
+* [ ] skip empty XDG_CURRENT_DESKTOP segments.
+
 ## Recently Completed
 
 * [x] verify ZIP local header checksums match the central directory (2026-12-22):
