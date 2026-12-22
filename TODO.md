@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] reject MIME types with more than one slash or empty segments.
+* [ ] reject catalog HTTP URLs with no host.
+* [ ] reject overflowing numeric XML character references.
+* [ ] verify ZIP local header compression method matches the central directory.
+* [ ] use unique temporary names in atomic writes.
+
 ## Recently Completed
 
 * [x] recognize dash-style open TODO bullets in `status.sh` (2026-12-21):
