@@ -204,6 +204,16 @@ done
 jq -e '.summary.files == 3 and (.files | length) == 3' "$DIRECTORY_TEST/limit.json" >/dev/null \
     || fail 'the scan limit was not enforced'
 
+# 7.1.1 A non-regular scan root is counted as skipped.
+if command -v mkfifo >/dev/null 2>&1; then
+    mkfifo "$DIRECTORY_TEST/scan-fifo"
+    "$FILETYPE" scan --json "$DIRECTORY_TEST/scan-fifo" \
+        > "$DIRECTORY_TEST/scan-fifo.json" || fail 'scan on a FIFO root failed'
+    jq -e '.summary.files == 0 and .summary.skipped == 1 and .summary.errors == 0' \
+        "$DIRECTORY_TEST/scan-fifo.json" >/dev/null \
+        || fail 'a non-regular scan root was not counted as skipped'
+fi
+
 # 7.2 Scanning calls `file` once per file (no prose description probe).
 DIRECTORY_COUNTBIN="$DIRECTORY_TEST/countbin"
 FILE_COUNT="$DIRECTORY_TEST/file-calls.log"

@@ -778,6 +778,8 @@ int command_scan(const std::vector<std::string> &o_arguments) {
         } else if (S_ISDIR(o_root_status.st_mode)) {
             collect_scan_files(s_root, s_root, 0, static_cast<int>(i_depth), b_include_hidden,
                                o_candidates);
+        } else {
+            ++i_skipped;
         }
         for (const std::string &s_path : o_candidates) {
             if (0 < i_limit && i_files >= i_limit) {

@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] count non-regular scan roots as skipped.
-
 ## Recently Completed
+
+* [x] count non-regular scan roots as skipped (2026-12-21):
+    * [x] increment the skipped count when a scan root is neither a regular file nor a directory;
+    * [x] test scanning a FIFO root through the command-line test.
 
 * [x] support attached `env -S` split strings (2026-12-21):
     * [x] parse `-S<command>` attached arguments in desktop Exec and shebang resolution;
