@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] apply `OnlyShowIn` when `XDG_CURRENT_DESKTOP` is unset.
+* [ ] end CLI tables with a newline.
+* [ ] reject underflowed JSON numbers.
+* [ ] keep trying text editors when the first installed text handler fails to launch.
+* [ ] trim catalog desktop IDs and reject empty ones.
+
 ## Recently Completed
 
 * [x] handle backslash-CRLF continuations in `shell_split` (2026-12-21):
