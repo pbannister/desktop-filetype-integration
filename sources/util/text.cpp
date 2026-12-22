@@ -181,7 +181,7 @@ std::string expand_user(const std::string &s_path) {
         return s_path;
     }
     const char *s_home = std::getenv("HOME");
-    if (nullptr == s_home || '\0' == s_home[0]) {
+    if (nullptr == s_home || '\0' == s_home[0] || '/' != s_home[0]) {
         const struct passwd *p_entry = ::getpwuid(::getuid());
         if (nullptr != p_entry) {
             s_home = p_entry->pw_dir;

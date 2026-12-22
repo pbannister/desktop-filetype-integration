@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] ignore a relative `HOME` in `expand_user`.
 * [ ] reject whitespace or control characters in catalog URLs.
 * [ ] support attached `env -S` split strings.
 * [ ] count non-regular scan roots as skipped.
 
 ## Recently Completed
+
+* [x] ignore a relative `HOME` in `expand_user` (2026-12-21):
+    * [x] require `HOME` to be absolute before using it for tilde expansion, otherwise fall back to the password database;
+    * [x] test absolute and relative `HOME` values in the text utility test.
 
 * [x] reject out-of-range glob weights in `globs2` lines (2026-12-21):
     * [x] accept glob line weights only from 0 to 100;

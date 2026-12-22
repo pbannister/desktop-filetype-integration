@@ -1,6 +1,8 @@
 #include "test_harness.h"
 #include "util/text.h"
 
+#include <cstdlib>
+#include <pwd.h>
 #include <string>
 #include <unistd.h>
 
@@ -72,6 +74,20 @@ int main() {
     EXPECT_EQ(std::string("é"), util::xml_unescape("&#xE9;"));
     EXPECT_EQ(std::string("\xf0\x9f\x98\x80"), util::xml_unescape("&#x1F600;"));
     EXPECT_EQ(std::string("&bogus;"), util::xml_unescape("&bogus;"));
+    const char *p_old_home = std::getenv("HOME");
+    const std::string s_old_home = (nullptr == p_old_home) ? "" : p_old_home;
+    ::setenv("HOME", "/home/tester", 1);
+    EXPECT_EQ(std::string("/home/tester/file"), util::expand_user("~/file"));
+    ::setenv("HOME", "relative/home", 1);
+    const struct passwd *p_entry = ::getpwuid(::getuid());
+    if (nullptr != p_entry && nullptr != p_entry->pw_dir) {
+        EXPECT_EQ(std::string(p_entry->pw_dir) + "/file", util::expand_user("~/file"));
+    }
+    if (s_old_home.empty()) {
+        ::unsetenv("HOME");
+    } else {
+        ::setenv("HOME", s_old_home.c_str(), 1);
+    }
     EXPECT_EQ(std::string("unknown"), util::format_size(-1));
     EXPECT_EQ(std::string("0 B"), util::format_size(0));
     EXPECT_EQ(std::string("1.0 KiB"), util::format_size(1024));
