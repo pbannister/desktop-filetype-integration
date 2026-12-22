@@ -67,5 +67,14 @@ int main() {
         EXPECT_EQ(util::path_normalize(p_entry->pw_dir), paths::home());
     }
     ::setenv("HOME", "/home/tester", 1);
+    ::setenv("XDG_CURRENT_DESKTOP", "", 1);
+    ::setenv("XDG_CONFIG_HOME", "/cfg", 1);
+    ::setenv("XDG_CONFIG_DIRS", " /relative", 1);
+    ::setenv("XDG_DATA_HOME", "/data", 1);
+    ::setenv("XDG_DATA_DIRS", "/usr/share ", 1);
+    EXPECT_EQ(std::string("/cfg/mimeapps.list\n"
+                          "/data/applications/mimeapps.list\n"
+                          "/usr/share /applications/mimeapps.list"),
+              util::join(paths::mimeapps_files(), "\n"));
     return filetype_test::finish("paths-test");
 }

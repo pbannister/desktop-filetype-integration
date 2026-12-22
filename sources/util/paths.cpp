@@ -24,11 +24,10 @@ std::vector<std::string> absolute_environment_paths(const char *s_name,
     }
     std::vector<std::string> o_result;
     for (const std::string &s_item : util::split(s_value, ':')) {
-        const std::string s_clean = util::trim(s_item);
-        if (s_clean.empty()) {
+        if (s_item.empty()) {
             continue;
         }
-        const std::string s_path = util::expand_user(s_clean);
+        const std::string s_path = util::expand_user(s_item);
         if (!util::path_is_absolute(s_path)) {
             continue;
         }
