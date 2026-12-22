@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] treat a desktop entry with no Exec command as unusable.
+* [ ] try the next fallback text editor when spawning fails.
+* [ ] report permission-denied paths in libmagic probes.
+* [ ] reject malformed bracketed hosts in About URLs.
+* [ ] verify ZIP local header checksums match the central directory.
+
 ## Recently Completed
 
 * [x] require a real host in catalog HTTP URLs (2026-12-22):
