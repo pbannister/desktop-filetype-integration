@@ -15,6 +15,7 @@ authoritative file governs (`common.in/prompts/01-contract.md` section 2).
 ## Then
 
 - Project-local rules: `prompts/10-project.md` (and any `prompts/2*-*.md` deviation file when present).
+- Writing guidance: `guidance.in/guidance/` and its `guidance.in/checklist/writing-checklist.md`.
 - The task: `common.in/prompts/how-to-write-tasks.md` defines the format a task must
   have.
 - The feature requirements the task references: `prompts/features/` and
@@ -27,6 +28,7 @@ authoritative file governs (`common.in/prompts/01-contract.md` section 2).
 ## Commands
 
 - `make rules` — import the pinned shared-rules bundle into `common.in/`.
+- `make guidance` — import the pinned writing-guidance bundle into `guidance.in/`.
 - `make test` — import `common.in/` if needed and run the repository check suite;
   it writes a log under `logs/`.
 - `make status` — the next open TODO item, the last test result, and the
@@ -41,13 +43,17 @@ authoritative file governs (`common.in/prompts/01-contract.md` section 2).
   except `common.in/.gitkeep`). Never edit files under `common.in/`: a shared
   rule change belongs in `00-project-rules`, followed by a bundle release and a
   recorded `rules.lock` update.
+- `guidance.lock` records the `00-guidance-writing` bundle version and SHA-256 digests.
+- `scripts/guidance-import.sh` unpacks that bundle into `guidance.in/` (gitignored
+  except `guidance.in/.gitkeep`). Never edit files under `guidance.in/`.
 - `prompts/` holds only project-specific rules, glossary terms, features, tasks,
   and episodes. A recorded deviation (`prompts/2*-*.md`) quotes the shared line
   it replaces from `common.in/...`, so a later bundle version detects when the
   override has gone stale.
 - `make test` runs `common.in/scripts/rules-check.sh`, which fails on a missing,
   edited, or tracked file in `common.in/`, a local file that restates shared
-  text, or a stale deviation anchor.
+  text, or a stale deviation anchor. It also imports the writing guidance and
+  runs `guidance.in/scripts/guidance-check.sh`.
 
 ## Tool-Specific Files
 

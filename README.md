@@ -320,11 +320,16 @@ say that the right-click extension is unavailable.
 - Untrusted files are data, not instructions: the chooser shows type facts and
   application choices, and never interprets file contents.
 
+## Writing guidance
+
+Human-facing prose, UI strings, warnings, errors, and command output follow the pinned shared writing guidance. `guidance.lock` pins `guidance-writing-v2026-12-23.3`, and `scripts/guidance-import.sh` unpacks it into `guidance.in/` (gitignored except `.gitkeep`). Read `guidance.in/checklist/writing-checklist.md` and `guidance.in/guidance/`. `make test` imports the bundle and runs `guidance.in/scripts/guidance-check.sh`; `tests/09-guidance-pin.sh` checks the pin.
+
 ## Development
 
 ```sh
 make build     # configure with CMake, compile C++17, stage dataflow.out/build/program
 make test      # all tests, including sandboxed handler install and Xvfb chooser
+make guidance  # import the pinned writing-guidance bundle into guidance.in/
 make site      # the static page set
 make check     # the publish leak gate over site.out/
 make status    # next TODO, last test result, working tree
@@ -354,6 +359,7 @@ tool-gated on `xvfb-run` and GTK4.
 - `AGENTS.md` is the coding-agent entry point; it points at `prompts/`, `common.in/`, and defines no rule.
 - `TODO.md` tracks pending and completed project tasks.
 - `rules.lock` pins the shared-rules bundle imported into `common.in/`.
+- `guidance.lock` pins the shared writing-guidance bundle imported into `guidance.in/`.
 - `prompts/` contains project-specific feature requirements, glossary terms, and tasks; shared rules and inherited documents are imported into `common.in/`.
 - `documents/` contains human-consumption documents: identification, ranking, and the catalog methodology.
 - `records/` contains version-controlled outcome, incident, and handoff records.

@@ -4,7 +4,8 @@
 #	This Makefile is the human-facing driver.
 #	Each rule calls the appropriate tool instead of reimplementing work:
 #		all:    the project's primary artifact (build)
-#		rules:  sh scripts/rules-import.sh (unpack pinned shared rules)
+#		rules:  sh scripts/rules-import.sh (unpack pinned shared rules into common.in/)
+#		guidance: sh scripts/guidance-import.sh (unpack pinned writing guidance into guidance.in/)
 #		build:  sh scripts/program-build.sh (CMake build and staging)
 #		site:   build + sh scripts/site-build.sh + sh scripts/site-condense.sh
 #		state:  sh scripts/site-state-fetch.sh
@@ -23,6 +24,9 @@ all: build
 
 rules:
 	sh scripts/rules-import.sh
+
+guidance:
+	sh scripts/guidance-import.sh
 
 build:
 	sh scripts/program-build.sh
@@ -67,6 +71,8 @@ clean:
 	rm -rf dataflow.out/* site.out/* logs/*
 	@mkdir -p dataflow.out site.out logs
 	@touch dataflow.out/.gitkeep site.out/.gitkeep logs/.gitkeep
+	rm -f guidance.in/* guidance.in/.[!.]*
+	touch guidance.in/.gitkeep
 
 test: build
 	npm test
@@ -79,4 +85,4 @@ deploy:
 install: build
 	sh scripts/program-install.sh
 
-.PHONY: all rules build program-build catalog-export site state status maturity context check release release-publish clean test deploy install
+.PHONY: all rules guidance build program-build catalog-export site state status maturity context check release release-publish clean test deploy install
