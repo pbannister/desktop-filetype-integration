@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] select entries by the age of their last check with `--older-than`:
-    * [ ] select entries never checked or checked more than a day, week (default), or month ago with `--older-than day|week|month`, and every eligible entry with `--older-than any`;
-    * [ ] test in the catalog-enrich test that a preset check time within the window is skipped, and an older one is selected, for each threshold.
-
 * [ ] allow full concurrency for enrichment with `--workers`:
     * [ ] default to 16 concurrent requests, accept `--workers full` for one request per selected entry, and cap a numeric value at 256;
     * [ ] test in the catalog-enrich test that `--workers full` reaches six concurrent requests for six candidates and that `--workers 257` is a usage error.
@@ -19,6 +15,10 @@
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] select entries by the age of their last check with `--older-than` (2026-12-23):
+    * [x] select entries never checked or checked more than a day, week (default), or month ago with `--older-than day|week|month`, and every eligible entry with `--older-than any`;
+    * [x] test in the catalog-enrich test that a preset check time within the window is skipped, and an older one is selected, for each threshold.
 
 * [x] limit how many entries one enrichment run checks (2026-12-23):
     * [x] check at most 50 entries by default, accept `--limit N` for another positive count, and accept `--no-limit` to check every eligible entry;

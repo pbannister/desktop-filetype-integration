@@ -174,7 +174,7 @@ chmod 755 "$DIRECTORY_FAKEBIN_KILL/curl"
 write_batch_catalog "$FILE_BATCH_CATALOG"
 set +e
 PATH="$DIRECTORY_FAKEBIN_KILL:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_BATCH_CATALOG" \
-    --workers 1 --json >/dev/null 2>&1
+    --state "$DIRECTORY_TEST/kill-state.json" --workers 1 --json >/dev/null 2>&1
 status_interrupted=$?
 set -e
 [ "$status_interrupted" -ne 0 ] || fail 'the interrupted run reported success'
@@ -187,6 +187,33 @@ DIRECTORY_FAKEBIN_EMPTY="$DIRECTORY_TEST/fakebin-empty"
 mkdir -p "$DIRECTORY_FAKEBIN_EMPTY"
 printf '#!/bin/sh\nexit 0\n' > "$DIRECTORY_FAKEBIN_EMPTY/curl"
 chmod 755 "$DIRECTORY_FAKEBIN_EMPTY/curl"
+FILE_AGE_CATALOG="$DIRECTORY_TEST/age-catalog.json"
+write_batch_catalog "$FILE_AGE_CATALOG" 4
+FILE_AGE_STATE="$DIRECTORY_TEST/age-state.json"
+now_age=$(date +%s)
+printf '{"version": 1, "checks": {"flathub:org.example.Batch1": {"checked": %s, "found": false},\n' \
+    "$now_age" > "$FILE_AGE_STATE"
+printf '  "flathub:org.example.Batch2": {"checked": %s, "found": false},\n' \
+    "$((now_age - 10 * 86400))" >> "$FILE_AGE_STATE"
+printf '  "flathub:org.example.Batch3": {"checked": %s, "found": false}}}\n' \
+    "$((now_age - 40 * 86400))" >> "$FILE_AGE_STATE"
+age_candidates() {
+    PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_AGE_CATALOG" \
+        --state "$FILE_AGE_STATE" --dry-run --json "$@" 2>/dev/null \
+        | jq -r '.candidates'
+}
+[ "$(age_candidates --older-than day)" -eq 3 ] || fail '--older-than day selected the wrong entries'
+[ "$(age_candidates --older-than week)" -eq 3 ] || fail '--older-than week selected the wrong entries'
+[ "$(age_candidates --older-than month)" -eq 2 ] || fail '--older-than month selected the wrong entries'
+[ "$(age_candidates --older-than any)" -eq 4 ] || fail '--older-than any selected the wrong entries'
+[ "$(age_candidates)" -eq 3 ] || fail 'the default --older-than is not a week'
+set +e
+"$FILETYPE" catalog-enrich --catalog "$FILE_AGE_CATALOG" --older-than fortnight --dry-run \
+    >/dev/null 2>&1
+status_older_than=$?
+set -e
+[ "$status_older_than" -eq 2 ] || fail "an unknown --older-than exited $status_older_than, expected 2"
+
 FILE_LIMIT_CATALOG="$DIRECTORY_TEST/limit-catalog.json"
 write_batch_catalog "$FILE_LIMIT_CATALOG" 60
 FILE_LIMIT_STATE="$DIRECTORY_TEST/limit-state.json"

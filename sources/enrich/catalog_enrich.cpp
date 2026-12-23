@@ -208,8 +208,12 @@ void write_homepages(json::value_c &o_document, const std::string &s_catalog_pat
 }  // namespace
 
 json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
-                             int i_workers, bool b_dry_run, const std::string &s_state_path,
-                             long long i_limit) {
+                             const enrich_options_c &o_options) {
+    const int i_workers = o_options.i_workers;
+    const bool b_dry_run = o_options.b_dry_run;
+    const std::string &s_state_path = o_options.s_state_path;
+    const long long i_limit = o_options.i_limit;
+    const long long i_older_than = o_options.i_older_than_seconds;
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
@@ -230,6 +234,9 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     std::vector<const json::value_c *> o_targets;
     std::vector<std::string> o_ids;
     std::vector<std::string> o_urls;
+    const std::string s_source_name = b_debian ? "debian" : "flathub";
+    const json::value_c o_checks = load_checks(s_state_path);
+    const long long i_now = static_cast<long long>(std::time(nullptr));
     for (const json::value_c &o_entry : p_entries->items()) {
         if (0 < i_limit && i_limit <= static_cast<long long>(o_urls.size())) {
             break;
@@ -240,6 +247,12 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
         }
         const std::string s_token = p_install->string_or(s_install_key);
         if (s_token.empty() || !o_entry.string_or("homepage").empty()) {
+            continue;
+        }
+        const json::value_c *p_check =
+            o_checks.member(s_source_name + ":" + o_entry.string_or("id"));
+        if (nullptr != p_check && p_check->is_object() &&
+            i_now - p_check->int_or("checked", 0) < i_older_than) {
             continue;
         }
         o_targets.push_back(&o_entry);
@@ -260,8 +273,7 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     std::atomic<std::size_t> u_completed{0};
     std::mutex o_progress_mutex;
     std::map<std::string, std::string> o_found;
-    const std::string s_source_name = b_debian ? "debian" : "flathub";
-    json::value_c o_checks = load_checks(s_state_path);
+    json::value_c o_recorded_checks = o_checks;
     for (std::size_t u_start = 0; u_start < o_urls.size(); u_start += u_batch_size) {
         const std::size_t u_end = std::min(o_urls.size(), u_start + u_batch_size);
         fetch_homepages(o_urls, u_start, u_end, i_worker_count, b_debian, o_fetched_homepages,
@@ -273,14 +285,14 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             json::value_c o_check = json::value_c::make_object();
             o_check.set_member("checked", json::value_c::make_int(i_checked_at));
             o_check.set_member("found", json::value_c::make_boolean(b_found));
-            o_checks.set_member(s_source_name + ":" + o_ids[u_index], o_check);
+            o_recorded_checks.set_member(s_source_name + ":" + o_ids[u_index], o_check);
             if (b_found) {
                 o_found[o_ids[u_index]] = o_fetched_homepages[u_index];
                 b_batch_found = true;
             }
         }
         if (!b_dry_run) {
-            save_checks(s_state_path, o_checks);
+            save_checks(s_state_path, o_recorded_checks);
         }
         if (!b_dry_run && b_batch_found) {
             write_homepages(o_document, s_catalog_path, o_found);

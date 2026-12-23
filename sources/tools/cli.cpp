@@ -1531,6 +1531,23 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: --limit must be a positive integer\n";
         return EXIT_USAGE;
     }
+    bool b_older_present = false;
+    const std::string s_older = option_value(o_arguments, "--older-than", b_older_present);
+    long long i_older_than_seconds = 7 * 86400;
+    if (b_older_present) {
+        if ("day" == s_older) {
+            i_older_than_seconds = 86400;
+        } else if ("week" == s_older) {
+            i_older_than_seconds = 7 * 86400;
+        } else if ("month" == s_older) {
+            i_older_than_seconds = 30 * 86400;
+        } else if ("any" == s_older) {
+            i_older_than_seconds = 0;
+        } else {
+            std::cerr << "filetype catalog-enrich: --older-than requires day, week, month, or any\n";
+            return EXIT_USAGE;
+        }
+    }
     if (!b_catalog_present) {
         const char *s_env = std::getenv("FILETYPE_CATALOG_FILE");
         if (nullptr != s_env && '\0' != s_env[0]) {
@@ -1601,9 +1618,13 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         }
     }
     try {
-        const json::value_c o_report =
-            enrich::enrich_catalog(s_catalog, b_debian, static_cast<int>(i_workers),
-                                   b_dry_run, s_state, i_limit);
+        enrich::enrich_options_c o_options;
+        o_options.i_workers = static_cast<int>(i_workers);
+        o_options.b_dry_run = b_dry_run;
+        o_options.s_state_path = s_state;
+        o_options.i_limit = i_limit;
+        o_options.i_older_than_seconds = i_older_than_seconds;
+        const json::value_c o_report = enrich::enrich_catalog(s_catalog, b_debian, o_options);
         if (b_json) {
             print_json_document(o_report);
         } else {
