@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] prepend global `--json` before subcommand arguments:
-    * [ ] insert global `--json` at the front of `o_rest` so it is not placed after `--` and treated as a filename;
-    * [ ] test `filetype --json identify -- -dash-sample.txt` in the command-line test.
-
 * [ ] skip value-taking options when dispatching `catalog enrich`:
     * [ ] advance past the value token of `catalog-enrich` value options before looking for the `enrich` positional argument;
     * [ ] test `filetype catalog --source debian enrich` in the command-line test.
@@ -23,6 +19,10 @@
     * [ ] test `filetype identify -` reports the missing `-` path instead of a usage error in the command-line test.
 
 ## Recently Completed
+
+* [x] prepend global `--json` before subcommand arguments (2026-12-23):
+    * [x] insert global `--json` at the front of `o_rest` so it is not placed after `--` and treated as a filename;
+    * [x] test `filetype --json identify -- -dash-sample.txt` in the command-line test.
 
 * [x] repair `make catalog-export` (2026-12-23):
     * [x] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;

@@ -1848,7 +1848,7 @@ int run_cli(int i_argc, char **p_argv) {
         }
     }
     if (b_global_json && !parse_flag(o_rest, "--json")) {
-        o_rest.push_back("--json");
+        o_rest.insert(o_rest.begin(), "--json");
     }
     try {
         // The enrich alias accepts the catalog-enrich options, not the catalog ones.

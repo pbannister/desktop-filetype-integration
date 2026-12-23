@@ -61,6 +61,11 @@ jq -e '.files[0].name == "--version"' "$DIRECTORY_TEST/dash-version.json" >/dev/
     || fail 'global --json failed'
 jq -e '.schema == 1 and .files[0].mime == "text/plain"' "$DIRECTORY_TEST/global.json" >/dev/null \
     || fail 'global --json is not the same document'
+(cd "$DIRECTORY_TEST" && "$FILETYPE" --json identify -- -dash-sample.txt) \
+    > "$DIRECTORY_TEST/global-dash.json" || fail 'global --json with -- failed'
+jq -e '.schema == 1 and (.files | length) == 1 and .files[0].name == "-dash-sample.txt"' \
+    "$DIRECTORY_TEST/global-dash.json" >/dev/null \
+    || fail 'global --json was placed after --'
 
 # 3. The installed and suggested application lists are both reported.
 "$FILETYPE" apps --mime application/pdf --json > "$DIRECTORY_TEST/apps.json" \
