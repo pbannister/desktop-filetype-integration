@@ -307,4 +307,91 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     return o_report;
 }
 
+json::value_c catalog_status(const std::string &s_catalog_path, bool b_debian,
+                             const std::string &s_state_path) {
+    bool b_ok = false;
+    const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
+    if (!b_ok) {
+        throw std::runtime_error("cannot read catalog " + s_catalog_path);
+    }
+    json::value_c o_document;
+    std::string s_error;
+    if (!json::value_c::parse(s_text, o_document, s_error) || !o_document.is_object()) {
+        throw std::runtime_error("catalog is not valid JSON: " + s_error);
+    }
+    const json::value_c *p_entries = o_document.member("applications");
+    if (nullptr == p_entries || !p_entries->is_array()) {
+        throw std::runtime_error("catalog has no applications list");
+    }
+    const long long i_now = static_cast<long long>(std::time(nullptr));
+    struct stat o_status;
+    const long long i_modified =
+        (0 == ::stat(s_catalog_path.c_str(), &o_status)) ? static_cast<long long>(o_status.st_mtime)
+                                                         : i_now;
+    const char *s_install_key = b_debian ? "apt" : "flatpak";
+    const std::string s_source_name = b_debian ? "debian" : "flathub";
+    const json::value_c o_checks = load_checks(s_state_path);
+    long long i_present = 0;
+    long long i_missing = 0;
+    long long i_eligible = 0;
+    long long i_never = 0;
+    long long i_day = 0;
+    long long i_week = 0;
+    long long i_month = 0;
+    long long i_older = 0;
+    for (const json::value_c &o_entry : p_entries->items()) {
+        if (!o_entry.string_or("homepage").empty()) {
+            ++i_present;
+            continue;
+        }
+        ++i_missing;
+        const json::value_c *p_install = o_entry.member("install");
+        if (nullptr == p_install || !p_install->is_object() ||
+            p_install->string_or(s_install_key).empty()) {
+            continue;
+        }
+        ++i_eligible;
+        const json::value_c *p_check =
+            o_checks.member(s_source_name + ":" + o_entry.string_or("id"));
+        if (nullptr == p_check || !p_check->is_object()) {
+            ++i_never;
+            continue;
+        }
+        const long long i_age = i_now - p_check->int_or("checked", 0);
+        if (i_age < 86400) {
+            ++i_day;
+        } else if (i_age < 7 * 86400) {
+            ++i_week;
+        } else if (i_age < 30 * 86400) {
+            ++i_month;
+        } else {
+            ++i_older;
+        }
+    }
+    json::value_c o_source = json::value_c::make_object();
+    o_source.set_member("name", json::value_c::make_string(s_source_name));
+    o_source.set_member("eligible", json::value_c::make_int(i_eligible));
+    o_source.set_member("never_checked", json::value_c::make_int(i_never));
+    o_source.set_member("checked_within_day", json::value_c::make_int(i_day));
+    o_source.set_member("checked_within_week", json::value_c::make_int(i_week));
+    o_source.set_member("checked_within_month", json::value_c::make_int(i_month));
+    o_source.set_member("checked_older", json::value_c::make_int(i_older));
+    json::value_c o_state = json::value_c::make_object();
+    o_state.set_member("path", json::value_c::make_string(s_state_path));
+    o_state.set_member("records",
+                       json::value_c::make_int(static_cast<long long>(o_checks.members().size())));
+    json::value_c o_report = json::value_c::make_object();
+    o_report.set_member("path", json::value_c::make_string(s_catalog_path));
+    o_report.set_member("bytes", json::value_c::make_int(static_cast<long long>(s_text.size())));
+    o_report.set_member("entries", json::value_c::make_int(
+                                       static_cast<long long>(p_entries->items().size())));
+    o_report.set_member("catalog_age_days",
+                        json::value_c::make_int((i_now - i_modified) / 86400));
+    o_report.set_member("homepages_present", json::value_c::make_int(i_present));
+    o_report.set_member("homepages_missing", json::value_c::make_int(i_missing));
+    o_report.set_member("source", o_source);
+    o_report.set_member("state", o_state);
+    return o_report;
+}
+
 }  // namespace filetype::enrich

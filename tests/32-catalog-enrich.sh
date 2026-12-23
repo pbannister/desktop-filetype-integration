@@ -197,6 +197,30 @@ cmp -s "$FILE_BATCH_CATALOG" "$DIRECTORY_TEST/empty-before.json" \
 jq -e '(.checks | length) == 30 and ([.checks[] | select(.found == false)] | length) == 30' \
     "$FILE_EMPTY_STATE" >/dev/null || fail 'the check state did not record every miss'
 
+DIRECTORY_FAKEBIN_NETWORK="$DIRECTORY_TEST/fakebin-network"
+mkdir -p "$DIRECTORY_FAKEBIN_NETWORK"
+cat > "$DIRECTORY_FAKEBIN_NETWORK/curl" <<'SH'
+#!/bin/sh
+: > "$FILETYPE_NETWORK_MARKER"
+exit 99
+SH
+chmod 755 "$DIRECTORY_FAKEBIN_NETWORK/curl"
+export FILETYPE_NETWORK_MARKER="$DIRECTORY_TEST/network-used"
+PATH="$DIRECTORY_FAKEBIN_NETWORK:$PATH" "$FILETYPE" catalog-enrich --status \
+    --catalog "$FILE_BATCH_CATALOG" --state "$FILE_EMPTY_STATE" --json \
+    > "$DIRECTORY_TEST/status.json" || fail 'catalog-enrich --status failed'
+[ ! -e "$FILETYPE_NETWORK_MARKER" ] || fail '--status made a network request'
+jq -e '.entries == 30 and .homepages_missing == 30 and .homepages_present == 0 and
+       .source.eligible == 30 and .source.never_checked == 0 and
+       .source.checked_within_day == 30 and .state.records == 30' \
+    "$DIRECTORY_TEST/status.json" >/dev/null || fail 'the status report is wrong'
+PATH="$DIRECTORY_FAKEBIN_NETWORK:$PATH" "$FILETYPE" catalog-enrich --status \
+    --catalog "$FILE_BATCH_CATALOG" --state "$FILE_EMPTY_STATE" > "$DIRECTORY_TEST/status.txt" \
+    || fail 'catalog-enrich --status text report failed'
+grep -q '^flathub: 30 eligible' "$DIRECTORY_TEST/status.txt" \
+    || fail 'the text status report is missing the source line'
+[ ! -e "$FILETYPE_NETWORK_MARKER" ] || fail 'the text --status report made a network request'
+
 DIRECTORY_FAKEBIN_LARGE="$DIRECTORY_TEST/fakebin-large"
 mkdir -p "$DIRECTORY_FAKEBIN_LARGE"
 cat > "$DIRECTORY_FAKEBIN_LARGE/curl" <<'SH'

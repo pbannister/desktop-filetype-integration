@@ -1554,6 +1554,35 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     }
     s_state = util::expand_user(s_state);
     const bool b_debian = "debian" == s_source_name;
+    if (parse_flag(o_arguments, "--status")) {
+        try {
+            const json::value_c o_status = enrich::catalog_status(s_catalog, b_debian, s_state);
+            if (b_json) {
+                print_json_document(o_status);
+                return EXIT_OK;
+            }
+            const json::value_c *p_source = o_status.member("source");
+            const json::value_c *p_state = o_status.member("state");
+            std::cout << "catalog: " << o_status.string_or("path") << " ("
+                      << o_status.int_or("bytes") << " bytes, " << o_status.int_or("entries")
+                      << " entries)\n";
+            std::cout << "catalog age: " << o_status.int_or("catalog_age_days") << " days\n";
+            std::cout << "homepages: " << o_status.int_or("homepages_present") << " present, "
+                      << o_status.int_or("homepages_missing") << " missing\n";
+            std::cout << p_source->string_or("name") << ": " << p_source->int_or("eligible")
+                      << " eligible; never checked " << p_source->int_or("never_checked")
+                      << "; checked within a day " << p_source->int_or("checked_within_day")
+                      << ", within a week " << p_source->int_or("checked_within_week")
+                      << ", within a month " << p_source->int_or("checked_within_month")
+                      << ", older " << p_source->int_or("checked_older") << "\n";
+            std::cout << "check state: " << p_state->string_or("path") << " ("
+                      << p_state->int_or("records") << " records)\n";
+            return EXIT_OK;
+        } catch (const std::exception &o_error) {
+            std::cerr << "catalog-enrich: " << o_error.what() << "\n";
+            return EXIT_FAILURE;
+        }
+    }
     try {
         const json::value_c o_report =
             enrich::enrich_catalog(s_catalog, b_debian, static_cast<int>(i_workers),

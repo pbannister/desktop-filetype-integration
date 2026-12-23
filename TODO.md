@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] report the size and age of the catalog with `catalog-enrich --status`:
-    * [ ] print the entry count, file size, file age, homepages present and missing, and check counts by age (never, within a day, week, month, older), reading only local files;
-    * [ ] test in the catalog-enrich test that `--status` makes no network request, using a fake `curl` that fails the test if it runs, and that the JSON report has the expected counts.
-
 * [ ] limit how many entries one enrichment run checks:
     * [ ] check at most 50 entries by default, accept `--limit N` for another positive count, and accept `--no-limit` to check every eligible entry;
     * [ ] test in the catalog-enrich test that `--limit 2` selects two candidates, `--no-limit` selects all of them, and `--limit 0` is a usage error.
@@ -27,6 +23,10 @@
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] report the size and age of the catalog with `catalog-enrich --status` (2026-12-23):
+    * [x] print the entry count, file size, file age, homepages present and missing, and check counts by age (never, within a day, week, month, older), reading only local files;
+    * [x] test in the catalog-enrich test that `--status` makes no network request, using a fake `curl` that fails the test if it runs, and that the JSON report has the expected counts.
 
 * [x] record catalog-enrichment checks in a state file, separate from the catalog (2026-12-23):
     * [x] write each checked entry's time and result (`found` true or false) to `paths::cache_dir()/catalog-enrich-checks.json`, overridable with `--state PATH`, saving after each batch and never in dry-run mode;
