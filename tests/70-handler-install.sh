@@ -23,6 +23,30 @@ fail() {
 # The C++ unit test checks MimeAppsEditor, quoting, install/uninstall.
 "$REPOSITORY_ROOT/dataflow.out/build/desktop-integration-test" >/dev/null
 
+# Bulk handler operations must not invoke `gio mime` once per MIME type.
+DIRECTORY_NOGIO="$DIRECTORY_TEST/no-gio-bin"
+FILE_GIO_LOG="$DIRECTORY_TEST/gio-calls.txt"
+mkdir -p "$DIRECTORY_NOGIO"
+cat > "$DIRECTORY_NOGIO/gio" <<EOF
+#!/bin/sh
+echo call >> "$FILE_GIO_LOG"
+exit 1
+EOF
+chmod 755 "$DIRECTORY_NOGIO/gio"
+: > "$FILE_GIO_LOG"
+PATH="$DIRECTORY_NOGIO:$PATH" FILETYPE_INTEGRATION_NO_GIO=0 \
+    "$FILETYPE" handler install --dry-run --no-nautilus --json \
+    > "$DIRECTORY_TEST/no-gio-dry.json" || fail 'dry-run install with gio lookup failed'
+[ ! -s "$FILE_GIO_LOG" ] \
+    || fail 'handler install queried gio once per MIME type'
+: > "$FILE_GIO_LOG"
+set +e
+PATH="$DIRECTORY_NOGIO:$PATH" FILETYPE_INTEGRATION_NO_GIO=0 \
+    "$FILETYPE" handler status --json >/dev/null 2>&1
+set -e
+[ ! -s "$FILE_GIO_LOG" ] \
+    || fail 'handler status queried gio once per MIME type'
+
 # 1. A dry run changes nothing but reports the plan.
 before=$(find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | wc -l)
 "$FILETYPE" handler install --dry-run --no-nautilus --json > "$DIRECTORY_TEST/dry.json" \

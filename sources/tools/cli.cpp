@@ -968,7 +968,7 @@ int command_handler(const std::vector<std::string> &o_arguments) {
     }
     if ("status" == s_action) {
         const mime::type_index_c o_index = mime::type_index_c::load();
-        const desktop::application_index_c o_installed(o_index);
+        const desktop::application_index_c o_installed(o_index, false);
         const integration::handler_status_o o_status =
             integration::handler_status(o_index, o_installed);
         if (b_json) {
@@ -999,7 +999,7 @@ int command_handler(const std::vector<std::string> &o_arguments) {
     }
     if ("install" == s_action) {
         const mime::type_index_c o_index = mime::type_index_c::load();
-        const desktop::application_index_c o_installed(o_index);
+        const desktop::application_index_c o_installed(o_index, false);
         const integration::install_result_o o_result = integration::install_handler(
             o_index, o_installed, !b_no_defaults, !b_no_nautilus, b_dry_run);
         if (b_json) {
@@ -1448,7 +1448,7 @@ int command_types(const std::vector<std::string> &o_arguments) {
 int command_doctor(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const mime::type_index_c o_index = mime::type_index_c::load();
-    const desktop::application_index_c o_installed(o_index);
+    const desktop::application_index_c o_installed(o_index, false);
     std::string s_catalog_error;
     int i_catalog_count = 0;
     bool b_catalog_ok = true;
@@ -1724,7 +1724,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
 int command_catalog_export(const std::vector<std::string> &o_arguments) {
     const bool b_fail_missing = parse_flag(o_arguments, "--fail-on-missing");
     const mime::type_index_c o_index = mime::type_index_c::load();
-    const desktop::application_index_c o_installed(o_index);
+    const desktop::application_index_c o_installed(o_index, false);
     const catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
     const std::vector<std::string> o_types = integration::handler_mime_types(o_index);
     long long i_unhandled = 0;
