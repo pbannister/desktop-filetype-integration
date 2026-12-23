@@ -95,6 +95,87 @@ std::string make_two_entry_zip(const std::vector<std::pair<std::string, std::str
     return s_zip;
 }
 
+std::string make_deflate_zip(const std::string &s_name, const std::string &s_content,
+                             const std::string &s_trailing) {
+    z_stream o_stream{};
+    if (Z_OK != ::deflateInit2(&o_stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, -MAX_WBITS, 8,
+                               Z_DEFAULT_STRATEGY)) {
+        return "";
+    }
+    std::string s_compressed;
+    s_compressed.resize(::deflateBound(&o_stream, static_cast<uLong>(s_content.size())) + 1);
+    o_stream.next_in = reinterpret_cast<Bytef *>(const_cast<char *>(s_content.data()));
+    o_stream.avail_in = static_cast<uInt>(s_content.size());
+    o_stream.next_out = reinterpret_cast<Bytef *>(s_compressed.data());
+    o_stream.avail_out = static_cast<uInt>(s_compressed.size());
+    const int i_result = ::deflate(&o_stream, Z_FINISH);
+    const std::size_t u_size = static_cast<std::size_t>(o_stream.total_out);
+    ::deflateEnd(&o_stream);
+    if (Z_STREAM_END != i_result) {
+        return "";
+    }
+    s_compressed.resize(u_size);
+    s_compressed += s_trailing;
+    auto append_u16 = [](std::string &s_out, std::uint16_t u_value) {
+        s_out.push_back(static_cast<char>(u_value & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 8) & 0xff));
+    };
+    auto append_u32 = [](std::string &s_out, std::uint32_t u_value) {
+        s_out.push_back(static_cast<char>(u_value & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 8) & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 16) & 0xff));
+        s_out.push_back(static_cast<char>((u_value >> 24) & 0xff));
+    };
+    const std::uint32_t u_crc = static_cast<std::uint32_t>(
+        ::crc32(::crc32(0L, Z_NULL, 0),
+                reinterpret_cast<const Bytef *>(s_content.data()),
+                static_cast<uInt>(s_content.size())));
+    std::string s_zip;
+    append_u32(s_zip, 0x04034b50U);
+    append_u16(s_zip, 20);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 8);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u32(s_zip, u_crc);
+    append_u32(s_zip, static_cast<std::uint32_t>(s_compressed.size()));
+    append_u32(s_zip, static_cast<std::uint32_t>(s_content.size()));
+    append_u16(s_zip, static_cast<std::uint16_t>(s_name.size()));
+    append_u16(s_zip, 0);
+    s_zip += s_name;
+    s_zip += s_compressed;
+    const std::uint32_t u_central_offset = static_cast<std::uint32_t>(s_zip.size());
+    append_u32(s_zip, 0x02014b50U);
+    append_u16(s_zip, 20);
+    append_u16(s_zip, 20);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 8);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u32(s_zip, u_crc);
+    append_u32(s_zip, static_cast<std::uint32_t>(s_compressed.size()));
+    append_u32(s_zip, static_cast<std::uint32_t>(s_content.size()));
+    append_u16(s_zip, static_cast<std::uint16_t>(s_name.size()));
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u32(s_zip, 0);
+    append_u32(s_zip, 0);
+    s_zip += s_name;
+    const std::uint32_t u_central_size =
+        static_cast<std::uint32_t>(s_zip.size()) - u_central_offset;
+    append_u32(s_zip, 0x06054b50U);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 0);
+    append_u16(s_zip, 1);
+    append_u16(s_zip, 1);
+    append_u32(s_zip, u_central_size);
+    append_u32(s_zip, u_central_offset);
+    append_u16(s_zip, 0);
+    return s_zip;
+}
+
 bool has_token(const std::vector<clues::clue_o> &o_clues, const std::string &s_token) {
     for (const clues::clue_o &o_clue : o_clues) {
         if (o_clue.token() == s_token) {
@@ -247,6 +328,27 @@ int main() {
     util::zip_archive_c o_empty_zip;
     EXPECT_TRUE(o_empty_zip.load_bytes(s_empty_zip, 10, s_zip_error));
     EXPECT_TRUE(o_empty_zip.entries().empty());
+    const std::string s_deflate_zip = make_deflate_zip("a.txt", "deflated content", "");
+    EXPECT_TRUE(!s_deflate_zip.empty());
+    util::zip_archive_c o_deflate_zip;
+    EXPECT_TRUE(o_deflate_zip.load_bytes(s_deflate_zip, 10, s_zip_error));
+    const auto *p_deflate_entry = o_deflate_zip.find("a.txt");
+    EXPECT_TRUE(nullptr != p_deflate_entry);
+    if (nullptr != p_deflate_entry) {
+        std::string s_extracted;
+        EXPECT_TRUE(o_deflate_zip.extract(*p_deflate_entry, s_extracted, s_zip_error));
+        EXPECT_EQ(std::string("deflated content"), s_extracted);
+    }
+    const std::string s_trailing_zip = make_deflate_zip("a.txt", "deflated content", "x");
+    util::zip_archive_c o_trailing_zip;
+    EXPECT_TRUE(o_trailing_zip.load_bytes(s_trailing_zip, 10, s_zip_error));
+    const auto *p_trailing_entry = o_trailing_zip.find("a.txt");
+    EXPECT_TRUE(nullptr != p_trailing_entry);
+    if (nullptr != p_trailing_entry) {
+        std::string s_extracted;
+        EXPECT_FALSE(o_trailing_zip.extract(*p_trailing_entry, s_extracted, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "deflate stream has trailing data");
+    }
     const auto *p_good_entry = o_zip.find("a.txt");
     EXPECT_TRUE(nullptr != p_good_entry);
     if (nullptr != p_good_entry) {

@@ -52,9 +52,14 @@ bool inflate_raw(const std::string &s_input, std::uint64_t u_size_expected,
         return false;
     }
     const int i_result = inflate(&o_stream, Z_FINISH);
+    const bool b_trailing = 0 != o_stream.avail_in;
     inflateEnd(&o_stream);
     if (Z_STREAM_END != i_result) {
         s_error = "deflate stream did not end cleanly";
+        return false;
+    }
+    if (b_trailing) {
+        s_error = "deflate stream has trailing data";
         return false;
     }
     if (static_cast<std::uint64_t>(o_stream.total_out) != u_size_expected) {

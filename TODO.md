@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] reject deflate streams with trailing data.
 * [ ] fall back to gio when opening About links.
 
 ## Recently Completed
+
+* [x] reject deflate streams with trailing data (2026-12-22):
+    * [x] reject deflated members whose compressed input has unconsumed bytes after the stream ends;
+    * [x] test a deflated ZIP member with and without trailing data in the clue unit test.
 
 * [x] accept valid empty ZIP archives (2026-12-22):
     * [x] recognize an archive that begins with an end-of-central-directory record;
