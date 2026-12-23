@@ -98,6 +98,43 @@ int main() {
     }
     EXPECT_TRUE(o_download.empty());
 
+    const std::map<std::string, std::string> o_flatpak_command = {
+        {"method", "flatpak"}, {"package", "org.example.App"}};
+    const std::string s_install_steps_dir =
+        filetype_test::make_temp_directory("install-steps");
+    EXPECT_FALSE(s_install_steps_dir.empty());
+    util::write_text_atomic(s_install_steps_dir + "/apt-get", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_install_steps_dir + "/sudo", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_install_steps_dir.c_str(), 1);
+    const auto o_install_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(2u, o_install_steps.size());
+    if (2u == o_install_steps.size()) {
+        EXPECT_EQ(std::string("sudo, -n, apt-get, install, -y, flatpak"),
+                  util::join(o_install_steps[0], ", "));
+        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+                  util::join(o_install_steps[1], ", "));
+    }
+    const std::string s_no_helper_dir =
+        filetype_test::make_temp_directory("install-no-helper");
+    util::write_text_atomic(s_no_helper_dir + "/apt-get", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_no_helper_dir.c_str(), 1);
+    EXPECT_TRUE(catalog::install_argv_steps(o_flatpak_command).empty());
+    const std::string s_flatpak_present_dir =
+        filetype_test::make_temp_directory("install-flatpak-present");
+    util::write_text_atomic(s_flatpak_present_dir + "/flatpak", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_flatpak_present_dir.c_str(), 1);
+    const auto o_present_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(1u, o_present_steps.size());
+    if (1u == o_present_steps.size()) {
+        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+                  util::join(o_present_steps[0], ", "));
+    }
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
+
     // About candidates: every application has at least two distinct HTTP(S)
     // URLs and no search pages.
     for (const auto &p_app : o_catalog.applications) {

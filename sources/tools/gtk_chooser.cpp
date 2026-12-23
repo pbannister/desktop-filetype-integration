@@ -7,6 +7,7 @@
 #include "launch/file_launcher.h"
 #include "mime/mime_index.h"
 #include "util/paths.h"
+#include "util/process.h"
 #include "util/text.h"
 #include "version/version.h"
 
@@ -321,73 +322,87 @@ gboolean on_output_update(gpointer p_data) {
 }
 
 void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
-                        std::vector<std::string> o_arguments) {
+                        std::vector<std::vector<std::string>> o_steps) {
     g_object_ref(p_dialog->p_buffer);
     std::string s_error;
-    GSubprocessLauncher *p_launcher = g_subprocess_launcher_new(
-        static_cast<GSubprocessFlags>(G_SUBPROCESS_FLAGS_STDIN_PIPE |
-                                      G_SUBPROCESS_FLAGS_STDOUT_PIPE |
-                                      G_SUBPROCESS_FLAGS_STDERR_MERGE));
-    std::vector<char *> o_raw;
-    for (const std::string &s_argument : o_arguments) {
-        o_raw.push_back(const_cast<char *>(s_argument.c_str()));
-    }
-    o_raw.push_back(nullptr);
-    GError *p_error = nullptr;
-    GSubprocess *p_process =
-        g_subprocess_launcher_spawnv(p_launcher, o_raw.data(), &p_error);
-    g_object_unref(p_launcher);
-    if (nullptr == p_process) {
-        s_error = (nullptr != p_error) ? p_error->message : "cannot start process";
-        if (nullptr != p_error) {
-            g_error_free(p_error);
+    bool b_spawn_error = false;
+    int i_status = 0;
+    for (std::size_t u_step = 0; u_step < o_steps.size(); ++u_step) {
+        const std::vector<std::string> &o_arguments = o_steps[u_step];
+        {
+            auto *p_update = new output_update_o();
+            p_update->p_buffer = p_dialog->p_buffer;
+            if (0 != u_step) {
+                p_update->s_text = "\n";
+            }
+            p_update->s_text += "$ " + launch::command_text(o_arguments) + "\n\n";
+            g_object_ref(p_update->p_buffer);
+            g_idle_add(on_output_update, p_update);
         }
-        auto *p_update = new output_update_o();
-        p_update->p_buffer = p_dialog->p_buffer;
-        p_update->b_finish = true;
-        p_update->b_error = true;
-        p_update->s_error = s_error;
-        p_update->p_dialog = p_dialog;
-        g_idle_add(on_output_update, p_update);
-        return;
-    }
-    GOutputStream *p_stdin = g_subprocess_get_stdin_pipe(p_process);
-    if (nullptr != p_stdin) {
-        g_output_stream_close(p_stdin, nullptr, nullptr);
-    }
-    GInputStream *p_stdout = g_subprocess_get_stdout_pipe(p_process);
-    char s_buffer[4096];
-    while (true) {
-        gssize i_count = g_input_stream_read(p_stdout, s_buffer, sizeof(s_buffer), nullptr,
-                                             nullptr);
-        if (0 >= i_count) {
+        GSubprocessLauncher *p_launcher = g_subprocess_launcher_new(
+            static_cast<GSubprocessFlags>(G_SUBPROCESS_FLAGS_STDIN_PIPE |
+                                          G_SUBPROCESS_FLAGS_STDOUT_PIPE |
+                                          G_SUBPROCESS_FLAGS_STDERR_MERGE));
+        std::vector<char *> o_raw;
+        for (const std::string &s_argument : o_arguments) {
+            o_raw.push_back(const_cast<char *>(s_argument.c_str()));
+        }
+        o_raw.push_back(nullptr);
+        GError *p_error = nullptr;
+        GSubprocess *p_process =
+            g_subprocess_launcher_spawnv(p_launcher, o_raw.data(), &p_error);
+        g_object_unref(p_launcher);
+        if (nullptr == p_process) {
+            s_error = (nullptr != p_error) ? p_error->message : "cannot start process";
+            if (nullptr != p_error) {
+                g_error_free(p_error);
+            }
+            b_spawn_error = true;
+            i_status = -1;
             break;
         }
-        auto *p_update = new output_update_o();
-        p_update->p_buffer = p_dialog->p_buffer;
-        p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
-        g_object_ref(p_update->p_buffer);
-        g_idle_add(on_output_update, p_update);
+        GOutputStream *p_stdin = g_subprocess_get_stdin_pipe(p_process);
+        if (nullptr != p_stdin) {
+            g_output_stream_close(p_stdin, nullptr, nullptr);
+        }
+        GInputStream *p_stdout = g_subprocess_get_stdout_pipe(p_process);
+        char s_buffer[4096];
+        while (true) {
+            gssize i_count = g_input_stream_read(p_stdout, s_buffer, sizeof(s_buffer), nullptr,
+                                                 nullptr);
+            if (0 >= i_count) {
+                break;
+            }
+            auto *p_update = new output_update_o();
+            p_update->p_buffer = p_dialog->p_buffer;
+            p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
+            g_object_ref(p_update->p_buffer);
+            g_idle_add(on_output_update, p_update);
+        }
+        if (!g_subprocess_wait(p_process, nullptr, nullptr)) {
+            s_error = "the installer did not finish";
+        }
+        i_status = g_subprocess_get_if_exited(p_process)
+                       ? g_subprocess_get_exit_status(p_process)
+                       : -1;
+        g_object_unref(p_process);
+        if (!s_error.empty() || 0 != i_status) {
+            break;
+        }
     }
-    if (!g_subprocess_wait(p_process, nullptr, nullptr)) {
-        s_error = "the installer did not finish";
-    }
-    const int i_status = g_subprocess_get_if_exited(p_process)
-                             ? g_subprocess_get_exit_status(p_process)
-                             : -1;
     auto *p_finish = new output_update_o();
     p_finish->p_buffer = p_dialog->p_buffer;
     p_finish->b_finish = true;
+    p_finish->b_error = b_spawn_error;
     p_finish->i_status = i_status;
     p_finish->s_error = s_error;
     p_finish->p_dialog = p_dialog;
     g_idle_add(on_output_update, p_finish);
-    g_object_unref(p_process);
 }
 
 struct run_button_o {
     std::shared_ptr<install_dialog_o> p_dialog;
-    std::vector<std::string> o_arguments;
+    std::vector<std::vector<std::string>> o_steps;
 };
 
 void on_run_clicked(GtkButton *p_button, gpointer p_data) {
@@ -397,13 +412,10 @@ void on_run_clicked(GtkButton *p_button, gpointer p_data) {
         gtk_widget_set_sensitive(p_widget, FALSE);
     }
     gtk_text_buffer_set_text(GTK_TEXT_BUFFER(p_run->p_dialog->p_buffer), "", -1);
-    append_output(GTK_TEXT_BUFFER(p_run->p_dialog->p_buffer),
-                  "$ " + launch::command_text(p_run->o_arguments) + "\n\n");
-    scroll_output_to_end(p_run->p_dialog->p_output_scroll);
     gtk_label_set_text(GTK_LABEL(p_run->p_dialog->p_status), "Running…");
     std::shared_ptr<install_dialog_o> p_dialog = p_run->p_dialog;
-    std::vector<std::string> o_arguments = p_run->o_arguments;
-    std::thread([p_dialog, o_arguments]() { run_install_worker(p_dialog, o_arguments); })
+    std::vector<std::vector<std::string>> o_steps = p_run->o_steps;
+    std::thread([p_dialog, o_steps]() { run_install_worker(p_dialog, o_steps); })
         .detach();
 }
 
@@ -501,16 +513,23 @@ void show_install_dialog(GtkWindow *p_parent, const catalog::ranked_application_
         set_accessible_name(p_run,
                             s_run_label + " install command for " + o_application.s_name);
         add_css_class(p_run, "suggested-action");
-        const std::vector<std::string> o_arguments = catalog::install_argv(o_command);
-        if (!o_arguments.empty()) {
-            auto *p_run_data = new run_button_o{p_dialog, o_arguments};
+        const std::vector<std::vector<std::string>> o_steps =
+            catalog::install_argv_steps(o_command);
+        if (!o_steps.empty()) {
+            auto *p_run_data = new run_button_o{p_dialog, o_steps};
             g_signal_connect_data(G_OBJECT(p_run), "clicked", G_CALLBACK(on_run_clicked),
                                   p_run_data, free_run_button,
                                   static_cast<GConnectFlags>(0));
         } else {
             gtk_widget_set_sensitive(p_run, FALSE);
+            const bool b_flatpak_missing =
+                "flatpak" == s_method && util::find_in_path("flatpak").empty();
             gtk_widget_set_tooltip_text(
-                p_run, "No supported installer is available on this machine.");
+                p_run,
+                b_flatpak_missing
+                    ? "Flatpak is not installed, and no supported package manager or privilege "
+                      "helper is available to install it."
+                    : "No supported installer is available on this machine.");
         }
         p_dialog->o_run_buttons.push_back(p_run);
         gtk_box_append(GTK_BOX(p_row), p_run);

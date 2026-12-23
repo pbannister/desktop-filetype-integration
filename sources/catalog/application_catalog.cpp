@@ -1441,6 +1441,41 @@ std::vector<std::map<std::string, std::string>> install_commands(
     return o_commands;
 }
 
+namespace {
+
+std::vector<std::string> flatpak_provider_argv() {
+    struct provider_o {
+        const char *s_program;
+        std::vector<std::string> o_arguments;
+    };
+    const provider_o o_providers[] = {
+        {"apt-get", {"install", "-y", "flatpak"}},
+        {"dnf", {"install", "-y", "flatpak"}},
+        {"yum", {"install", "-y", "flatpak"}},
+        {"pacman", {"-S", "--noconfirm", "flatpak"}},
+        {"zypper", {"--non-interactive", "install", "flatpak"}},
+        {"apk", {"add", "flatpak"}}};
+    const bool b_pkexec = !util::find_in_path("pkexec").empty();
+    const bool b_sudo = !util::find_in_path("sudo").empty();
+    if (!b_pkexec && !b_sudo) {
+        return {};
+    }
+    for (const provider_o &o_provider : o_providers) {
+        if (util::find_in_path(o_provider.s_program).empty()) {
+            continue;
+        }
+        std::vector<std::string> o_argv =
+            b_pkexec ? std::vector<std::string>{"pkexec", o_provider.s_program}
+                     : std::vector<std::string>{"sudo", "-n", o_provider.s_program};
+        o_argv.insert(o_argv.end(), o_provider.o_arguments.begin(),
+                      o_provider.o_arguments.end());
+        return o_argv;
+    }
+    return {};
+}
+
+}  // namespace
+
 std::vector<std::string> install_argv(const std::map<std::string, std::string> &o_command) {
     auto o_method_it = o_command.find("method");
     auto o_package_it = o_command.find("package");
@@ -1477,6 +1512,26 @@ std::vector<std::string> install_argv(const std::map<std::string, std::string> &
         return {"xdg-open", s_package};
     }
     return {};
+}
+
+std::vector<std::vector<std::string>> install_argv_steps(
+    const std::map<std::string, std::string> &o_command) {
+    const std::vector<std::string> o_argv = install_argv(o_command);
+    if (o_argv.empty()) {
+        return {};
+    }
+    std::vector<std::vector<std::string>> o_steps;
+    auto o_method = o_command.find("method");
+    if (o_method != o_command.end() && "flatpak" == o_method->second &&
+        util::find_in_path("flatpak").empty()) {
+        const std::vector<std::string> o_provider = flatpak_provider_argv();
+        if (o_provider.empty()) {
+            return {};
+        }
+        o_steps.push_back(o_provider);
+    }
+    o_steps.push_back(o_argv);
+    return o_steps;
 }
 
 std::optional<std::map<std::string, std::string>> preferred_install(
