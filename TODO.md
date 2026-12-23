@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] report the exec failure when `run_command` cannot start a program:
-    * [ ] report `cannot execute <program>: <strerror>` in `s_error` through a close-on-exec pipe, as `spawn_detached` does;
-    * [ ] test the missing-program error text in the process unit test.
-
 ## Recently Completed
+
+* [x] report the exec failure when `run_command` cannot start a program (2026-12-23):
+    * [x] report `cannot execute <program>: <strerror>` in `s_error` through a close-on-exec pipe, as `spawn_detached` does;
+    * [x] test the missing-program error text in the process unit test.
 
 * [x] flush atomic writes to disk before renaming them (2026-12-23):
     * [x] call `fsync` on the temporary file before `rename` in `write_text_atomic`;

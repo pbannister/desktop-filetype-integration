@@ -87,18 +87,35 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
             std::string("cannot create a pipe: ") + std::strerror(i_pipe_error);
         return o_result;
     }
-    const pid_t i_child = ::fork();
-    if (0 > i_child) {
+    int o_exec_pipe[2];
+    if (0 != ::pipe(o_exec_pipe)) {
+        const int i_pipe_error = errno;
         ::close(o_out_pipe[0]);
         ::close(o_out_pipe[1]);
         ::close(o_err_pipe[0]);
         ::close(o_err_pipe[1]);
-        o_result.s_error = std::string("cannot start a child process: ") + std::strerror(errno);
+        o_result.s_error = std::string("cannot create a pipe: ") + std::strerror(i_pipe_error);
+        return o_result;
+    }
+    ::fcntl(o_exec_pipe[0], F_SETFD, FD_CLOEXEC);
+    ::fcntl(o_exec_pipe[1], F_SETFD, FD_CLOEXEC);
+    const pid_t i_child = ::fork();
+    if (0 > i_child) {
+        const int i_fork_error = errno;
+        ::close(o_out_pipe[0]);
+        ::close(o_out_pipe[1]);
+        ::close(o_err_pipe[0]);
+        ::close(o_err_pipe[1]);
+        ::close(o_exec_pipe[0]);
+        ::close(o_exec_pipe[1]);
+        o_result.s_error =
+            std::string("cannot start a child process: ") + std::strerror(i_fork_error);
         return o_result;
     }
     if (0 == i_child) {
         ::close(o_out_pipe[0]);
         ::close(o_err_pipe[0]);
+        ::close(o_exec_pipe[0]);
         const int i_devnull = ::open("/dev/null", O_RDWR);
         if (0 <= i_devnull) {
             ::dup2(i_devnull, STDIN_FILENO);
@@ -122,10 +139,41 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         }
         o_raw.push_back(nullptr);
         ::execvp(o_raw[0], o_raw.data());
+        const int i_exec_error = errno;
+        const char *p_error = reinterpret_cast<const char *>(&i_exec_error);
+        std::size_t u_error_written = 0;
+        while (u_error_written < sizeof(i_exec_error)) {
+            const ssize_t i_count = ::write(o_exec_pipe[1], p_error + u_error_written,
+                                            sizeof(i_exec_error) - u_error_written);
+            if (0 < i_count) {
+                u_error_written += static_cast<std::size_t>(i_count);
+            } else if (0 > i_count && EINTR == errno) {
+                continue;
+            } else {
+                break;
+            }
+        }
         ::_exit(127);
     }
     ::close(o_out_pipe[1]);
     ::close(o_err_pipe[1]);
+    ::close(o_exec_pipe[1]);
+    int i_exec_error = 0;
+    char *p_error_target = reinterpret_cast<char *>(&i_exec_error);
+    std::size_t u_error_read = 0;
+    while (u_error_read < sizeof(i_exec_error)) {
+        const ssize_t i_count = ::read(o_exec_pipe[0], p_error_target + u_error_read,
+                                       sizeof(i_exec_error) - u_error_read);
+        if (0 < i_count) {
+            u_error_read += static_cast<std::size_t>(i_count);
+        } else if (0 == i_count || EINTR != errno) {
+            break;
+        }
+    }
+    ::close(o_exec_pipe[0]);
+    if (0 < u_error_read) {
+        o_result.s_error = "cannot execute " + o_arguments[0] + ": " + std::strerror(i_exec_error);
+    }
     const int i_flags_out = ::fcntl(o_out_pipe[0], F_GETFL);
     ::fcntl(o_out_pipe[0], F_SETFL, i_flags_out | O_NONBLOCK);
     const int i_flags_err = ::fcntl(o_err_pipe[0], F_GETFL);

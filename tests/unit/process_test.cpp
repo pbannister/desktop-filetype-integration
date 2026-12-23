@@ -57,6 +57,7 @@ int main() {
         util::run_command({"/nonexistent/filetype-test-program"});
     EXPECT_TRUE(o_missing.b_started);
     EXPECT_EQ(127, o_missing.i_status);
+    EXPECT_CONTAINS(o_missing.s_error, "cannot execute /nonexistent/filetype-test-program");
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));
