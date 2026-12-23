@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] repair `make catalog-export`:
-    * [ ] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
-    * [ ] no test applies: the target only calls the build, which the suite covers.
-
 ## Recently Completed
+
+* [x] repair `make catalog-export` (2026-12-23):
+    * [x] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
+    * [x] no test applies: the target only calls the build, which the suite covers.
 
 * [x] retry catalog-enrichment fetches that never got an answer (2026-12-23):
     * [x] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;

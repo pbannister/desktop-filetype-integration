@@ -32,7 +32,6 @@ program-build:
 
 catalog-export:
 	sh scripts/program-build.sh
-	cp dataflow.out/catalog-stats.json dataflow.out/catalog-stats.json
 
 site: build
 	sh scripts/site-state-fetch.sh
