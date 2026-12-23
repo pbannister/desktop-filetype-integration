@@ -182,6 +182,21 @@ jq -e '([.applications[] | select(.homepage != null)] | length == 25) and
     "$FILE_BATCH_CATALOG" >/dev/null \
     || fail 'an interrupted run did not keep its finished batch'
 
+DIRECTORY_FAKEBIN_EMPTY="$DIRECTORY_TEST/fakebin-empty"
+mkdir -p "$DIRECTORY_FAKEBIN_EMPTY"
+printf '#!/bin/sh\nexit 0\n' > "$DIRECTORY_FAKEBIN_EMPTY/curl"
+chmod 755 "$DIRECTORY_FAKEBIN_EMPTY/curl"
+write_batch_catalog "$FILE_BATCH_CATALOG"
+cp "$FILE_BATCH_CATALOG" "$DIRECTORY_TEST/empty-before.json"
+FILE_EMPTY_STATE="$DIRECTORY_TEST/empty-state.json"
+PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_BATCH_CATALOG" \
+    --state "$FILE_EMPTY_STATE" --workers 4 --json > "$DIRECTORY_TEST/report-empty.json" 2>/dev/null \
+    || fail 'catalog-enrich with no homepages failed'
+cmp -s "$FILE_BATCH_CATALOG" "$DIRECTORY_TEST/empty-before.json" \
+    || fail 'a run that found nothing rewrote the catalog'
+jq -e '(.checks | length) == 30 and ([.checks[] | select(.found == false)] | length) == 30' \
+    "$FILE_EMPTY_STATE" >/dev/null || fail 'the check state did not record every miss'
+
 DIRECTORY_FAKEBIN_LARGE="$DIRECTORY_TEST/fakebin-large"
 mkdir -p "$DIRECTORY_FAKEBIN_LARGE"
 cat > "$DIRECTORY_FAKEBIN_LARGE/curl" <<'SH'

@@ -1540,11 +1540,24 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: no catalog file; pass --catalog PATH\n";
         return EXIT_FAILURE;
     }
+    bool b_state_present = false;
+    bool b_state_inline = false;
+    std::string s_state =
+        option_value(o_arguments, "--state", b_state_present, &b_state_inline);
+    if (b_state_present &&
+        (s_state.empty() || (!b_state_inline && util::starts_with(s_state, "-")))) {
+        std::cerr << "filetype catalog-enrich: --state requires a path\n";
+        return EXIT_USAGE;
+    }
+    if (!b_state_present) {
+        s_state = paths::cache_dir() + "/catalog-enrich-checks.json";
+    }
+    s_state = util::expand_user(s_state);
     const bool b_debian = "debian" == s_source_name;
     try {
         const json::value_c o_report =
             enrich::enrich_catalog(s_catalog, b_debian, static_cast<int>(i_workers),
-                                   b_dry_run);
+                                   b_dry_run, s_state);
         if (b_json) {
             print_json_document(o_report);
         } else {

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] record catalog-enrichment checks in a state file, separate from the catalog:
-    * [ ] write each checked entry's time and result (`found` true or false) to `paths::cache_dir()/catalog-enrich-checks.json`, overridable with `--state PATH`, saving after each batch and never in dry-run mode;
-    * [ ] test in the catalog-enrich test that a run where nothing is found leaves the catalog file byte-identical and records every checked entry as not found.
-
 * [ ] report the size and age of the catalog with `catalog-enrich --status`:
     * [ ] print the entry count, file size, file age, homepages present and missing, and check counts by age (never, within a day, week, month, older), reading only local files;
     * [ ] test in the catalog-enrich test that `--status` makes no network request, using a fake `curl` that fails the test if it runs, and that the JSON report has the expected counts.
@@ -31,6 +27,10 @@
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] record catalog-enrichment checks in a state file, separate from the catalog (2026-12-23):
+    * [x] write each checked entry's time and result (`found` true or false) to `paths::cache_dir()/catalog-enrich-checks.json`, overridable with `--state PATH`, saving after each batch and never in dry-run mode;
+    * [x] test in the catalog-enrich test that a run where nothing is found leaves the catalog file byte-identical and records every checked entry as not found.
 
 * [x] keep the user informed during `filetype scan` (2026-12-23):
     * [x] print a `checked N files` line to standard error every 100 candidate files;

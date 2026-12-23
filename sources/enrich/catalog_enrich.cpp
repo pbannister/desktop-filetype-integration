@@ -10,6 +10,7 @@
 #include <mutex>
 #include <regex>
 #include <set>
+#include <ctime>
 #include <stdexcept>
 #include <sys/stat.h>
 #include <thread>
@@ -154,6 +155,34 @@ void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin
     }
 }
 
+json::value_c load_checks(const std::string &s_state_path) {
+    json::value_c o_checks = json::value_c::make_object();
+    bool b_ok = false;
+    const std::string s_text = util::read_text_file(s_state_path, b_ok);
+    if (!b_ok) {
+        return o_checks;
+    }
+    json::value_c o_state;
+    std::string s_error;
+    if (!json::value_c::parse(s_text, o_state, s_error) || !o_state.is_object()) {
+        return o_checks;
+    }
+    const json::value_c *p_checks = o_state.member("checks");
+    if (nullptr != p_checks && p_checks->is_object()) {
+        o_checks = *p_checks;
+    }
+    return o_checks;
+}
+
+void save_checks(const std::string &s_state_path, const json::value_c &o_checks) {
+    json::value_c o_state = json::value_c::make_object();
+    o_state.set_member("version", json::value_c::make_int(1));
+    o_state.set_member("checks", o_checks);
+    if (!util::write_text_atomic(s_state_path, o_state.to_text() + "\n")) {
+        throw std::runtime_error("cannot write check state " + s_state_path);
+    }
+}
+
 void write_homepages(json::value_c &o_document, const std::string &s_catalog_path,
                      const std::map<std::string, std::string> &o_found) {
     json::value_c o_new_applications = json::value_c::make_array();
@@ -179,7 +208,7 @@ void write_homepages(json::value_c &o_document, const std::string &s_catalog_pat
 }  // namespace
 
 json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
-                             int i_workers, bool b_dry_run) {
+                             int i_workers, bool b_dry_run, const std::string &s_state_path) {
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
@@ -227,16 +256,27 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     std::atomic<std::size_t> u_completed{0};
     std::mutex o_progress_mutex;
     std::map<std::string, std::string> o_found;
+    const std::string s_source_name = b_debian ? "debian" : "flathub";
+    json::value_c o_checks = load_checks(s_state_path);
     for (std::size_t u_start = 0; u_start < o_urls.size(); u_start += u_batch_size) {
         const std::size_t u_end = std::min(o_urls.size(), u_start + u_batch_size);
         fetch_homepages(o_urls, u_start, u_end, i_worker_count, b_debian, o_fetched_homepages,
                         u_completed, o_progress_mutex);
         bool b_batch_found = false;
+        const long long i_checked_at = static_cast<long long>(std::time(nullptr));
         for (std::size_t u_index = u_start; u_index < u_end; ++u_index) {
-            if (!o_fetched_homepages[u_index].empty()) {
+            const bool b_found = !o_fetched_homepages[u_index].empty();
+            json::value_c o_check = json::value_c::make_object();
+            o_check.set_member("checked", json::value_c::make_int(i_checked_at));
+            o_check.set_member("found", json::value_c::make_boolean(b_found));
+            o_checks.set_member(s_source_name + ":" + o_ids[u_index], o_check);
+            if (b_found) {
                 o_found[o_ids[u_index]] = o_fetched_homepages[u_index];
                 b_batch_found = true;
             }
+        }
+        if (!b_dry_run) {
+            save_checks(s_state_path, o_checks);
         }
         if (!b_dry_run && b_batch_found) {
             write_homepages(o_document, s_catalog_path, o_found);
