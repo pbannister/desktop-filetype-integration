@@ -119,6 +119,8 @@ printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the chooser install worker did not finish correctly: $output"
 printf '%s' "$output" | grep -q 'chooser install failure ok' \
     || fail "the chooser install failure path did not report correctly: $output"
+printf '%s' "$output" | grep -q 'chooser install spawn failure ok' \
+    || fail "the chooser install spawn failure path did not report correctly: $output"
 
 # A missing flatpak is provisioned by a fake package manager before the
 # remote-add and install steps run. The fake pkexec fails, so the worker
@@ -171,6 +173,8 @@ printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the provider install worker did not finish correctly: $output"
 printf '%s' "$output" | grep -q 'chooser install failure ok' \
     || fail "the provider install failure path did not report correctly: $output"
+printf '%s' "$output" | grep -q 'chooser install spawn failure ok' \
+    || fail "the provider install spawn failure path did not report correctly: $output"
 [ -x "$DIRECTORY_PROVIDER_FLATPAK/flatpak" ] \
     || fail 'the fake package manager did not install flatpak'
 [ -f "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" ] \
