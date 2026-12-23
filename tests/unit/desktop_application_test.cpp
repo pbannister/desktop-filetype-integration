@@ -348,6 +348,16 @@ int main() {
     EXPECT_TRUE(o_noexec.count("test-noexec.desktop") > 0 &&
                 !o_noexec.at("test-noexec.desktop").b_executable_available);
 
+    // An executable directory path is not a usable desktop entry program.
+    const std::string s_dir_exec_xdg = s_base + "/dir-exec-xdg";
+    write_desktop(s_dir_exec_xdg, "test-dir-exec.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Dir Exec\nTryExec=" + s_base +
+                      "\nExec=/bin/true %f\nMimeType=text/plain;\n");
+    const auto o_dir_exec =
+        desktop::discover_desktop_entries({s_dir_exec_xdg}, s_base + "/dir-exec-home");
+    EXPECT_TRUE(o_dir_exec.count("test-dir-exec.desktop") > 0 &&
+                !o_dir_exec.at("test-dir-exec.desktop").b_executable_available);
+
     // The C locale does not fall back to an arbitrary translation.
     const std::string s_localized_only_xdg = s_base + "/locale-only-xdg";
     write_desktop(s_localized_only_xdg, "test-only-localized.desktop",

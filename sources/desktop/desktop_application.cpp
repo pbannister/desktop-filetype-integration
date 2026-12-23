@@ -760,6 +760,7 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
             if (!o_app.s_executable.empty()) {
                 if (util::path_is_absolute(o_app.s_executable)) {
                     o_app.b_executable_available =
+                        util::path_is_file(o_app.s_executable) &&
                         0 == ::access(o_app.s_executable.c_str(), X_OK);
                 } else {
                     o_app.b_executable_available =

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] require a regular file when checking absolute desktop entry executables:
-    * [ ] require `util::path_is_file` alongside `X_OK` for absolute `Exec`/`TryExec` paths in `discover_desktop_entries`;
-    * [ ] test a directory path as `TryExec` in the desktop application unit test.
-
 * [ ] match `c++` and other punctuated language terms in project-context matching:
     * [ ] replace the unescaped regex in `application_handles_language` with a boundary-aware literal matcher that handles terms like `c++`;
     * [ ] test a `c++` project-context bonus in the application catalog unit test.
@@ -23,6 +19,10 @@
     * [ ] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
 
 ## Recently Completed
+
+* [x] require a regular file when checking absolute desktop entry executables (2026-12-22):
+    * [x] require `util::path_is_file` alongside `X_OK` for absolute `Exec`/`TryExec` paths in `discover_desktop_entries`;
+    * [x] test a directory path as `TryExec` in the desktop application unit test.
 
 * [x] fall back to gio when opening About links (2026-12-22):
     * [x] try `gio open` when `xdg-open` is missing or fails to spawn;
