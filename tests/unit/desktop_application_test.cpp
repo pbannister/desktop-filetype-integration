@@ -188,6 +188,15 @@ int main() {
     desktop::installed_application_o o_gt;
     o_gt.s_desktop_id = "test-gt.desktop";
     EXPECT_EQ(std::string("https://example.org/gt"), desktop::application_homepage(o_gt));
+    util::write_text_atomic(
+        s_base + "/data/metainfo/test-close-boundary.metainfo.xml",
+        "<?xml version=\"1.0\"?><component><id>test-close-boundary.desktop</id>"
+        "<url note=\"a/b\" type=\"homepage\">https://example.org/real</url-extra>"
+        "</url></component>\n");
+    desktop::installed_application_o o_close_boundary;
+    o_close_boundary.s_desktop_id = "test-close-boundary.desktop";
+    EXPECT_EQ(std::string("https://example.org/real</url-extra>"),
+              desktop::application_homepage(o_close_boundary));
 
     // A Hidden=true override in the user directory suppresses the system entry.
     util::write_text_atomic(s_base + "/data/applications/test-editor.desktop",

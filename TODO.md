@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] match exact closing tags in AppStream homepage parsing:
-    * [ ] check the closing tag name boundary after `</<name>` and detect self-closing tags by their trailing `/` instead of searching the whole tag;
-    * [ ] test a lookalike `</url-extra>` closing tag and a tag with `/` in an attribute in the desktop application unit test.
-
 * [ ] normalize `FILETYPE_EXECUTABLE` paths:
     * [ ] pass the expanded absolute `FILETYPE_EXECUTABLE` override through `util::path_normalize`;
     * [ ] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
 
 ## Recently Completed
+
+* [x] match exact closing tags in AppStream homepage parsing (2026-12-22):
+    * [x] check the closing tag name boundary after `</<name>` and detect self-closing tags by their trailing `/` instead of searching the whole tag;
+    * [x] test a lookalike `</url-extra>` closing tag and a tag with `/` in an attribute in the desktop application unit test.
 
 * [x] reject trailing bytes inside ZIP central directories (2026-12-22):
     * [x] require the parsed central directory records to end exactly at `u_directory_end`;

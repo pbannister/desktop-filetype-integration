@@ -640,9 +640,23 @@ std::map<std::string, std::string> appstream_homepages() {
                 }
                 const std::string s_name = local_xml_name(s_tag);
                 std::size_t u_next = u_end + 1;
-                if (("id" == s_name || "url" == s_name) &&
-                    std::string::npos == s_tag.find('/')) {
-                    const std::size_t u_close = s_xml.find("</" + s_name, u_end + 1);
+                const std::string s_trimmed_tag = util::trim(s_tag);
+                const bool b_self_closing =
+                    !s_trimmed_tag.empty() && '/' == s_trimmed_tag.back();
+                if (("id" == s_name || "url" == s_name) && !b_self_closing) {
+                    const std::string s_close_prefix = "</" + s_name;
+                    std::size_t u_close = s_xml.find(s_close_prefix, u_end + 1);
+                    while (std::string::npos != u_close) {
+                        const std::size_t u_after = u_close + s_close_prefix.size();
+                        if (u_after < s_xml.size()) {
+                            const char c_after = s_xml[u_after];
+                            if ('>' == c_after ||
+                                std::isspace(static_cast<unsigned char>(c_after))) {
+                                break;
+                            }
+                        }
+                        u_close = s_xml.find(s_close_prefix, u_after);
+                    }
                     if (std::string::npos != u_close) {
                         const std::string s_text = util::trim(util::xml_unescape(
                             s_xml.substr(u_end + 1, u_close - u_end - 1)));
