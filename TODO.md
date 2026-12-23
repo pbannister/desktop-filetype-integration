@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] normalize `FILETYPE_EXECUTABLE` paths:
-    * [ ] pass the expanded absolute `FILETYPE_EXECUTABLE` override through `util::path_normalize`;
-    * [ ] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
-
 ## Recently Completed
+
+* [x] normalize `FILETYPE_EXECUTABLE` paths (2026-12-22):
+    * [x] pass the expanded absolute `FILETYPE_EXECUTABLE` override through `util::path_normalize`;
+    * [x] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
 
 * [x] match exact closing tags in AppStream homepage parsing (2026-12-22):
     * [x] check the closing tag name boundary after `</<name>` and detect self-closing tags by their trailing `/` instead of searching the whole tag;

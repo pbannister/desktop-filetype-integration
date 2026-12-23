@@ -33,6 +33,8 @@ int main() {
     ::setenv("FILETYPE_MIME_TYPES_FILE", (s_base + "/missing.types").c_str(), 1);
     ::setenv("FILETYPE_EXECUTABLE", "~/bin/filetype", 1);
     EXPECT_EQ(s_base + "/home/bin/filetype", launch::handler_exec_path());
+    ::setenv("FILETYPE_EXECUTABLE", "/usr/local/../bin/filetype", 1);
+    EXPECT_EQ(std::string("/usr/bin/filetype"), launch::handler_exec_path());
     ::setenv("FILETYPE_EXECUTABLE", "/usr/bin/filetype", 1);
     ::setenv("FILETYPE_INTEGRATION_REQUIRE_SANDBOX", "1", 1);
     const std::string s_launch_bin = s_base + "/launchbin";

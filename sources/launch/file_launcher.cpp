@@ -330,7 +330,7 @@ std::string handler_exec_path() {
     if (nullptr != s_override) {
         const std::string s_expanded = util::expand_user(s_override);
         if (util::path_is_absolute(s_expanded)) {
-            return s_expanded;
+            return util::path_normalize(s_expanded);
         }
     }
     const std::string s_which = util::find_in_path("filetype");
