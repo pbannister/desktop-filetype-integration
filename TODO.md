@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] write catalog enrichment in batches so an interrupted run keeps finished work:
-    * [ ] fetch candidates in batches of 25, apply each batch's homepages to the catalog document, and write the catalog after each batch when not in dry-run mode;
-    * [ ] test that a run over more than one batch writes every found homepage, and that a run stopped after the first batch keeps that batch's homepages, in the catalog-enrich test.
-
 * [ ] keep the user informed during `filetype scan`:
     * [ ] print a `checked N files` line to standard error every 100 candidate files;
     * [ ] test the progress line for a 150-file scan in the command-line test.
 
 ## Recently Completed
+
+* [x] write catalog enrichment in batches so an interrupted run keeps finished work (2026-12-23):
+    * [x] fetch candidates in batches of 25, apply each batch's homepages to the catalog document, and write the catalog after each batch when not in dry-run mode;
+    * [x] test that a run over more than one batch writes every found homepage, and that a run stopped after the first batch keeps that batch's homepages, in the catalog-enrich test.
 
 * [x] keep the user informed during catalog enrichment (2026-12-23):
     * [x] print a `checked N of M` line to standard error as each homepage fetch finishes, serialized across workers;

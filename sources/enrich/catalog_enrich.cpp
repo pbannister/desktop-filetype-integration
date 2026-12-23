@@ -121,6 +121,63 @@ std::string extract_flathub_homepage(const std::string &s_html) {
     return "";
 }
 
+namespace {
+
+void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin,
+                     std::size_t u_end, int i_worker_count, bool b_debian,
+                     std::vector<std::string> &o_homepages, std::atomic<std::size_t> &u_completed,
+                     std::mutex &o_progress_mutex) {
+    std::atomic<std::size_t> u_next{u_begin};
+    auto worker = [&]() {
+        for (;;) {
+            const std::size_t u_index = u_next.fetch_add(1);
+            if (u_index >= u_end) {
+                break;
+            }
+            const std::string s_html = fetch_url(o_urls[u_index]);
+            o_homepages[u_index] = b_debian ? extract_debian_homepage(s_html)
+                                            : extract_flathub_homepage(s_html);
+            const std::size_t u_done = ++u_completed;
+            std::lock_guard<std::mutex> o_progress_lock(o_progress_mutex);
+            std::cerr << "catalog-enrich: checked " << u_done << " of " << o_urls.size() << "\n";
+        }
+    };
+    const std::size_t u_threads =
+        std::min(static_cast<std::size_t>(i_worker_count), u_end - u_begin);
+    std::vector<std::thread> o_threads;
+    o_threads.reserve(u_threads);
+    for (std::size_t u_index = 0; u_index < u_threads; ++u_index) {
+        o_threads.emplace_back(worker);
+    }
+    for (std::thread &o_thread : o_threads) {
+        o_thread.join();
+    }
+}
+
+void write_homepages(json::value_c &o_document, const std::string &s_catalog_path,
+                     const std::map<std::string, std::string> &o_found) {
+    json::value_c o_new_applications = json::value_c::make_array();
+    for (json::value_c o_entry : o_document.member("applications")->items()) {
+        const std::string s_id = o_entry.string_or("id");
+        auto o_found_it = o_found.find(s_id);
+        if (o_found_it != o_found.end()) {
+            o_entry.set_member("homepage", json::value_c::make_string(o_found_it->second));
+        }
+        o_new_applications.append_item(o_entry);
+    }
+    o_document.set_member("applications", o_new_applications);
+    unsigned int u_mode = 0644;
+    struct stat o_status;
+    if (0 == ::stat(s_catalog_path.c_str(), &o_status)) {
+        u_mode = static_cast<unsigned int>(o_status.st_mode & 0777);
+    }
+    if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n", u_mode)) {
+        throw std::runtime_error("cannot write catalog " + s_catalog_path);
+    }
+}
+
+}  // namespace
+
 json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
                              int i_workers, bool b_dry_run) {
     bool b_ok = false;
@@ -165,64 +222,33 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             i_worker_count = static_cast<int>(o_urls.size());
         }
     }
-    std::vector<std::pair<std::string, std::string>> o_results(o_urls.size());
-    std::atomic<std::size_t> u_next{0};
+    constexpr std::size_t u_batch_size = 25;
+    std::vector<std::string> o_fetched_homepages(o_urls.size());
     std::atomic<std::size_t> u_completed{0};
     std::mutex o_progress_mutex;
-    auto worker = [&]() {
-        for (;;) {
-            const std::size_t u_index = u_next.fetch_add(1);
-            if (u_index >= o_urls.size()) {
-                break;
-            }
-            const std::string s_html = fetch_url(o_urls[u_index]);
-            o_results[u_index] = {o_urls[u_index],
-                                  b_debian ? extract_debian_homepage(s_html)
-                                           : extract_flathub_homepage(s_html)};
-            const std::size_t u_done = ++u_completed;
-            std::lock_guard<std::mutex> o_progress_lock(o_progress_mutex);
-            std::cerr << "catalog-enrich: checked " << u_done << " of " << o_urls.size() << "\n";
-        }
-    };
-    std::vector<std::thread> o_threads;
-    o_threads.reserve(static_cast<std::size_t>(i_worker_count));
-    for (int i_index = 0; i_index < i_worker_count; ++i_index) {
-        o_threads.emplace_back(worker);
-    }
-    for (std::thread &o_thread : o_threads) {
-        o_thread.join();
-    }
     std::map<std::string, std::string> o_found;
+    for (std::size_t u_start = 0; u_start < o_urls.size(); u_start += u_batch_size) {
+        const std::size_t u_end = std::min(o_urls.size(), u_start + u_batch_size);
+        fetch_homepages(o_urls, u_start, u_end, i_worker_count, b_debian, o_fetched_homepages,
+                        u_completed, o_progress_mutex);
+        bool b_batch_found = false;
+        for (std::size_t u_index = u_start; u_index < u_end; ++u_index) {
+            if (!o_fetched_homepages[u_index].empty()) {
+                o_found[o_ids[u_index]] = o_fetched_homepages[u_index];
+                b_batch_found = true;
+            }
+        }
+        if (!b_dry_run && b_batch_found) {
+            write_homepages(o_document, s_catalog_path, o_found);
+        }
+    }
     std::vector<std::string> o_failed;
-    for (std::size_t u_index = 0; u_index < o_results.size(); ++u_index) {
-        const std::string &s_homepage = o_results[u_index].second;
-        if (!s_homepage.empty()) {
-            o_found[o_ids[u_index]] = s_homepage;
-        } else {
+    for (std::size_t u_index = 0; u_index < o_fetched_homepages.size(); ++u_index) {
+        if (o_fetched_homepages[u_index].empty()) {
             o_failed.push_back(o_ids[u_index]);
         }
     }
     std::sort(o_failed.begin(), o_failed.end());
-    if (!b_dry_run && !o_found.empty()) {
-        json::value_c o_new_applications = json::value_c::make_array();
-        for (json::value_c o_entry : p_entries->items()) {
-            const std::string s_id = o_entry.string_or("id");
-            auto o_found_it = o_found.find(s_id);
-            if (o_found_it != o_found.end()) {
-                o_entry.set_member("homepage", json::value_c::make_string(o_found_it->second));
-            }
-            o_new_applications.append_item(o_entry);
-        }
-        o_document.set_member("applications", o_new_applications);
-        unsigned int u_mode = 0644;
-        struct stat o_status;
-        if (0 == ::stat(s_catalog_path.c_str(), &o_status)) {
-            u_mode = static_cast<unsigned int>(o_status.st_mode & 0777);
-        }
-        if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n", u_mode)) {
-            throw std::runtime_error("cannot write catalog " + s_catalog_path);
-        }
-    }
     json::value_c o_report = json::value_c::make_object();
     o_report.set_member("candidates", json::value_c::make_int(o_targets.size()));
     o_report.set_member("found", json::value_c::make_int(o_found.size()));

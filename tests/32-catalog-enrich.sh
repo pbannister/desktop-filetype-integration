@@ -131,6 +131,57 @@ jq -e '.candidates == 0 and .dry_run == true' \
     "$DIRECTORY_TEST/dash-catalog.json" >/dev/null \
     || fail 'the inline dash-prefixed catalog report is wrong'
 
+FILE_BATCH_CATALOG="$DIRECTORY_TEST/batch-catalog.json"
+write_batch_catalog() {
+    {
+        printf '{"schema": 1, "applications": [\n'
+        number=1
+        while [ "$number" -le 30 ]; do
+            if [ "$number" -gt 1 ]; then
+                printf ',\n'
+            fi
+            printf '  {"id": "org.example.Batch%s", "name": "Batch %s", "purpose": "Views example files.", "kind": "gui", "maturity": "stable", "popularity": 50, "usefulness": "general", "roles": ["view"], "handles": {"categories": ["text"]}, "install": {"flatpak": "org.example.Batch%s"}}' \
+                "$number" "$number" "$number"
+            number=$((number + 1))
+        done
+        printf '\n]}\n'
+    } > "$1"
+}
+write_batch_catalog "$FILE_BATCH_CATALOG"
+PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_BATCH_CATALOG" \
+    --workers 2 --json > "$DIRECTORY_TEST/report-batch.json" 2>/dev/null \
+    || fail 'batched catalog-enrich failed'
+jq -e '.found == 30 and (.failed | length) == 0' "$DIRECTORY_TEST/report-batch.json" >/dev/null \
+    || fail 'the batched report is wrong'
+jq -e '[.applications[] | select(.homepage != null)] | length == 30' "$FILE_BATCH_CATALOG" \
+    >/dev/null || fail 'not every batched homepage was written'
+
+DIRECTORY_FAKEBIN_KILL="$DIRECTORY_TEST/fakebin-kill"
+mkdir -p "$DIRECTORY_FAKEBIN_KILL"
+cat > "$DIRECTORY_FAKEBIN_KILL/curl" <<'SH'
+#!/bin/sh
+url=
+for argument do
+    url=$argument
+done
+case "$url" in
+    *Batch30) kill -KILL "$PPID"; exit 1 ;;
+esac
+printf '"homepage":"https://example.org/%s"\n' "${url##*/}"
+SH
+chmod 755 "$DIRECTORY_FAKEBIN_KILL/curl"
+write_batch_catalog "$FILE_BATCH_CATALOG"
+set +e
+PATH="$DIRECTORY_FAKEBIN_KILL:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_BATCH_CATALOG" \
+    --workers 1 --json >/dev/null 2>&1
+status_interrupted=$?
+set -e
+[ "$status_interrupted" -ne 0 ] || fail 'the interrupted run reported success'
+jq -e '([.applications[] | select(.homepage != null)] | length == 25) and
+       (.applications[0].homepage == "https://example.org/org.example.Batch1")' \
+    "$FILE_BATCH_CATALOG" >/dev/null \
+    || fail 'an interrupted run did not keep its finished batch'
+
 DIRECTORY_FAKEBIN_LARGE="$DIRECTORY_TEST/fakebin-large"
 mkdir -p "$DIRECTORY_FAKEBIN_LARGE"
 cat > "$DIRECTORY_FAKEBIN_LARGE/curl" <<'SH'
