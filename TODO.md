@@ -2,6 +2,46 @@
 
 ## Open
 
+* [ ] reject unknown command-line options:
+    * [ ] return a usage error naming the option for every subcommand, so a mistyped `handler install --dry-rnu` cannot perform a real install;
+    * [ ] test a mistyped option for each subcommand, and that a mistyped dry run writes nothing, in the command-line test.
+
+* [ ] print usage for `--help` and `-h`:
+    * [ ] print the usage on standard output and exit 0 when either option appears before `--`, without running the command;
+    * [ ] test the global and subcommand forms in the command-line test.
+
+* [ ] retry catalog-enrichment fetches that never got an answer:
+    * [ ] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;
+    * [ ] test an unreachable site, a missing page, and an absent `curl` in the catalog-enrich test.
+
+* [ ] read escaped Flathub homepages:
+    * [ ] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;
+    * [ ] test escaped, slash-escaped, entity-encoded, and hostless homepages in the About links unit test.
+
+* [ ] keep `run_command` pipes out of concurrent children:
+    * [ ] create the pipes with `pipe2` and `O_CLOEXEC` in `run_command` and `spawn_detached`, so one child cannot hold another's output open;
+    * [ ] test that children started from several threads inherit no extra descriptors in the process unit test.
+
+* [ ] apply the `run_command` timeout after a child closes its output:
+    * [ ] keep the deadline while waiting for the child to exit, and kill it when the deadline passes;
+    * [ ] test a sleeping child with closed output and a one-second timeout in the process unit test.
+
+* [ ] let `run_command` work with descriptors above `FD_SETSIZE`:
+    * [ ] wait with `poll` instead of `select`;
+    * [ ] test a command run while more than 1024 descriptors are open in the process unit test.
+
+* [ ] pass absolute file paths to launched applications:
+    * [ ] resolve the path in `launch_application` and `open_as_text`, so a file name starting with a dash is not read as an option;
+    * [ ] test a dash-prefixed relative file in the command-line test and the text fallback in the desktop integration unit test.
+
+* [ ] report a failed `handler uninstall` as a failure:
+    * [ ] exit 1 when a manifest exists but the uninstall fails, and keep exit 3 for a handler that is not installed;
+    * [ ] test both exit codes in the handler install test.
+
+* [ ] repair `make catalog-export`:
+    * [ ] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
+    * [ ] no test applies: the target only calls the build, which the suite covers.
+
 ## Recently Completed
 
 * [x] document the enrichment workflow (2026-12-23):
