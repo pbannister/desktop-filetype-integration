@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] keep the user informed during `filetype scan`:
-    * [ ] print a `checked N files` line to standard error every 100 candidate files;
-    * [ ] test the progress line for a 150-file scan in the command-line test.
-
 ## Recently Completed
+
+* [x] keep the user informed during `filetype scan` (2026-12-23):
+    * [x] print a `checked N files` line to standard error every 100 candidate files;
+    * [x] test the progress line for a 150-file scan in the command-line test.
 
 * [x] write catalog enrichment in batches so an interrupted run keeps finished work (2026-12-23):
     * [x] fetch candidates in batches of 25, apply each batch's homepages to the catalog document, and write the catalog after each batch when not in dry-run mode;

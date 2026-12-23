@@ -818,6 +818,9 @@ int command_scan(const std::vector<std::string> &o_arguments) {
             const catalog::recommendation_o o_recommendation =
                 catalog::recommend(o_identification, o_installed, o_catalog, o_index);
             ++i_files;
+            if (0 == i_files % 100) {
+                std::cerr << "filetype scan: checked " << i_files << " files\n";
+            }
             if (o_recommendation.b_unhandled) {
                 ++i_unhandled;
             } else {

@@ -216,6 +216,23 @@ done
 jq -e '.summary.files == 3 and (.files | length) == 3' "$DIRECTORY_TEST/limit.json" >/dev/null \
     || fail 'the scan limit was not enforced'
 
+# 7.1.0 A long scan reports progress on standard error every 100 files.
+DIRECTORY_PROGRESS="$DIRECTORY_TEST/progress"
+mkdir -p "$DIRECTORY_PROGRESS"
+number_progress=0
+while [ "$number_progress" -lt 150 ]; do
+    : > "$DIRECTORY_PROGRESS/file-$number_progress.bin"
+    number_progress=$((number_progress + 1))
+done
+"$FILETYPE" scan --json "$DIRECTORY_PROGRESS" > "$DIRECTORY_TEST/progress.json" \
+    2> "$DIRECTORY_TEST/progress.txt" || fail 'scan with progress reporting failed'
+[ "$(grep -c '^filetype scan: checked [0-9]* files$' "$DIRECTORY_TEST/progress.txt")" -eq 1 ] \
+    || fail 'scan did not report progress once per 100 files'
+grep -q '^filetype scan: checked 100 files$' "$DIRECTORY_TEST/progress.txt" \
+    || fail 'scan progress did not report 100 files'
+jq -e '.summary.files == 150' "$DIRECTORY_TEST/progress.json" >/dev/null \
+    || fail 'the progress scan did not count every file'
+
 # 7.1.1 A non-regular scan root is counted as skipped.
 if command -v mkfifo >/dev/null 2>&1; then
     mkfifo "$DIRECTORY_TEST/scan-fifo"
