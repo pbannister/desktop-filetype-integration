@@ -1032,6 +1032,7 @@ int command_handler(const std::vector<std::string> &o_arguments) {
         return o_result.b_ok ? EXIT_OK : EXIT_FAILURE;
     }
     if ("uninstall" == s_action) {
+        const bool b_manifest_present = util::path_is_file(paths::handler_manifest_path());
         const integration::uninstall_result_o o_result =
             integration::uninstall_handler(b_dry_run);
         if (b_json) {
@@ -1054,7 +1055,10 @@ int command_handler(const std::vector<std::string> &o_arguments) {
                 std::cout << "  Note: " << s_note << "\n";
             }
         }
-        return o_result.b_ok ? EXIT_OK : EXIT_NOT_INSTALLED;
+        if (o_result.b_ok) {
+            return EXIT_OK;
+        }
+        return b_manifest_present ? EXIT_FAILURE : EXIT_NOT_INSTALLED;
     }
     std::cerr << "filetype handler: unknown action " << s_action << "\n";
     return EXIT_USAGE;

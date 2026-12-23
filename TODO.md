@@ -26,15 +26,15 @@
     * [ ] resolve the path in `launch_application` and `open_as_text`, so a file name starting with a dash is not read as an option;
     * [ ] test a dash-prefixed relative file in the command-line test and the text fallback in the desktop integration unit test.
 
-* [ ] report a failed `handler uninstall` as a failure:
-    * [ ] exit 1 when a manifest exists but the uninstall fails, and keep exit 3 for a handler that is not installed;
-    * [ ] test both exit codes in the handler install test.
-
 * [ ] repair `make catalog-export`:
     * [ ] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] report a failed `handler uninstall` as a failure (2026-12-23):
+    * [x] exit 1 when a manifest exists but the uninstall fails, and keep exit 3 for a handler that is not installed;
+    * [x] test both exit codes in the handler install test.
 
 * [x] print usage for `--help` and `-h` (2026-12-23):
     * [x] print the usage on standard output and exit 0 when either option appears before `--`, without running the command;

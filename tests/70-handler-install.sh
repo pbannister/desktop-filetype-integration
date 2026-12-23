@@ -160,5 +160,22 @@ if grep -q '^Installed Discover Applications' "$DIRECTORY_TEST/guard-text.out"; 
     fail 'a failed install claimed success'
 fi
 
+# 9. An uninstall that fails is a failure, not a missing handler.
+if [ "$(id -u)" -ne 0 ]; then
+    filetype_cleanup
+    filetype_sandbox
+    "$FILETYPE" handler install --no-nautilus >/dev/null || fail 'install before the failure test failed'
+    chmod 555 "$XDG_CONFIG_HOME"
+    set +e
+    "$FILETYPE" handler uninstall > "$DIRECTORY_TEST/uninstall-failed.out" 2>&1
+    status=$?
+    set -e
+    chmod 755 "$XDG_CONFIG_HOME"
+    [ "$status" -eq 1 ] || fail "a failed uninstall exited $status, expected 1"
+    grep -q 'Could not write' "$DIRECTORY_TEST/uninstall-failed.out" \
+        || fail 'the failed uninstall did not explain itself'
+    "$FILETYPE" handler uninstall >/dev/null || fail 'the uninstall retry failed'
+fi
+
 echo '70-handler-install: ok'
 exit 0
