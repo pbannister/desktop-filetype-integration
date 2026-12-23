@@ -465,6 +465,33 @@ int main() {
         }
         EXPECT_TRUE(b_context_note);
 
+        // Punctuated language terms such as C++ match project context without regex errors.
+        const catalog::application_catalog_c o_cpp_catalog = parse_catalog(R"({
+          "schema": 1, "applications": [{
+            "id": "org.example.CppCompiler", "name": "C++ Builder",
+            "purpose": "Compiles C++ projects.",
+            "kind": "cli", "maturity": "stable", "popularity": 50,
+            "usefulness": "primary", "roles": ["compile"],
+            "handles": {"mime": ["text/x-c++src"]},
+            "install": {"apt": "cpp-builder"}
+          }]
+        })");
+        const std::string s_cpp_project = s_project_root + "/cpp-project";
+        util::write_text_atomic(s_cpp_project + "/CMakeLists.txt", "project(cpp)\n");
+        util::write_text_atomic(s_cpp_project + "/main.cpp", "int main() { return 0; }\n");
+        identify::identification_o o_cpp_id;
+        o_cpp_id.s_path = s_cpp_project + "/main.cpp";
+        o_cpp_id.s_mime = "text/x-c++src";
+        o_cpp_id.s_category = "code";
+        o_cpp_id.b_exists = true;
+        const catalog::recommendation_o o_cpp_rec =
+            catalog::recommend(o_cpp_id, o_installed, o_cpp_catalog, o_index);
+        const auto *p_cpp_builder = find_name(o_cpp_rec.o_available, "C++ Builder");
+        EXPECT_TRUE(nullptr != p_cpp_builder);
+        if (nullptr != p_cpp_builder) {
+            EXPECT_CONTAINS(util::join(p_cpp_builder->o_reasons, "|"), "source-tree");
+        }
+
         // The install summary reports changes honestly.
         catalog::application_catalog_c o_small = parse_catalog(R"({
           "schema": 1, "applications": [{

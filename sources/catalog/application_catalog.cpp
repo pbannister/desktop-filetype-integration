@@ -602,6 +602,28 @@ bool catalog_is_installed(const catalog_application_o &o_application,
     return false;
 }
 
+bool is_word_char(char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || '_' == c;
+}
+
+bool contains_language_term(const std::string &s_haystack, const std::string &s_term) {
+    const std::string s_needle = util::to_lower(s_term);
+    if (s_needle.empty()) {
+        return false;
+    }
+    std::size_t u_pos = 0;
+    while (std::string::npos != (u_pos = s_haystack.find(s_needle, u_pos))) {
+        const bool b_left_ok = (0 == u_pos) || !is_word_char(s_haystack[u_pos - 1]);
+        const std::size_t u_end = u_pos + s_needle.size();
+        const bool b_right_ok = (u_end == s_haystack.size()) || !is_word_char(s_haystack[u_end]);
+        if (b_left_ok && b_right_ok) {
+            return true;
+        }
+        ++u_pos;
+    }
+    return false;
+}
+
 bool application_handles_language(const catalog_application_o &o_application,
                                   const std::string &s_language) {
     if (s_language.empty()) {
@@ -616,15 +638,8 @@ bool application_handles_language(const catalog_application_o &o_application,
     const std::string s_description = util::to_lower(o_application.s_name + " " +
                                                      o_application.s_purpose);
     for (const std::string &s_term : context::language_terms(s_language)) {
-        if (s_term.empty()) {
-            continue;
-        }
-        try {
-            const std::regex o_pattern("\\b" + s_term + "\\b", std::regex::icase);
-            if (std::regex_search(s_description, o_pattern)) {
-                return true;
-            }
-        } catch (...) {
+        if (contains_language_term(s_description, s_term)) {
+            return true;
         }
     }
     return false;

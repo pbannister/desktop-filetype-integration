@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] match `c++` and other punctuated language terms in project-context matching:
-    * [ ] replace the unescaped regex in `application_handles_language` with a boundary-aware literal matcher that handles terms like `c++`;
-    * [ ] test a `c++` project-context bonus in the application catalog unit test.
-
 * [ ] reject trailing bytes inside ZIP central directories:
     * [ ] require the parsed central directory records to end exactly at `u_directory_end`;
     * [ ] test a central directory with trailing padding bytes in the clue unit test.
@@ -19,6 +15,10 @@
     * [ ] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
 
 ## Recently Completed
+
+* [x] match `c++` and other punctuated language terms in project-context matching (2026-12-22):
+    * [x] replace the unescaped regex in `application_handles_language` with a boundary-aware literal matcher that handles terms like `c++`;
+    * [x] test a `c++` project-context bonus in the application catalog unit test.
 
 * [x] require a regular file when checking absolute desktop entry executables (2026-12-22):
     * [x] require `util::path_is_file` alongside `X_OK` for absolute `Exec`/`TryExec` paths in `discover_desktop_entries`;
