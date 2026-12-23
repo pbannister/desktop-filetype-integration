@@ -72,6 +72,15 @@ int main() {
     EXPECT_TRUE(o_timed_out.b_timed_out);
     EXPECT_EQ(124, o_timed_out.i_status);
     EXPECT_FALSE(o_output.b_timed_out);
+    const util::command_result_o o_marker = util::run_command(
+        {"/bin/sh", "-c", "printf %s \"$FILETYPE_TEST_MARKER\""}, {{"FILETYPE_TEST_MARKER", "marked"}});
+    EXPECT_TRUE(o_marker.b_started);
+    EXPECT_EQ(std::string("marked"), o_marker.s_output);
+    EXPECT_TRUE(nullptr == std::getenv("FILETYPE_TEST_MARKER"));
+    const util::command_result_o o_bare =
+        util::run_command({"realbin"}, {{"PATH", s_directory}});
+    EXPECT_TRUE(o_bare.b_started);
+    EXPECT_EQ(0, o_bare.i_status);
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));

@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <map>
 #include <sys/select.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -34,23 +35,7 @@ void append_capped(std::string &s_target, const char *p_data, std::size_t u_coun
     s_target.append(p_data, std::min(u_count, u_room));
 }
 
-}  // namespace
-
-bool command_exists(const std::string &s_program) {
-    return !find_in_path(s_program).empty();
-}
-
-std::string find_in_path(const std::string &s_program) {
-    if (s_program.empty()) {
-        return "";
-    }
-    if (std::string::npos != s_program.find('/')) {
-        return is_executable_file(s_program) ? s_program : "";
-    }
-    const char *s_path = std::getenv("PATH");
-    if (nullptr == s_path) {
-        return "";
-    }
+std::string search_path(const std::string &s_program, const std::string &s_path) {
     std::string s_rest(s_path);
     while (!s_rest.empty()) {
         const std::size_t u_colon = s_rest.find(':');
@@ -68,6 +53,42 @@ std::string find_in_path(const std::string &s_program) {
         s_rest = s_rest.substr(u_colon + 1);
     }
     return "";
+}
+
+std::map<std::string, std::string> merged_environment(
+    const std::map<std::string, std::string> &o_extra_environment) {
+    std::map<std::string, std::string> o_merged;
+    for (char **pp_entry = environ; nullptr != *pp_entry; ++pp_entry) {
+        const std::string s_entry(*pp_entry);
+        const std::size_t u_equal = s_entry.find('=');
+        if (std::string::npos != u_equal) {
+            o_merged.emplace(s_entry.substr(0, u_equal), s_entry.substr(u_equal + 1));
+        }
+    }
+    for (const auto &o_entry : o_extra_environment) {
+        o_merged[o_entry.first] = o_entry.second;
+    }
+    return o_merged;
+}
+
+}  // namespace
+
+bool command_exists(const std::string &s_program) {
+    return !find_in_path(s_program).empty();
+}
+
+std::string find_in_path(const std::string &s_program) {
+    if (s_program.empty()) {
+        return "";
+    }
+    if (std::string::npos != s_program.find('/')) {
+        return is_executable_file(s_program) ? s_program : "";
+    }
+    const char *s_path = std::getenv("PATH");
+    if (nullptr == s_path) {
+        return "";
+    }
+    return search_path(s_program, s_path);
 }
 
 std::string executable_path() {
@@ -114,6 +135,27 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
     }
     ::fcntl(o_exec_pipe[0], F_SETFD, FD_CLOEXEC);
     ::fcntl(o_exec_pipe[1], F_SETFD, FD_CLOEXEC);
+    const std::map<std::string, std::string> o_environment =
+        merged_environment(o_extra_environment);
+    std::string s_program = o_arguments[0];
+    if (std::string::npos == s_program.find('/')) {
+        const auto o_path = o_environment.find("PATH");
+        s_program = (o_environment.end() == o_path) ? "" : search_path(s_program, o_path->second);
+    }
+    std::vector<std::string> o_environment_strings;
+    for (const auto &o_entry : o_environment) {
+        o_environment_strings.push_back(o_entry.first + "=" + o_entry.second);
+    }
+    std::vector<char *> o_raw_environment;
+    for (const std::string &s_entry : o_environment_strings) {
+        o_raw_environment.push_back(const_cast<char *>(s_entry.c_str()));
+    }
+    o_raw_environment.push_back(nullptr);
+    std::vector<char *> o_raw_arguments;
+    for (const std::string &s_argument : o_arguments) {
+        o_raw_arguments.push_back(const_cast<char *>(s_argument.c_str()));
+    }
+    o_raw_arguments.push_back(nullptr);
     const pid_t i_child = ::fork();
     if (0 > i_child) {
         const int i_fork_error = errno;
@@ -144,16 +186,11 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         }
         ::close(o_out_pipe[1]);
         ::close(o_err_pipe[1]);
-        for (const auto &o_entry : o_extra_environment) {
-            ::setenv(o_entry.first.c_str(), o_entry.second.c_str(), 1);
+        if (s_program.empty()) {
+            errno = ENOENT;
+        } else {
+            ::execve(s_program.c_str(), o_raw_arguments.data(), o_raw_environment.data());
         }
-        std::vector<char *> o_raw;
-        o_raw.reserve(o_arguments.size() + 1);
-        for (const std::string &s_argument : o_arguments) {
-            o_raw.push_back(const_cast<char *>(s_argument.c_str()));
-        }
-        o_raw.push_back(nullptr);
-        ::execvp(o_raw[0], o_raw.data());
         const int i_exec_error = errno;
         const char *p_error = reinterpret_cast<const char *>(&i_exec_error);
         std::size_t u_error_written = 0;

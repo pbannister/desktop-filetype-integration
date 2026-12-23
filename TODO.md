@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] build the child environment before fork in `run_command`:
-    * [ ] merge the extra environment in the parent, resolve a bare program name through the merged `PATH`, and pass the environment to `execve`, so the child calls no `setenv`;
-    * [ ] test an extra environment variable and an extra `PATH` entry reaching a bare program in the process unit test.
-
 * [ ] resolve dangling symlinks when writing text atomically:
     * [ ] follow each symlink hop with `readlink`, bounded in count, so a dangling link receives the write at its target;
     * [ ] test that a dangling symlink gets a regular file at its target path in the text unit test.
 
 ## Recently Completed
+
+* [x] build the child environment before fork in `run_command` (2026-12-23):
+    * [x] merge the extra environment in the parent, resolve a bare program name through the merged `PATH`, and pass the environment to `execve`, so the child calls no `setenv`;
+    * [x] test an extra environment variable and an extra `PATH` entry reaching a bare program in the process unit test.
 
 * [x] let `run_command` time out a child that does not finish (2026-12-23):
     * [x] accept an optional timeout in seconds; kill an expired child with SIGKILL, set `b_timed_out`, and report status 124;
