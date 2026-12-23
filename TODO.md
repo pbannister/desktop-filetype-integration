@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] reject unknown command-line options:
-    * [ ] return a usage error naming the option for every subcommand, so a mistyped `handler install --dry-rnu` cannot perform a real install;
-    * [ ] test a mistyped option for each subcommand, and that a mistyped dry run writes nothing, in the command-line test.
-
 * [ ] print usage for `--help` and `-h`:
     * [ ] print the usage on standard output and exit 0 when either option appears before `--`, without running the command;
     * [ ] test the global and subcommand forms in the command-line test.
@@ -43,6 +39,10 @@
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] reject unknown command-line options (2026-12-23):
+    * [x] return a usage error naming the option for every subcommand, so a mistyped `handler install --dry-rnu` cannot perform a real install;
+    * [x] test a mistyped option for each subcommand, and that a mistyped dry run writes nothing, in the command-line test.
 
 * [x] document the enrichment workflow (2026-12-23):
     * [x] describe `--status`, `--limit`, `--no-limit`, `--older-than`, `--workers`, and the check state file in `documents/11-application-catalog.md` and the README command table;

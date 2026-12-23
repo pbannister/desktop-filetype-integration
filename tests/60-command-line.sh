@@ -406,5 +406,42 @@ expect_usage "$FILETYPE" scan --depth 999999999999 "$FIXTURES"
 "$FILETYPE" scan --depth -1 --limit 1 "$FIXTURES" >/dev/null \
     || fail 'scan --depth -1 failed'
 
+# 16. An unknown option is a usage error for every subcommand, never ignored.
+expect_unknown_option() {
+    option_unknown=$1
+    shift
+    set +e
+    "$FILETYPE" "$@" > "$DIRECTORY_TEST/unknown-option.out" 2>&1
+    status=$?
+    set -e
+    [ "$status" -eq 2 ] || fail "filetype $* exited $status, expected 2"
+    grep -q -- "unknown option $option_unknown\$" "$DIRECTORY_TEST/unknown-option.out" \
+        || fail "filetype $* did not name the unknown option"
+}
+expect_unknown_option --jsn --jsn identify "$FIXTURES/sample.txt"
+expect_unknown_option --jsn identify --jsn "$FIXTURES/sample.txt"
+expect_unknown_option -j identify -j "$FIXTURES/sample.txt"
+expect_unknown_option --installed apps --installed "$FIXTURES/sample.txt"
+expect_unknown_option --prnt open --prnt "$FIXTURES/sample.txt"
+expect_unknown_option --self choose --self "$FIXTURES/sample.txt"
+expect_unknown_option --self handle --self "$FIXTURES/sample.txt"
+expect_unknown_option --limt scan --limt 1 "$FIXTURES"
+expect_unknown_option --limt=1 scan --limt=1 "$FIXTURES"
+expect_unknown_option --jsn catalog stats --jsn
+expect_unknown_option --dry catalog enrich --dry
+expect_unknown_option --dry catalog-enrich --dry
+expect_unknown_option --fail catalog-export --fail
+expect_unknown_option --clr about-history --clr
+expect_unknown_option --extn types --extn txt
+expect_unknown_option --jsn doctor --jsn
+expect_unknown_option --jsn version --jsn
+find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unknown-before.txt"
+expect_unknown_option --dry-rnu handler install --dry-rnu
+expect_unknown_option --dry-run=yes handler install --dry-run=yes
+expect_unknown_option -n handler install -n
+find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unknown-after.txt"
+cmp -s "$DIRECTORY_TEST/unknown-before.txt" "$DIRECTORY_TEST/unknown-after.txt" \
+    || fail 'a mistyped dry run installed the handler'
+
 echo '60-command-line: ok'
 exit 0

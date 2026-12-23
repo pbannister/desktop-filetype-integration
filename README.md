@@ -149,7 +149,7 @@ Exit codes:
 | ---- | ------- |
 | 0 | success |
 | 1 | a requested file or operation failed (a missing file is a finding) |
-| 2 | usage error |
+| 2 | usage error, including an unknown option; put `--` before a name that starts with a dash |
 | 3 | the handler or application is not installed |
 | 4 | `scan --fail-on-unhandled` found at least one file that needs help |
 

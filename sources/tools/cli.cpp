@@ -20,6 +20,7 @@
 #include <dirent.h>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -250,6 +251,58 @@ bool parse_int_option(const std::vector<std::string> &o_arguments, const std::st
     } catch (...) {
         return false;
     }
+}
+
+struct command_options_o {
+    std::set<std::string> o_flags;
+    std::set<std::string> o_values;
+};
+
+const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
+    {"identify", {{"--json", "--apps", "--no-apps"}, {}}},
+    {"apps", {{"--json", "--installed-only"}, {"--mime"}}},
+    {"open", {{"--json", "--default", "--print"}, {"--app"}}},
+    {"choose", {{"--json", "--self-test"}, {}}},
+    {"handle", {{"--json", "--self-test"}, {}}},
+    {"scan",
+     {{"--json", "--unhandled-only", "--include-hidden", "--fail-on-unhandled"},
+      {"--depth", "--limit"}}},
+    {"handler", {{"--json", "--dry-run", "--no-defaults", "--no-nautilus"}, {}}},
+    {"catalog", {{"--json"}, {}}},
+    {"catalog-enrich",
+     {{"--json", "--dry-run", "--no-limit", "--status"},
+      {"--source", "--catalog", "--workers", "--limit", "--older-than", "--state"}}},
+    {"catalog-export", {{"--json", "--fail-on-missing"}, {}}},
+    {"about-history", {{"--json", "--clear"}, {"--limit"}}},
+    {"types", {{"--json"}, {"--mime", "--ext", "--extension", "--limit"}}},
+    {"doctor", {{"--json"}, {}}},
+    {"version", {{"--json"}, {}}}};
+
+// Reject what the option parsers would silently ignore: a mistyped --dry-run
+// must not perform the real operation.
+bool options_are_known(const std::string &s_command,
+                       const std::vector<std::string> &o_arguments) {
+    const command_options_o &o_options = COMMAND_OPTIONS.at(s_command);
+    for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
+        const std::string &s_argument = o_arguments[u_index];
+        if ("--" == s_argument) {
+            break;
+        }
+        if (2 > s_argument.size() || '-' != s_argument[0] ||
+            0 < o_options.o_flags.count(s_argument)) {
+            continue;
+        }
+        const std::size_t u_equals = s_argument.find('=');
+        if (0 < o_options.o_values.count(s_argument.substr(0, u_equals))) {
+            if (std::string::npos == u_equals) {
+                ++u_index;
+            }
+            continue;
+        }
+        std::cerr << "filetype " << s_command << ": unknown option " << s_argument << "\n";
+        return false;
+    }
+    return true;
 }
 
 int command_identify(const std::vector<std::string> &o_arguments) {
@@ -1761,6 +1814,10 @@ int run_cli(int i_argc, char **p_argv) {
             s_command = s_argument;
         } else if (!s_command.empty()) {
             o_rest.push_back(s_argument);
+        } else if (util::starts_with(s_argument, "-") && "--" != s_argument &&
+                   "--json" != s_argument) {
+            std::cerr << "filetype: unknown option " << s_argument << "\n";
+            return EXIT_USAGE;
         }
     }
     if (s_command.empty()) {
@@ -1781,6 +1838,11 @@ int run_cli(int i_argc, char **p_argv) {
         o_rest.push_back("--json");
     }
     try {
+        // The enrich alias accepts the catalog-enrich options, not the catalog ones.
+        if ("catalog" != s_command && 0 < COMMAND_OPTIONS.count(s_command) &&
+            !options_are_known(s_command, o_rest)) {
+            return EXIT_USAGE;
+        }
         if ("identify" == s_command) {
             return command_identify(o_rest);
         }
@@ -1825,9 +1887,11 @@ int run_cli(int i_argc, char **p_argv) {
                         o_enrich_arguments.push_back(o_rest[u_index]);
                     }
                 }
-                return command_catalog_enrich(o_enrich_arguments);
+                return options_are_known("catalog-enrich", o_enrich_arguments)
+                           ? command_catalog_enrich(o_enrich_arguments)
+                           : EXIT_USAGE;
             }
-            return command_catalog(o_rest);
+            return options_are_known("catalog", o_rest) ? command_catalog(o_rest) : EXIT_USAGE;
         }
         if ("about-history" == s_command) {
             return command_about_history(o_rest);
