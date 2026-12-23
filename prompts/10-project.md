@@ -1,5 +1,7 @@
 # Project Structure
 
+Always-loaded context budget: 49152 bytes.
+
 ## Project Structure
 
 - `LICENSE` — the licence this project ships under.
