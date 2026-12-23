@@ -201,6 +201,39 @@ int main() {
         EXPECT_EQ(std::string("pkexec, pacman, -S, --noconfirm, flatpak"),
                   util::join(o_pacman_steps[0], ", "));
     }
+    const std::string s_yum_provider_dir =
+        filetype_test::make_temp_directory("install-yum-provider");
+    util::write_text_atomic(s_yum_provider_dir + "/sudo", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_yum_provider_dir + "/yum", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_yum_provider_dir.c_str(), 1);
+    const auto o_yum_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_yum_steps.size());
+    if (3u == o_yum_steps.size()) {
+        EXPECT_EQ(std::string("sudo, -n, yum, install, -y, flatpak"),
+                  util::join(o_yum_steps[0], ", "));
+    }
+    const std::string s_zypper_provider_dir =
+        filetype_test::make_temp_directory("install-zypper-provider");
+    util::write_text_atomic(s_zypper_provider_dir + "/sudo", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_zypper_provider_dir + "/zypper", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_zypper_provider_dir.c_str(), 1);
+    const auto o_zypper_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_zypper_steps.size());
+    if (3u == o_zypper_steps.size()) {
+        EXPECT_EQ(std::string("sudo, -n, zypper, --non-interactive, install, flatpak"),
+                  util::join(o_zypper_steps[0], ", "));
+    }
+    const std::string s_apk_provider_dir =
+        filetype_test::make_temp_directory("install-apk-provider");
+    util::write_text_atomic(s_apk_provider_dir + "/sudo", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_apk_provider_dir + "/apk", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_apk_provider_dir.c_str(), 1);
+    const auto o_apk_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_apk_steps.size());
+    if (3u == o_apk_steps.size()) {
+        EXPECT_EQ(std::string("sudo, -n, apk, add, flatpak"),
+                  util::join(o_apk_steps[0], ", "));
+    }
     const std::string s_multi_provider_dir =
         filetype_test::make_temp_directory("install-multi-provider");
     util::write_text_atomic(s_multi_provider_dir + "/pkexec", "#!/bin/sh\n", 0755);
