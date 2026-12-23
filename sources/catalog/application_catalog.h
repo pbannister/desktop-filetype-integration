@@ -65,6 +65,7 @@ private:
 std::string embedded_catalog_json();
 std::vector<std::string> purpose_required_roles(const std::string &s_purpose);
 std::vector<std::string> role_consistency_errors(const catalog_application_o &o_application);
+bool is_http_url(const std::string &s_url);
 bool validate_flatpak_id(const std::string &s_identifier);
 
 class application_catalog_c {

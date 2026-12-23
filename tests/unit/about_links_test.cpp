@@ -94,6 +94,24 @@ int main() {
               enrich::extract_flathub_homepage(
                   "\"homepage\":\"https://www.gnu.org/software/emacs\""));
     EXPECT_EQ(std::string(""), enrich::extract_flathub_homepage("<p>No website</p>"));
+    EXPECT_EQ(std::string("https://www.gimp.org/"),
+              enrich::extract_flathub_homepage(
+                  R"(\"urls\":{\"homepage\":\"https://www.gimp.org/\",\"help\":\"https://x.example\"})"));
+    EXPECT_EQ(std::string("https://example.org/a"),
+              enrich::extract_flathub_homepage(R"("homepage":"https:\/\/example.org\/a")"));
+    EXPECT_EQ(std::string("https://example.org/?a=1&b=2"),
+              enrich::extract_flathub_homepage(
+                  R"(\"homepage\":\"https://example.org/?a=1\u0026b=2\")"));
+    EXPECT_EQ(std::string("https://example.org/?a=1&b=2"),
+              enrich::extract_flathub_homepage(
+                  "<a href=\"https://example.org/?a=1&amp;b=2\">Project Website</a>"));
+    EXPECT_EQ(std::string("https://example.org/?a=1&b=2"),
+              enrich::extract_debian_homepage(
+                  "<a href=\"https://example.org/?a=1&amp;b=2\" "
+                  "title=\"upstream web homepage\">homepage</a>"));
+    EXPECT_EQ(std::string(""), enrich::extract_flathub_homepage("\"homepage\":\"https:///path\""));
+    EXPECT_EQ(std::string(""),
+              enrich::extract_flathub_homepage("\"homepage\":\"https://example.org/a b\""));
 
     const catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
     const auto p_helix = o_catalog.get("com.github.helix");

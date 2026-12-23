@@ -6,15 +6,15 @@
     * [ ] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;
     * [ ] test an unreachable site, a missing page, and an absent `curl` in the catalog-enrich test.
 
-* [ ] read escaped Flathub homepages:
-    * [ ] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;
-    * [ ] test escaped, slash-escaped, entity-encoded, and hostless homepages in the About links unit test.
-
 * [ ] repair `make catalog-export`:
     * [ ] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] read escaped Flathub homepages (2026-12-23):
+    * [x] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;
+    * [x] test escaped, slash-escaped, entity-encoded, and hostless homepages in the About links unit test.
 
 * [x] pass absolute file paths to launched applications (2026-12-23):
     * [x] resolve the path in `launch_application` and `open_as_text`, so a file name starting with a dash is not read as an option;

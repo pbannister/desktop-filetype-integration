@@ -77,7 +77,7 @@ target_link_libraries(file_launcher PUBLIC desktop_application mime_index file_u
 
 add_library(catalog_enrich STATIC enrich/catalog_enrich.cpp)
 target_include_directories(catalog_enrich PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(catalog_enrich PUBLIC file_util)
+target_link_libraries(catalog_enrich PUBLIC application_catalog file_util)
 
 add_library(desktop_integration STATIC integration/desktop_integration.cpp)
 target_include_directories(desktop_integration PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

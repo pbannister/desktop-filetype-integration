@@ -1,5 +1,6 @@
 #include "enrich/catalog_enrich.h"
 
+#include "catalog/application_catalog.h"
 #include "util/process.h"
 #include "util/text.h"
 
@@ -35,8 +36,19 @@ std::string fetch_url(const std::string &s_url) {
     return o_result.s_output;
 }
 
-std::string normalize_slashes(std::string s_text) {
-    return util::replace_all(s_text, "\\/", "/");
+// A homepage the catalog would reject must not reach the catalog file.
+std::string checked_homepage(const std::string &s_url) {
+    return catalog::is_http_url(s_url) ? s_url : "";
+}
+
+std::string link_homepage(const std::string &s_href) {
+    return checked_homepage(util::xml_unescape(s_href));
+}
+
+// Embedded page data is JSON, often escaped again inside a script string.
+std::string json_homepage(const std::string &s_value) {
+    const std::string s_text = util::replace_all(s_value, "\\u0026", "&");
+    return checked_homepage(util::replace_all(s_text, "\\", ""));
 }
 
 std::string url_quote_all(const std::string &s_text) {
@@ -59,7 +71,7 @@ std::string find_first_match(const std::string &s_html, const std::string &s_pat
         const std::regex o_pattern(s_pattern);
         std::smatch o_match;
         if (std::regex_search(s_html, o_match, o_pattern) && 1u < o_match.size()) {
-            return normalize_slashes(o_match[1].str());
+            return o_match[1].str();
         }
     } catch (...) {
     }
@@ -79,7 +91,7 @@ std::string extract_debian_homepage(const std::string &s_html) {
           "href='(https?://[^']+)'[^>]*title='upstream web homepage'",
           "title='upstream web homepage'[^>]*href='(https?://[^']+)'",
           "href='(https?://[^']+)'[^>]*>homepage</a>"}) {
-        std::string s_candidate = find_first_match(s_html, s_pattern);
+        const std::string s_candidate = link_homepage(find_first_match(s_html, s_pattern));
         if (!s_candidate.empty() &&
             std::string::npos == s_candidate.find("tracker.debian.org")) {
             return s_candidate;
@@ -106,19 +118,17 @@ std::string extract_flathub_homepage(const std::string &s_html) {
                     s_last = (*o_it)[1].str();
                 }
             }
+            s_last = link_homepage(s_last);
             if (!s_last.empty() && std::string::npos == s_last.find("flathub.org")) {
-                return normalize_slashes(s_last);
+                return s_last;
             }
         } catch (...) {
         }
     }
-    for (const char *s_pattern : {"\\\"homepage\\\"\\s*:\\s*\\\"(https?://[^\"\\\\]+)",
-                                  "\"homepage\"\\s*:\\s*\"(https?://[^\"]+)\""}) {
-        std::string s_candidate = find_first_match(s_html, s_pattern);
-        if (!s_candidate.empty() &&
-            std::string::npos == s_candidate.find("flathub.org")) {
-            return s_candidate;
-        }
+    const std::string s_candidate = json_homepage(
+        find_first_match(s_html, "\"homepage\\\\*\"\\s*:\\s*\\\\*\"(https?:[^\"]+)\""));
+    if (std::string::npos == s_candidate.find("flathub.org")) {
+        return s_candidate;
     }
     return "";
 }
