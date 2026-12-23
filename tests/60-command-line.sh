@@ -165,6 +165,15 @@ if printf '%s' "$output" | grep -q -- './sub/../sub/file.txt'; then
     fail 'the xdg-open command kept the relative path'
 fi
 
+# 5.3 An application receives an absolute path, so a name that starts with a
+#     dash cannot be read as an option.
+printf 'hello\n' > "$DIRECTORY_TEST/relative/-dash.txt"
+output=$(cd "$DIRECTORY_TEST/relative" && \
+    "$FILETYPE" open --print --app "Test Editor" -- -dash.txt) \
+    || fail 'open --print with a dash-prefixed file failed'
+printf '%s' "$output" | grep -q '^/bin/true /.*/relative/-dash.txt$' \
+    || fail 'the application command did not receive an absolute path'
+
 # 6. A catalog application that is not installed is refused with its command.
 set +e
 "$FILETYPE" open --print --app Inkscape "$FIXTURES/sample.png" > "$DIRECTORY_TEST/missing-app.out" 2>&1

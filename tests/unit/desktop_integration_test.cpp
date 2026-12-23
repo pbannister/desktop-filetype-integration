@@ -82,6 +82,8 @@ int main() {
     EXPECT_TRUE(o_editor_fallback.b_ok);
     if (!o_editor_fallback.o_command.empty()) {
         EXPECT_TRUE(util::ends_with(o_editor_fallback.o_command[0], "/gedit"));
+        EXPECT_TRUE(util::path_is_absolute(o_editor_fallback.o_command[1]));
+        EXPECT_TRUE(util::ends_with(o_editor_fallback.o_command[1], "/sub/file.txt"));
     }
 
     // Fixings for the sandbox desktop.

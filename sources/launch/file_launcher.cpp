@@ -135,7 +135,7 @@ launch_result_o launch_application(const desktop::installed_application_o &o_app
                                    const std::string &s_path, bool b_dry_run,
                                    bool b_prefer_terminal) {
     launch_result_o o_result;
-    std::vector<std::string> o_argv = app_command(o_application, s_path);
+    std::vector<std::string> o_argv = app_command(o_application, absolute_path(s_path));
     if (o_argv.empty()) {
         o_result.s_message = o_application.s_name + " has no executable command.";
         return o_result;
@@ -276,6 +276,7 @@ launch_result_o open_as_text(const std::string &s_path,
             }
         }
     }
+    const std::string s_absolute = absolute_path(s_path);
     launch_result_o o_last_failure;
     for (const char *s_name : {"gnome-text-editor", "gedit", "kate", "mousepad", "xed", "vim",
                                "nano"}) {
@@ -292,9 +293,9 @@ launch_result_o open_as_text(const std::string &s_path,
             o_command.push_back(o_terminal->first);
             o_command.insert(o_command.end(), o_terminal->second.begin(), o_terminal->second.end());
             o_command.push_back(s_executable);
-            o_command.push_back(s_path);
+            o_command.push_back(s_absolute);
         } else {
-            o_command = {s_executable, s_path};
+            o_command = {s_executable, s_absolute};
         }
         if (b_dry_run) {
             launch_result_o o_result;
