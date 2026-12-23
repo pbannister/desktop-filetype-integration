@@ -1708,6 +1708,11 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
                 }
                 std::cout << "  no homepage found: " << util::join(o_failed, ", ") << "\n";
             }
+            const json::value_c *p_unreachable = o_report.member("unreachable");
+            if (nullptr != p_unreachable && !p_unreachable->items().empty()) {
+                std::cout << "  " << p_unreachable->items().size()
+                          << " of these gave no answer; the next run tries them again\n";
+            }
         }
         return EXIT_OK;
     } catch (const std::exception &o_error) {

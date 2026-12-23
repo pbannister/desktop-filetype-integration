@@ -258,6 +258,44 @@ cmp -s "$FILE_BATCH_CATALOG" "$DIRECTORY_TEST/empty-before.json" \
 jq -e '(.checks | length) == 30 and ([.checks[] | select(.found == false)] | length) == 30' \
     "$FILE_EMPTY_STATE" >/dev/null || fail 'the check state did not record every miss'
 
+# A site that never answered is not a check: the next run tries it again.
+DIRECTORY_FAKEBIN_OFFLINE="$DIRECTORY_TEST/fakebin-offline"
+mkdir -p "$DIRECTORY_FAKEBIN_OFFLINE"
+cat > "$DIRECTORY_FAKEBIN_OFFLINE/curl" <<'SH'
+#!/bin/sh
+for argument do
+    url=$argument
+done
+case "$url" in
+    *Batch1) echo 'curl: (22) The requested URL returned error: 404' >&2; exit 22 ;;
+    *Batch2) echo 'curl: (22) The requested URL returned error: 429' >&2; exit 22 ;;
+    *Batch3) echo 'curl: (6) Could not resolve host: flathub.org' >&2; exit 6 ;;
+    *) exit 0 ;;
+esac
+SH
+chmod 755 "$DIRECTORY_FAKEBIN_OFFLINE/curl"
+FILE_OFFLINE_CATALOG="$DIRECTORY_TEST/offline-catalog.json"
+write_batch_catalog "$FILE_OFFLINE_CATALOG" 4
+FILE_OFFLINE_STATE="$DIRECTORY_TEST/offline-state.json"
+PATH="$DIRECTORY_FAKEBIN_OFFLINE:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_OFFLINE_CATALOG" \
+    --state "$FILE_OFFLINE_STATE" --json > "$DIRECTORY_TEST/report-offline.json" \
+    2> "$DIRECTORY_TEST/offline-progress.txt" || fail 'catalog-enrich with unreachable sites failed'
+jq -e '.unreachable == ["org.example.Batch2", "org.example.Batch3"] and (.failed | length) == 4' \
+    "$DIRECTORY_TEST/report-offline.json" >/dev/null || fail 'the unreachable entries are wrong'
+jq -e '(.checks | keys) == ["flathub:org.example.Batch1", "flathub:org.example.Batch4"]' \
+    "$FILE_OFFLINE_STATE" >/dev/null || fail 'an unreachable site was recorded as checked'
+grep -q '^catalog-enrich: batch 1 of 1 done (4 checked, 0 found, 2 unreachable)$' \
+    "$DIRECTORY_TEST/offline-progress.txt" || fail 'the batch line did not count unreachable sites'
+mkdir -p "$DIRECTORY_TEST/no-curl"
+set +e
+PATH="$DIRECTORY_TEST/no-curl" "$FILETYPE" catalog-enrich --catalog "$FILE_OFFLINE_CATALOG" \
+    --state "$DIRECTORY_TEST/no-curl-state.json" > "$DIRECTORY_TEST/no-curl.out" 2>&1
+status_no_curl=$?
+set -e
+[ "$status_no_curl" -eq 1 ] || fail "catalog-enrich without curl exited $status_no_curl, expected 1"
+grep -q 'curl is not available' "$DIRECTORY_TEST/no-curl.out" || fail 'the missing curl was not reported'
+[ ! -e "$DIRECTORY_TEST/no-curl-state.json" ] || fail 'a run without curl recorded checks'
+
 DIRECTORY_FAKEBIN_NETWORK="$DIRECTORY_TEST/fakebin-network"
 mkdir -p "$DIRECTORY_FAKEBIN_NETWORK"
 cat > "$DIRECTORY_FAKEBIN_NETWORK/curl" <<'SH'

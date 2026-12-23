@@ -47,8 +47,11 @@ the elapsed seconds, and each batch reports when it is done.
 The catalog file is rewritten only when a batch finds a homepage, because the
 catalog is embedded in the binary and a rewrite triggers a rebuild.
 Each check's time and result go to `~/.cache/gnome-filetype-integration/catalog-enrich-checks.json`,
-or to the path given by `--state`, so a failed entry is not fetched again on the
-next run.
+or to the path given by `--state`, so an entry with no homepage is not fetched
+again on the next run.
+An entry whose site gave no answer (no network, a timeout, a rate limit, or a
+server error) is reported as `unreachable` and not recorded, so the next run
+tries it again.
 
 ## Matching
 

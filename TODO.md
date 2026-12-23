@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] retry catalog-enrichment fetches that never got an answer:
-    * [ ] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;
-    * [ ] test an unreachable site, a missing page, and an absent `curl` in the catalog-enrich test.
-
 * [ ] repair `make catalog-export`:
     * [ ] drop the copy of `catalog-stats.json` onto itself, which always failed, because the build already writes the report;
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] retry catalog-enrichment fetches that never got an answer (2026-12-23):
+    * [x] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;
+    * [x] test an unreachable site, a missing page, and an absent `curl` in the catalog-enrich test.
 
 * [x] read escaped Flathub homepages (2026-12-23):
     * [x] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;

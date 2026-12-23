@@ -22,18 +22,34 @@ namespace filetype::enrich {
 
 namespace {
 
-std::string fetch_url(const std::string &s_url) {
-    const std::string s_curl = util::find_in_path("curl");
-    if (s_curl.empty()) {
-        return "";
-    }
+struct fetch_result_o {
+    std::string s_text;
+    bool b_answered = false;
+};
+
+// Only a page or a definite "no such page" is an answer; a transport failure,
+// a rate limit, or a server error is worth asking again.
+fetch_result_o fetch_url(const std::string &s_url) {
     const util::command_result_o o_result = util::run_command(
-        {s_curl, "-fsSL", "--max-time", "15", "-A",
+        {"curl", "-fsSL", "--max-time", "15", "-A",
          "gnome-filetype-integration/1 (About link check)", s_url});
-    if (!o_result.b_started || 0 != o_result.i_status || o_result.b_output_truncated) {
-        return "";
+    fetch_result_o o_fetched;
+    if (!o_result.b_started) {
+        return o_fetched;
     }
-    return o_result.s_output;
+    if (0 == o_result.i_status) {
+        o_fetched.b_answered = true;
+        if (!o_result.b_output_truncated) {
+            o_fetched.s_text = o_result.s_output;
+        }
+        return o_fetched;
+    }
+    constexpr int i_curl_http_error = 22;
+    o_fetched.b_answered =
+        i_curl_http_error == o_result.i_status &&
+        (std::string::npos != o_result.s_error.find("error: 404") ||
+         std::string::npos != o_result.s_error.find("error: 410"));
+    return o_fetched;
 }
 
 // A homepage the catalog would reject must not reach the catalog file.
@@ -145,7 +161,8 @@ struct progress_c {
 
 void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin,
                      std::size_t u_end, int i_worker_count, bool b_debian,
-                     std::vector<std::string> &o_homepages, progress_c &o_progress) {
+                     std::vector<std::string> &o_homepages, std::vector<char> &o_answered,
+                     progress_c &o_progress) {
     std::atomic<std::size_t> u_next{u_begin};
     auto worker = [&]() {
         for (;;) {
@@ -153,9 +170,10 @@ void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin
             if (u_index >= u_end) {
                 break;
             }
-            const std::string s_html = fetch_url(o_urls[u_index]);
-            o_homepages[u_index] = b_debian ? extract_debian_homepage(s_html)
-                                            : extract_flathub_homepage(s_html);
+            const fetch_result_o o_fetched = fetch_url(o_urls[u_index]);
+            o_answered[u_index] = o_fetched.b_answered ? 1 : 0;
+            o_homepages[u_index] = b_debian ? extract_debian_homepage(o_fetched.s_text)
+                                            : extract_flathub_homepage(o_fetched.s_text);
             std::lock_guard<std::mutex> o_progress_lock(o_progress.o_mutex);
             ++o_progress.u_completed;
             if (!o_homepages[u_index].empty()) {
@@ -296,8 +314,13 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             i_worker_count = static_cast<int>(o_urls.size());
         }
     }
+    if (!o_urls.empty() && !util::command_exists("curl")) {
+        throw std::runtime_error("curl is not available");
+    }
     constexpr std::size_t u_batch_size = 25;
     std::vector<std::string> o_fetched_homepages(o_urls.size());
+    // One char per entry: the workers write neighbours at once, and vector<bool> packs bits.
+    std::vector<char> o_answered(o_urls.size(), 0);
     progress_c o_progress;
     o_progress.u_total = o_urls.size();
     const std::size_t u_batches = (o_urls.size() + u_batch_size - 1) / u_batch_size;
@@ -306,10 +329,15 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     for (std::size_t u_start = 0; u_start < o_urls.size(); u_start += u_batch_size) {
         const std::size_t u_end = std::min(o_urls.size(), u_start + u_batch_size);
         fetch_homepages(o_urls, u_start, u_end, i_worker_count, b_debian, o_fetched_homepages,
-                        o_progress);
+                        o_answered, o_progress);
         std::size_t u_batch_found = 0;
+        std::size_t u_batch_unreachable = 0;
         const long long i_checked_at = static_cast<long long>(std::time(nullptr));
         for (std::size_t u_index = u_start; u_index < u_end; ++u_index) {
+            if (0 == o_answered[u_index]) {
+                ++u_batch_unreachable;
+                continue;
+            }
             const bool b_found = !o_fetched_homepages[u_index].empty();
             json::value_c o_check = json::value_c::make_object();
             o_check.set_member("checked", json::value_c::make_int(i_checked_at));
@@ -329,15 +357,24 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
         }
         std::cerr << "catalog-enrich: batch " << (u_start / u_batch_size + 1) << " of "
                   << u_batches << " done (" << (u_end - u_start) << " checked, " << u_batch_found
-                  << " found" << (b_catalog_updated ? ", catalog updated" : "") << ")\n";
+                  << " found";
+        if (0 < u_batch_unreachable) {
+            std::cerr << ", " << u_batch_unreachable << " unreachable";
+        }
+        std::cerr << (b_catalog_updated ? ", catalog updated" : "") << ")\n";
     }
     std::vector<std::string> o_failed;
+    std::vector<std::string> o_unreachable;
     for (std::size_t u_index = 0; u_index < o_fetched_homepages.size(); ++u_index) {
         if (o_fetched_homepages[u_index].empty()) {
             o_failed.push_back(o_ids[u_index]);
         }
+        if (0 == o_answered[u_index]) {
+            o_unreachable.push_back(o_ids[u_index]);
+        }
     }
     std::sort(o_failed.begin(), o_failed.end());
+    std::sort(o_unreachable.begin(), o_unreachable.end());
     json::value_c o_report = json::value_c::make_object();
     o_report.set_member("candidates", json::value_c::make_int(o_targets.size()));
     o_report.set_member("found", json::value_c::make_int(o_found.size()));
@@ -346,6 +383,11 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
         o_failed_array.append_item(json::value_c::make_string(s_failed));
     }
     o_report.set_member("failed", o_failed_array);
+    json::value_c o_unreachable_array = json::value_c::make_array();
+    for (const std::string &s_unreachable : o_unreachable) {
+        o_unreachable_array.append_item(json::value_c::make_string(s_unreachable));
+    }
+    o_report.set_member("unreachable", o_unreachable_array);
     o_report.set_member("dry_run", json::value_c::make_boolean(b_dry_run));
     o_report.set_member("path", json::value_c::make_string(s_catalog_path));
     json::value_c o_homepages = json::value_c::make_object();
