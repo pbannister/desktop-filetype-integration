@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] cap the output that `run_command` captures:
-    * [ ] discard captured output past `util::command_output_limit_bytes` while still draining the pipes, and set `b_output_truncated`;
-    * [ ] test a child that writes past the limit in the process unit test.
-
 * [ ] let `run_command` time out a child that does not finish:
     * [ ] accept an optional timeout in seconds; kill an expired child with SIGKILL, set `b_timed_out`, and report status 124;
     * [ ] apply a timeout to the `file`, `gio mime`, and `update-desktop-database` calls;
@@ -20,6 +16,10 @@
     * [ ] test that a dangling symlink gets a regular file at its target path in the text unit test.
 
 ## Recently Completed
+
+* [x] cap the output that `run_command` captures (2026-12-23):
+    * [x] discard captured output past `util::command_output_limit_bytes` while still draining the pipes, and set `b_output_truncated`;
+    * [x] test a child that writes past the limit in the process unit test.
 
 * [x] report the exec failure when `run_command` cannot start a program (2026-12-23):
     * [x] report `cannot execute <program>: <strerror>` in `s_error` through a close-on-exec pipe, as `spawn_detached` does;

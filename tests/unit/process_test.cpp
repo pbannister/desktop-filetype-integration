@@ -58,6 +58,14 @@ int main() {
     EXPECT_TRUE(o_missing.b_started);
     EXPECT_EQ(127, o_missing.i_status);
     EXPECT_CONTAINS(o_missing.s_error, "cannot execute /nonexistent/filetype-test-program");
+    const util::command_result_o o_large =
+        util::run_command({"/bin/sh", "-c", "head -c 17000000 /dev/zero; printf tail >&2"});
+    EXPECT_TRUE(o_large.b_started);
+    EXPECT_EQ(0, o_large.i_status);
+    EXPECT_EQ(util::command_output_limit_bytes, o_large.s_output.size());
+    EXPECT_TRUE(o_large.b_output_truncated);
+    EXPECT_EQ(std::string("tail"), o_large.s_error);
+    EXPECT_FALSE(o_output.b_output_truncated);
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));

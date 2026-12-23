@@ -20,6 +20,17 @@ bool is_executable_file(const std::string &s_path) {
            0 == ::access(s_path.c_str(), X_OK);
 }
 
+void append_capped(std::string &s_target, const char *p_data, std::size_t u_count,
+                   bool &b_truncated) {
+    const std::size_t u_room = (command_output_limit_bytes > s_target.size())
+                                   ? command_output_limit_bytes - s_target.size()
+                                   : 0;
+    if (u_count > u_room) {
+        b_truncated = true;
+    }
+    s_target.append(p_data, std::min(u_count, u_room));
+}
+
 }  // namespace
 
 bool command_exists(const std::string &s_program) {
@@ -203,7 +214,8 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         if (b_out_open && FD_ISSET(o_out_pipe[0], &o_read_set)) {
             const ssize_t i_read = ::read(o_out_pipe[0], o_buffer.data(), o_buffer.size());
             if (0 < i_read) {
-                o_result.s_output.append(o_buffer.data(), static_cast<std::size_t>(i_read));
+                append_capped(o_result.s_output, o_buffer.data(),
+                              static_cast<std::size_t>(i_read), o_result.b_output_truncated);
             } else if (0 == i_read || (0 > i_read && EAGAIN != errno && EINTR != errno)) {
                 b_out_open = false;
             }
@@ -211,7 +223,8 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         if (b_err_open && FD_ISSET(o_err_pipe[0], &o_read_set)) {
             const ssize_t i_read = ::read(o_err_pipe[0], o_buffer.data(), o_buffer.size());
             if (0 < i_read) {
-                o_result.s_error.append(o_buffer.data(), static_cast<std::size_t>(i_read));
+                append_capped(o_result.s_error, o_buffer.data(),
+                              static_cast<std::size_t>(i_read), o_result.b_output_truncated);
             } else if (0 == i_read || (0 > i_read && EAGAIN != errno && EINTR != errno)) {
                 b_err_open = false;
             }

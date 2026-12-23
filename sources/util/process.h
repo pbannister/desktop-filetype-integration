@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <map>
 #include <string>
 #include <vector>
@@ -10,9 +11,12 @@ bool command_exists(const std::string &s_program);
 std::string find_in_path(const std::string &s_program);
 std::string executable_path();
 
+constexpr std::size_t command_output_limit_bytes = 16 * 1024 * 1024;
+
 struct command_result_o {
     bool b_started = false;
     int i_status = -1;
+    bool b_output_truncated = false;
     std::string s_output;
     std::string s_error;
 };
