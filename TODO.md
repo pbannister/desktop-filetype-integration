@@ -10,10 +10,6 @@
     * [ ] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;
     * [ ] test escaped, slash-escaped, entity-encoded, and hostless homepages in the About links unit test.
 
-* [ ] keep `run_command` pipes out of concurrent children:
-    * [ ] create the pipes with `pipe2` and `O_CLOEXEC` in `run_command` and `spawn_detached`, so one child cannot hold another's output open;
-    * [ ] test that children started from several threads inherit no extra descriptors in the process unit test.
-
 * [ ] apply the `run_command` timeout after a child closes its output:
     * [ ] keep the deadline while waiting for the child to exit, and kill it when the deadline passes;
     * [ ] test a sleeping child with closed output and a one-second timeout in the process unit test.
@@ -31,6 +27,10 @@
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] keep `run_command` pipes out of concurrent children (2026-12-23):
+    * [x] create the pipes with `pipe2` and `O_CLOEXEC` in `run_command` and `spawn_detached`, so one child cannot hold another's output open;
+    * [x] test that children started from several threads inherit no extra descriptors in the process unit test.
 
 * [x] report a failed `handler uninstall` as a failure (2026-12-23):
     * [x] exit 1 when a manifest exists but the uninstall fails, and keep exit 3 for a handler that is not installed;

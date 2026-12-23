@@ -110,12 +110,12 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         return o_result;
     }
     int o_out_pipe[2];
-    if (0 != ::pipe(o_out_pipe)) {
+    if (0 != ::pipe2(o_out_pipe, O_CLOEXEC)) {
         o_result.s_error = std::string("cannot create a pipe: ") + std::strerror(errno);
         return o_result;
     }
     int o_err_pipe[2];
-    if (0 != ::pipe(o_err_pipe)) {
+    if (0 != ::pipe2(o_err_pipe, O_CLOEXEC)) {
         const int i_pipe_error = errno;
         ::close(o_out_pipe[0]);
         ::close(o_out_pipe[1]);
@@ -124,7 +124,7 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         return o_result;
     }
     int o_exec_pipe[2];
-    if (0 != ::pipe(o_exec_pipe)) {
+    if (0 != ::pipe2(o_exec_pipe, O_CLOEXEC)) {
         const int i_pipe_error = errno;
         ::close(o_out_pipe[0]);
         ::close(o_out_pipe[1]);
@@ -133,8 +133,6 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         o_result.s_error = std::string("cannot create a pipe: ") + std::strerror(i_pipe_error);
         return o_result;
     }
-    ::fcntl(o_exec_pipe[0], F_SETFD, FD_CLOEXEC);
-    ::fcntl(o_exec_pipe[1], F_SETFD, FD_CLOEXEC);
     const std::map<std::string, std::string> o_environment =
         merged_environment(o_extra_environment);
     std::string s_program = o_arguments[0];
@@ -319,22 +317,18 @@ bool spawn_detached(const std::vector<std::string> &o_arguments, long long &i_pi
         return false;
     }
     int o_pid_pipe[2];
-    if (0 != ::pipe(o_pid_pipe)) {
+    if (0 != ::pipe2(o_pid_pipe, O_CLOEXEC)) {
         s_error = std::string("cannot create a pipe: ") + std::strerror(errno);
         return false;
     }
     int o_exec_pipe[2];
-    if (0 != ::pipe(o_exec_pipe)) {
+    if (0 != ::pipe2(o_exec_pipe, O_CLOEXEC)) {
         const int i_pipe_error = errno;
         ::close(o_pid_pipe[0]);
         ::close(o_pid_pipe[1]);
         s_error = std::string("cannot create a pipe: ") + std::strerror(i_pipe_error);
         return false;
     }
-    ::fcntl(o_pid_pipe[0], F_SETFD, FD_CLOEXEC);
-    ::fcntl(o_pid_pipe[1], F_SETFD, FD_CLOEXEC);
-    ::fcntl(o_exec_pipe[0], F_SETFD, FD_CLOEXEC);
-    ::fcntl(o_exec_pipe[1], F_SETFD, FD_CLOEXEC);
     const pid_t i_child = ::fork();
     if (0 > i_child) {
         const int i_fork_error = errno;

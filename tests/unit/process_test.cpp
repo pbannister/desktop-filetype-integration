@@ -2,12 +2,15 @@
 #include "util/process.h"
 #include "util/text.h"
 
+#include <atomic>
 #include <cerrno>
 #include <cstdlib>
 #include <string>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <thread>
 #include <unistd.h>
+#include <vector>
 
 using namespace filetype;
 
@@ -81,6 +84,25 @@ int main() {
         util::run_command({"realbin"}, {{"PATH", s_directory}});
     EXPECT_TRUE(o_bare.b_started);
     EXPECT_EQ(0, o_bare.i_status);
+    // Children started at the same time must not inherit each other's pipes.
+    const std::vector<std::string> o_list_descriptors = {
+        "/bin/sh", "-c", "for f in /proc/$$/fd/*; do readlink \"$f\"; done | grep -c pipe:"};
+    const std::string s_descriptors_alone = util::run_command(o_list_descriptors).s_output;
+    std::atomic<int> i_descriptor_leaks{0};
+    std::vector<std::thread> o_threads;
+    for (int i_thread = 0; i_thread < 8; ++i_thread) {
+        o_threads.emplace_back([&]() {
+            for (int i_run = 0; i_run < 25; ++i_run) {
+                if (util::run_command(o_list_descriptors).s_output != s_descriptors_alone) {
+                    ++i_descriptor_leaks;
+                }
+            }
+        });
+    }
+    for (std::thread &o_thread : o_threads) {
+        o_thread.join();
+    }
+    EXPECT_EQ(0, i_descriptor_leaks.load());
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));
