@@ -118,5 +118,47 @@ output=$(PATH="$DIRECTORY_SELF_BIN:$PATH" FILETYPE_SELF_TEST_INSTALL=1 \
 printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the chooser install worker did not finish correctly: $output"
 
+# A missing flatpak is provisioned by a fake package manager before the
+# remote-add and install steps run.
+rm -rf "$XDG_DATA_HOME/flatpak"
+DIRECTORY_PROVIDER_BIN="$DIRECTORY_TEST/provider-bin"
+DIRECTORY_PROVIDER_FLATPAK="$DIRECTORY_TEST/provider-flatpak-bin"
+FILE_FLATPAK_TEMPLATE="$DIRECTORY_TEST/fake-flatpak-template.sh"
+mkdir -p "$DIRECTORY_PROVIDER_BIN" "$DIRECTORY_PROVIDER_FLATPAK"
+cp "$DIRECTORY_SELF_BIN/flatpak" "$FILE_FLATPAK_TEMPLATE"
+for tool_name in cp chmod mkdir cat; do
+    ln -s "$(command -v "$tool_name")" "$DIRECTORY_PROVIDER_BIN/$tool_name"
+done
+cat > "$DIRECTORY_PROVIDER_BIN/sudo" <<'SH'
+#!/bin/sh
+shift
+exec "$@"
+SH
+cat > "$DIRECTORY_PROVIDER_BIN/apt-get" <<'SH'
+#!/bin/sh
+for argument in "$@"; do
+    if [ "$argument" = flatpak ]; then
+        cp "$FAKE_FLATPAK_TEMPLATE" "$FAKE_FLATPAK_BIN/flatpak"
+        chmod 755 "$FAKE_FLATPAK_BIN/flatpak"
+        exit 0
+    fi
+done
+exit 1
+SH
+chmod 755 "$DIRECTORY_PROVIDER_BIN/sudo" "$DIRECTORY_PROVIDER_BIN/apt-get"
+output=$(xvfb-run -a env GDK_BACKEND=x11 FILETYPE_SELF_TEST_INSTALL=1 \
+    FAKE_FLATPAK_TEMPLATE="$FILE_FLATPAK_TEMPLATE" \
+    FAKE_FLATPAK_BIN="$DIRECTORY_PROVIDER_FLATPAK" \
+    /bin/sh -c 'PATH="$1:$2" exec "$3" choose --self-test "$4"' sh \
+    "$DIRECTORY_PROVIDER_BIN" "$DIRECTORY_PROVIDER_FLATPAK" \
+    "$FILETYPE" "$FIXTURES/sample.png" 2>&1) \
+    || fail "the chooser provider install test failed: $output"
+printf '%s' "$output" | grep -q 'chooser install worker ok' \
+    || fail "the provider install worker did not finish correctly: $output"
+[ -x "$DIRECTORY_PROVIDER_FLATPAK/flatpak" ] \
+    || fail 'the fake package manager did not install flatpak'
+[ -f "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" ] \
+    || fail 'the provider install path did not create the desktop entry'
+
 echo '80-gtk-chooser: ok'
 exit 0
