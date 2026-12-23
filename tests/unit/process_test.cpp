@@ -2,10 +2,14 @@
 #include "util/process.h"
 #include "util/text.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <cstdlib>
+#include <fcntl.h>
 #include <string>
+#include <sys/resource.h>
+#include <sys/select.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <thread>
@@ -103,6 +107,31 @@ int main() {
         o_thread.join();
     }
     EXPECT_EQ(0, i_descriptor_leaks.load());
+    // Descriptors numbered above FD_SETSIZE still work.
+    struct rlimit o_descriptor_limit;
+    EXPECT_EQ(0, ::getrlimit(RLIMIT_NOFILE, &o_descriptor_limit));
+    const rlim_t u_descriptors_needed = FD_SETSIZE + 64;
+    if (o_descriptor_limit.rlim_max >= u_descriptors_needed) {
+        struct rlimit o_raised_limit = o_descriptor_limit;
+        o_raised_limit.rlim_cur = std::max(o_descriptor_limit.rlim_cur, u_descriptors_needed);
+        EXPECT_EQ(0, ::setrlimit(RLIMIT_NOFILE, &o_raised_limit));
+        std::vector<int> o_descriptors;
+        while (o_descriptors.empty() || FD_SETSIZE > o_descriptors.back()) {
+            const int i_descriptor = ::open("/dev/null", O_RDONLY | O_CLOEXEC);
+            if (0 > i_descriptor) {
+                break;
+            }
+            o_descriptors.push_back(i_descriptor);
+        }
+        EXPECT_TRUE(FD_SETSIZE <= o_descriptors.back());
+        const util::command_result_o o_high = util::run_command({"/bin/sh", "-c", "printf high"});
+        EXPECT_EQ(0, o_high.i_status);
+        EXPECT_EQ(std::string("high"), o_high.s_output);
+        for (const int i_descriptor : o_descriptors) {
+            ::close(i_descriptor);
+        }
+        EXPECT_EQ(0, ::setrlimit(RLIMIT_NOFILE, &o_descriptor_limit));
+    }
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));

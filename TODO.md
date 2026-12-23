@@ -14,10 +14,6 @@
     * [ ] keep the deadline while waiting for the child to exit, and kill it when the deadline passes;
     * [ ] test a sleeping child with closed output and a one-second timeout in the process unit test.
 
-* [ ] let `run_command` work with descriptors above `FD_SETSIZE`:
-    * [ ] wait with `poll` instead of `select`;
-    * [ ] test a command run while more than 1024 descriptors are open in the process unit test.
-
 * [ ] pass absolute file paths to launched applications:
     * [ ] resolve the path in `launch_application` and `open_as_text`, so a file name starting with a dash is not read as an option;
     * [ ] test a dash-prefixed relative file in the command-line test and the text fallback in the desktop integration unit test.
@@ -27,6 +23,10 @@
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] let `run_command` work with descriptors above `FD_SETSIZE` (2026-12-23):
+    * [x] wait with `poll` instead of `select`;
+    * [x] test a command run while more than 1024 descriptors are open in the process unit test.
 
 * [x] keep `run_command` pipes out of concurrent children (2026-12-23):
     * [x] create the pipes with `pipe2` and `O_CLOEXEC` in `run_command` and `spawn_detached`, so one child cannot hold another's output open;

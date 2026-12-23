@@ -8,8 +8,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <limits>
 #include <map>
-#include <sys/select.h>
+#include <poll.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -234,30 +235,17 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
     const auto o_deadline = std::chrono::steady_clock::now() +
                             std::chrono::seconds(std::max(0, i_timeout_seconds));
     while (b_out_open || b_err_open) {
-        fd_set o_read_set;
-        FD_ZERO(&o_read_set);
-        int i_max = -1;
-        if (b_out_open) {
-            FD_SET(o_out_pipe[0], &o_read_set);
-            i_max = std::max(i_max, o_out_pipe[0]);
-        }
-        if (b_err_open) {
-            FD_SET(o_err_pipe[0], &o_read_set);
-            i_max = std::max(i_max, o_err_pipe[0]);
-        }
-        struct timeval o_wait = {0, 0};
-        struct timeval *p_wait = nullptr;
+        // poll ignores a negative descriptor.
+        struct pollfd o_polled[2] = {{b_out_open ? o_out_pipe[0] : -1, POLLIN, 0},
+                                     {b_err_open ? o_err_pipe[0] : -1, POLLIN, 0}};
+        int i_wait_milliseconds = -1;
         if (0 < i_timeout_seconds) {
-            auto o_left = std::chrono::duration_cast<std::chrono::microseconds>(
+            const auto o_left = std::chrono::ceil<std::chrono::milliseconds>(
                 o_deadline - std::chrono::steady_clock::now());
-            if (0 > o_left.count()) {
-                o_left = std::chrono::microseconds(0);
-            }
-            o_wait.tv_sec = static_cast<time_t>(o_left.count() / 1000000);
-            o_wait.tv_usec = static_cast<suseconds_t>(o_left.count() % 1000000);
-            p_wait = &o_wait;
+            i_wait_milliseconds = static_cast<int>(std::clamp<long long>(
+                o_left.count(), 0, std::numeric_limits<int>::max()));
         }
-        const int i_ready = ::select(i_max + 1, &o_read_set, nullptr, nullptr, p_wait);
+        const int i_ready = ::poll(o_polled, 2, i_wait_milliseconds);
         if (0 == i_ready) {
             o_result.b_timed_out = true;
             break;
@@ -268,7 +256,7 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
             }
             break;
         }
-        if (b_out_open && FD_ISSET(o_out_pipe[0], &o_read_set)) {
+        if (0 != o_polled[0].revents) {
             const ssize_t i_read = ::read(o_out_pipe[0], o_buffer.data(), o_buffer.size());
             if (0 < i_read) {
                 append_capped(o_result.s_output, o_buffer.data(),
@@ -277,7 +265,7 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
                 b_out_open = false;
             }
         }
-        if (b_err_open && FD_ISSET(o_err_pipe[0], &o_read_set)) {
+        if (0 != o_polled[1].revents) {
             const ssize_t i_read = ::read(o_err_pipe[0], o_buffer.data(), o_buffer.size());
             if (0 < i_read) {
                 append_capped(o_result.s_error, o_buffer.data(),
