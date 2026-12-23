@@ -295,6 +295,15 @@ void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_pa
 }
 
 void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte) {
+    if (o_writer.b_pending_cr) {
+        if ('\n' == u_byte) {
+            o_writer.b_pending_cr = false;
+            output_writer_newline(o_writer);
+            return;
+        }
+        o_writer.b_pending_cr = false;
+        output_writer_carriage_return(o_writer);
+    }
     if (output_writer_o::escape_e::none != o_writer.e_escape) {
         switch (o_writer.e_escape) {
             case output_writer_o::escape_e::esc:
@@ -348,15 +357,6 @@ void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte)
     if (0x1b == u_byte) {
         o_writer.e_escape = output_writer_o::escape_e::esc;
         return;
-    }
-    if (o_writer.b_pending_cr) {
-        if ('\n' == u_byte) {
-            o_writer.b_pending_cr = false;
-            output_writer_newline(o_writer);
-            return;
-        }
-        o_writer.b_pending_cr = false;
-        output_writer_carriage_return(o_writer);
     }
     if ('\r' == u_byte) {
         o_writer.b_pending_cr = true;
@@ -514,6 +514,8 @@ bool self_test_output_overwrite() {
            test_writer("abcdef\rXY\n", "", "XYcdef\n") &&
            test_writer("abc\bX\n", "", "abX\n") &&
            test_writer("\x1b[31mred\x1b[0m\n", "", "red\n") &&
+           test_writer("hello\r\x1b[K", "", "") &&
+           test_writer("hello\r\x1b[Khi\n", "", "hi\n") &&
            test_writer("hello\r\x1b[Kworld\n", "", "world\n") &&
            test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
            test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
