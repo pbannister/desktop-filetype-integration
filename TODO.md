@@ -2,6 +2,34 @@
 
 ## Open
 
+* [ ] record catalog-enrichment checks in a state file, separate from the catalog:
+    * [ ] write each checked entry's time and result (`found` true or false) to `paths::cache_dir()/catalog-enrich-checks.json`, overridable with `--state PATH`, saving after each batch and never in dry-run mode;
+    * [ ] test in the catalog-enrich test that a run where nothing is found leaves the catalog file byte-identical and records every checked entry as not found.
+
+* [ ] report the size and age of the catalog with `catalog-enrich --status`:
+    * [ ] print the entry count, file size, file age, homepages present and missing, and check counts by age (never, within a day, week, month, older), reading only local files;
+    * [ ] test in the catalog-enrich test that `--status` makes no network request, using a fake `curl` that fails the test if it runs, and that the JSON report has the expected counts.
+
+* [ ] limit how many entries one enrichment run checks:
+    * [ ] check at most 50 entries by default, accept `--limit N` for another positive count, and accept `--no-limit` to check every eligible entry;
+    * [ ] test in the catalog-enrich test that `--limit 2` selects two candidates, `--no-limit` selects all of them, and `--limit 0` is a usage error.
+
+* [ ] select entries by the age of their last check with `--older-than`:
+    * [ ] select entries never checked or checked more than a day, week (default), or month ago with `--older-than day|week|month`, and every eligible entry with `--older-than any`;
+    * [ ] test in the catalog-enrich test that a preset check time within the window is skipped, and an older one is selected, for each threshold.
+
+* [ ] allow full concurrency for enrichment with `--workers`:
+    * [ ] default to 16 concurrent requests, accept `--workers full` for one request per selected entry, and cap a numeric value at 256;
+    * [ ] test in the catalog-enrich test that `--workers full` reaches six concurrent requests for six candidates and that `--workers 257` is a usage error.
+
+* [ ] report interim status during enrichment runs:
+    * [ ] extend the per-fetch progress line with the found count, the failed count, and elapsed seconds, and print a line when each batch is written or recorded;
+    * [ ] test in the catalog-enrich test that the progress lines carry the found count and that the final line reads `checked 6 of 6`.
+
+* [ ] document the enrichment workflow:
+    * [ ] describe `--status`, `--limit`, `--no-limit`, `--older-than`, `--workers`, and the check state file in `documents/11-application-catalog.md` and the README command table;
+    * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
+
 ## Recently Completed
 
 * [x] keep the user informed during `filetype scan` (2026-12-23):
