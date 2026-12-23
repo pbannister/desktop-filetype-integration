@@ -5,7 +5,9 @@
 
 #include <algorithm>
 #include <atomic>
+#include <iostream>
 #include <map>
+#include <mutex>
 #include <regex>
 #include <set>
 #include <stdexcept>
@@ -165,6 +167,8 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     }
     std::vector<std::pair<std::string, std::string>> o_results(o_urls.size());
     std::atomic<std::size_t> u_next{0};
+    std::atomic<std::size_t> u_completed{0};
+    std::mutex o_progress_mutex;
     auto worker = [&]() {
         for (;;) {
             const std::size_t u_index = u_next.fetch_add(1);
@@ -175,6 +179,9 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             o_results[u_index] = {o_urls[u_index],
                                   b_debian ? extract_debian_homepage(s_html)
                                            : extract_flathub_homepage(s_html)};
+            const std::size_t u_done = ++u_completed;
+            std::lock_guard<std::mutex> o_progress_lock(o_progress_mutex);
+            std::cerr << "catalog-enrich: checked " << u_done << " of " << o_urls.size() << "\n";
         }
     };
     std::vector<std::thread> o_threads;

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] keep the user informed during catalog enrichment:
-    * [ ] print a `checked N of M` line to standard error as each homepage fetch finishes, serialized across workers;
-    * [ ] test the progress lines for a six-candidate dry run in the catalog-enrich test.
-
 * [ ] write catalog enrichment in batches so an interrupted run keeps finished work:
     * [ ] fetch candidates in batches of 25, apply each batch's homepages to the catalog document, and write the catalog after each batch when not in dry-run mode;
     * [ ] test that a run over more than one batch writes every found homepage, and that a run stopped after the first batch keeps that batch's homepages, in the catalog-enrich test.
@@ -15,6 +11,10 @@
     * [ ] test the progress line for a 150-file scan in the command-line test.
 
 ## Recently Completed
+
+* [x] keep the user informed during catalog enrichment (2026-12-23):
+    * [x] print a `checked N of M` line to standard error as each homepage fetch finishes, serialized across workers;
+    * [x] test the progress lines for a six-candidate dry run in the catalog-enrich test.
 
 * [x] treat truncated `run_command` output as a failure in its callers (2026-12-23):
     * [x] return no homepage from `fetch_url` in catalog enrichment, no MIME type from the `file` probe, no default from `gio mime`, and an error from the About probe when `b_output_truncated` is set;

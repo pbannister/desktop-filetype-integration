@@ -74,8 +74,12 @@ FILE_CATALOG="$DIRECTORY_TEST/catalog.json"
 } > "$FILE_CATALOG"
 
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
-    --workers 2 --dry-run --json > "$DIRECTORY_TEST/report.json" \
+    --workers 2 --dry-run --json > "$DIRECTORY_TEST/report.json" 2> "$DIRECTORY_TEST/progress.txt" \
     || fail 'catalog-enrich dry run failed'
+[ "$(grep -c '^catalog-enrich: checked [0-9]* of 6$' "$DIRECTORY_TEST/progress.txt")" -eq 6 ] \
+    || fail 'catalog-enrich did not report six progress lines'
+grep -q '^catalog-enrich: checked 6 of 6$' "$DIRECTORY_TEST/progress.txt" \
+    || fail 'catalog-enrich progress did not reach 6 of 6'
 jq -e '.schema == 1 and .dry_run == true and .candidates == 6 and .found == 6 and
        (.failed | length) == 0 and (.homepages | length) == 6' \
     "$DIRECTORY_TEST/report.json" >/dev/null \
