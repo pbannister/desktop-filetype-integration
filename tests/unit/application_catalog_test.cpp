@@ -155,6 +155,39 @@ int main() {
     } else {
         ::setenv("XDG_DATA_HOME", s_old_data_home.c_str(), 1);
     }
+    const std::string s_pkexec_provider_dir =
+        filetype_test::make_temp_directory("install-pkexec-provider");
+    util::write_text_atomic(s_pkexec_provider_dir + "/pkexec", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_pkexec_provider_dir + "/apt-get", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_pkexec_provider_dir.c_str(), 1);
+    const auto o_pkexec_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_pkexec_steps.size());
+    if (3u == o_pkexec_steps.size()) {
+        EXPECT_EQ(std::string("pkexec, apt-get, install, -y, flatpak"),
+                  util::join(o_pkexec_steps[0], ", "));
+    }
+    const std::string s_dnf_provider_dir =
+        filetype_test::make_temp_directory("install-dnf-provider");
+    util::write_text_atomic(s_dnf_provider_dir + "/sudo", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_dnf_provider_dir + "/dnf", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_dnf_provider_dir.c_str(), 1);
+    const auto o_dnf_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_dnf_steps.size());
+    if (3u == o_dnf_steps.size()) {
+        EXPECT_EQ(std::string("sudo, -n, dnf, install, -y, flatpak"),
+                  util::join(o_dnf_steps[0], ", "));
+    }
+    const std::string s_pacman_provider_dir =
+        filetype_test::make_temp_directory("install-pacman-provider");
+    util::write_text_atomic(s_pacman_provider_dir + "/pkexec", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_pacman_provider_dir + "/pacman", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_pacman_provider_dir.c_str(), 1);
+    const auto o_pacman_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(3u, o_pacman_steps.size());
+    if (3u == o_pacman_steps.size()) {
+        EXPECT_EQ(std::string("pkexec, pacman, -S, --noconfirm, flatpak"),
+                  util::join(o_pacman_steps[0], ", "));
+    }
     if (s_old_path.empty()) {
         ::unsetenv("PATH");
     } else {
