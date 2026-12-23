@@ -1493,6 +1493,70 @@ gboolean on_self_test_refresh(gpointer p_data) {
     return G_SOURCE_REMOVE;
 }
 
+bool self_test_install_worker(const std::shared_ptr<chooser_state_o> &p_state) {
+    if (nullptr == p_state || nullptr == p_state->p_installed ||
+        nullptr == p_state->p_window) {
+        return false;
+    }
+    const std::map<std::string, std::string> o_command = {
+        {"method", "flatpak"}, {"package", "md.example.SelfTest"}};
+    const std::vector<std::vector<std::string>> o_steps =
+        catalog::install_argv_steps(o_command);
+    if (o_steps.empty()) {
+        return false;
+    }
+    auto p_dialog = std::make_shared<install_dialog_o>();
+    p_dialog->p_state = p_state;
+    p_dialog->o_index = p_state->o_index;
+    p_dialog->o_identification = p_state->o_identification;
+    p_dialog->b_has_identification = true;
+    p_dialog->o_application.s_identifier = "md.example.SelfTest";
+    p_dialog->o_application.s_name = "Self Test Flatpak";
+    p_dialog->p_installed_before = std::make_unique<desktop::application_index_c>(
+        p_state->p_installed->types(), p_state->p_installed->entries(),
+        p_state->p_installed->defaults(), p_state->p_installed->use_gio());
+    GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
+    p_dialog->p_buffer = p_buffer;
+    output_writer_init(p_dialog->o_output_writer, p_buffer);
+    p_dialog->p_status = GTK_WIDGET(g_object_ref_sink(gtk_label_new("")));
+    p_dialog->p_summary_box =
+        GTK_WIDGET(g_object_ref_sink(gtk_box_new(GTK_ORIENTATION_VERTICAL, 4)));
+    run_install_worker(p_dialog, o_steps);
+    pump_main_context(30);
+    GtkTextIter o_start;
+    GtkTextIter o_end;
+    gtk_text_buffer_get_bounds(p_buffer, &o_start, &o_end);
+    gchar *p_text = gtk_text_buffer_get_text(p_buffer, &o_start, &o_end, FALSE);
+    const std::string s_text = (nullptr == p_text) ? "" : p_text;
+    g_free(p_text);
+    const char *p_status = gtk_label_get_text(GTK_LABEL(p_dialog->p_status));
+    const std::string s_status = (nullptr == p_status) ? "" : p_status;
+    const bool b_ok =
+        nullptr != p_state->p_focus_row && nullptr != p_state->p_installed_list &&
+        GTK_IS_LIST_BOX_ROW(p_state->p_focus_row) &&
+        gtk_list_box_get_selected_row(GTK_LIST_BOX(p_state->p_installed_list)) ==
+            GTK_LIST_BOX_ROW(p_state->p_focus_row) &&
+        0 == gtk_notebook_get_current_page(GTK_NOTEBOOK(p_state->p_notebook)) &&
+        gtk_window_get_focus(GTK_WINDOW(p_state->p_window)) == p_state->p_focus_row &&
+        std::string::npos != s_text.find("$ flatpak remote-add") &&
+        std::string::npos != s_text.find("Installation complete.") &&
+        std::string::npos != s_status.find("Finished with exit code 0");
+    g_object_unref(p_dialog->p_status);
+    g_object_unref(p_dialog->p_summary_box);
+    g_object_unref(p_buffer);
+    return b_ok;
+}
+
+gboolean on_self_test_install(gpointer p_data) {
+    auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
+    if (self_test_install_worker(*p_holder)) {
+        std::cerr << "filetype: chooser install worker ok\n";
+    } else {
+        std::cerr << "filetype: chooser install worker failed\n";
+    }
+    return G_SOURCE_REMOVE;
+}
+
 void on_as_text_clicked(GtkButton *p_button, gpointer p_data) {
     (void)p_button;
     auto *p_state = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
@@ -1843,6 +1907,11 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
         g_timeout_add_full(
             G_PRIORITY_DEFAULT, 100, on_self_test_refresh,
             new std::shared_ptr<chooser_state_o>(p_state), delete_state_copy);
+        if (nullptr != std::getenv("FILETYPE_SELF_TEST_INSTALL")) {
+            g_timeout_add_full(
+                G_PRIORITY_DEFAULT, 150, on_self_test_install,
+                new std::shared_ptr<chooser_state_o>(p_state), delete_state_copy);
+        }
         g_timeout_add(500, [](gpointer p_data) -> gboolean {
             auto *p_chooser = static_cast<chooser_state_o *>(p_data);
             GtkApplication *p_application =

@@ -83,5 +83,40 @@ FILE_TRICKY="$DIRECTORY_TEST/my \$(id) 'file'.txt"
 printf 'hello\n' > "$FILE_TRICKY"
 run_chooser "$FILE_TRICKY"
 
+# A fake flatpak exercises the real install worker, output updates, view
+# refresh, and focus through the install dialog finish path.
+DIRECTORY_SELF_BIN="$DIRECTORY_TEST/self-install-bin"
+mkdir -p "$DIRECTORY_SELF_BIN"
+cat > "$DIRECTORY_SELF_BIN/flatpak" <<'SH'
+#!/bin/sh
+case "$1" in
+    remote-add)
+        exit 0
+        ;;
+    install)
+        mkdir -p "$XDG_DATA_HOME/flatpak/exports/share/applications"
+        cat > "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Self Test Flatpak
+Exec=/bin/true %f
+X-Flatpak=md.example.SelfTest
+MimeType=image/png;
+DESKTOP
+        printf 'Installing 1/2...\rInstalling 2/2...\nInstallation complete.\n'
+        exit 0
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+SH
+chmod 755 "$DIRECTORY_SELF_BIN/flatpak"
+output=$(PATH="$DIRECTORY_SELF_BIN:$PATH" FILETYPE_SELF_TEST_INSTALL=1 \
+    xvfb-run -a env GDK_BACKEND=x11 "$FILETYPE" choose --self-test "$FIXTURES/sample.png" 2>&1) \
+    || fail "the chooser install worker test failed: $output"
+printf '%s' "$output" | grep -q 'chooser install worker ok' \
+    || fail "the chooser install worker did not finish correctly: $output"
+
 echo '80-gtk-chooser: ok'
 exit 0
