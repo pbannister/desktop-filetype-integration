@@ -107,12 +107,15 @@ int main() {
     util::write_text_atomic(s_install_steps_dir + "/sudo", "#!/bin/sh\n", 0755);
     ::setenv("PATH", s_install_steps_dir.c_str(), 1);
     const auto o_install_steps = catalog::install_argv_steps(o_flatpak_command);
-    EXPECT_EQ(2u, o_install_steps.size());
-    if (2u == o_install_steps.size()) {
+    EXPECT_EQ(3u, o_install_steps.size());
+    if (3u == o_install_steps.size()) {
         EXPECT_EQ(std::string("sudo, -n, apt-get, install, -y, flatpak"),
                   util::join(o_install_steps[0], ", "));
-        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+        EXPECT_EQ(std::string("flatpak, remote-add, --user, --if-not-exists, flathub, "
+                              "https://flathub.org/repo/flathub.flatpakrepo"),
                   util::join(o_install_steps[1], ", "));
+        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+                  util::join(o_install_steps[2], ", "));
     }
     const std::string s_no_helper_dir =
         filetype_test::make_temp_directory("install-no-helper");
@@ -124,10 +127,13 @@ int main() {
     util::write_text_atomic(s_flatpak_present_dir + "/flatpak", "#!/bin/sh\n", 0755);
     ::setenv("PATH", s_flatpak_present_dir.c_str(), 1);
     const auto o_present_steps = catalog::install_argv_steps(o_flatpak_command);
-    EXPECT_EQ(1u, o_present_steps.size());
-    if (1u == o_present_steps.size()) {
-        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+    EXPECT_EQ(2u, o_present_steps.size());
+    if (2u == o_present_steps.size()) {
+        EXPECT_EQ(std::string("flatpak, remote-add, --user, --if-not-exists, flathub, "
+                              "https://flathub.org/repo/flathub.flatpakrepo"),
                   util::join(o_present_steps[0], ", "));
+        EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
+                  util::join(o_present_steps[1], ", "));
     }
     if (s_old_path.empty()) {
         ::unsetenv("PATH");

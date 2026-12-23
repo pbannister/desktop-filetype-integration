@@ -1522,13 +1522,16 @@ std::vector<std::vector<std::string>> install_argv_steps(
     }
     std::vector<std::vector<std::string>> o_steps;
     auto o_method = o_command.find("method");
-    if (o_method != o_command.end() && "flatpak" == o_method->second &&
-        util::find_in_path("flatpak").empty()) {
-        const std::vector<std::string> o_provider = flatpak_provider_argv();
-        if (o_provider.empty()) {
-            return {};
+    if (o_method != o_command.end() && "flatpak" == o_method->second) {
+        if (util::find_in_path("flatpak").empty()) {
+            const std::vector<std::string> o_provider = flatpak_provider_argv();
+            if (o_provider.empty()) {
+                return {};
+            }
+            o_steps.push_back(o_provider);
         }
-        o_steps.push_back(o_provider);
+        o_steps.push_back({"flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
+                           "https://flathub.org/repo/flathub.flatpakrepo"});
     }
     o_steps.push_back(o_argv);
     return o_steps;
