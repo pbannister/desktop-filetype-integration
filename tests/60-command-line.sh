@@ -152,6 +152,18 @@ printf '%s' "$output" | grep -q '/relative/sub/file.txt' \
 if printf '%s' "$output" | grep -q '/\./'; then
     fail 'the file URI was not normalized'
 fi
+# 5.2 The xdg-open dry run also resolves a relative path to an absolute one.
+output=$(cd "$DIRECTORY_TEST/relative" && \
+    PATH="$DIRECTORY_FALLBACK_BIN:$PATH" FILETYPE_INTEGRATION_NO_GIO=1 \
+    "$FILETYPE" open --default --print "./sub/../sub/file.txt" 2>&1) \
+    || fail 'open --default --print with a relative path and no gio failed'
+printf '%s' "$output" | grep -q 'xdg-open' \
+    || fail 'the xdg-open dry-run command is absent'
+printf '%s' "$output" | grep -q "/relative/sub/file.txt" \
+    || fail 'the xdg-open command did not resolve the relative path'
+if printf '%s' "$output" | grep -q -- './sub/../sub/file.txt'; then
+    fail 'the xdg-open command kept the relative path'
+fi
 
 # 6. A catalog application that is not installed is refused with its command.
 set +e

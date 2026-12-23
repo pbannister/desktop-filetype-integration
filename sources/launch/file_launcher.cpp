@@ -182,9 +182,10 @@ launch_result_o launch_application(const desktop::installed_application_o &o_app
 launch_result_o open_default(const std::string &s_path, bool b_dry_run) {
     launch_result_o o_result;
     launch_result_o o_gio_failure;
+    const std::string s_absolute = absolute_path(s_path);
     const std::string s_gio = util::find_in_path("gio");
     if (!no_gio() && !s_gio.empty()) {
-        const std::vector<std::string> o_command = {s_gio, "open", file_uri(s_path)};
+        const std::vector<std::string> o_command = {s_gio, "open", file_uri(s_absolute)};
         if (b_dry_run) {
             o_result.b_ok = true;
             o_result.o_command = o_command;
@@ -210,12 +211,12 @@ launch_result_o open_default(const std::string &s_path, bool b_dry_run) {
     }
     if (b_dry_run) {
         o_result.b_ok = true;
-        o_result.o_command = {s_xdg_open, s_path};
+        o_result.o_command = {s_xdg_open, s_absolute};
         o_result.s_message = "Dry run: the default application was not started.";
         o_result.s_method = "dry-run";
         return o_result;
     }
-    return spawn_result({s_xdg_open, s_path});
+    return spawn_result({s_xdg_open, s_absolute});
 }
 
 launch_result_o reveal_in_file_manager(const std::string &s_path, bool b_dry_run) {
