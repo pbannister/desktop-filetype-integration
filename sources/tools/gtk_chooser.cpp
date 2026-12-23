@@ -165,9 +165,21 @@ void show_message(GtkWindow *p_parent, const std::string &s_heading,
     gtk_window_present(GTK_WINDOW(p_window));
 }
 
+struct output_writer_o {
+    enum class escape_e { none, esc, esc_intermediate, csi, osc, osc_esc };
+
+    GtkTextBuffer *p_buffer = nullptr;
+    GtkTextMark *p_cursor = nullptr;
+    std::string s_pending_utf8;
+    std::string s_csi_params;
+    escape_e e_escape = escape_e::none;
+    bool b_pending_cr = false;
+};
+
 struct install_dialog_o {
     GtkWidget *p_window = nullptr;
     GtkTextBuffer *p_buffer = nullptr;
+    output_writer_o o_output_writer;
     GtkWidget *p_status = nullptr;
     GtkWidget *p_summary_box = nullptr;
     GtkWidget *p_parent = nullptr;
@@ -180,45 +192,236 @@ struct install_dialog_o {
     std::vector<GtkWidget *> o_run_buttons;
 };
 
-void append_output(GtkTextBuffer *p_buffer, const std::string &s_text) {
-    if (s_text.empty()) {
+void output_writer_init(output_writer_o &o_writer, GtkTextBuffer *p_buffer) {
+    o_writer.p_buffer = p_buffer;
+    GtkTextIter o_end;
+    gtk_text_buffer_get_end_iter(p_buffer, &o_end);
+    o_writer.p_cursor = gtk_text_buffer_create_mark(p_buffer, nullptr, &o_end, FALSE);
+}
+
+void output_writer_reset(output_writer_o &o_writer) {
+    o_writer.s_pending_utf8.clear();
+    o_writer.s_csi_params.clear();
+    o_writer.e_escape = output_writer_o::escape_e::none;
+    o_writer.b_pending_cr = false;
+    if (nullptr != o_writer.p_buffer && nullptr != o_writer.p_cursor) {
+        GtkTextIter o_end;
+        gtk_text_buffer_get_end_iter(o_writer.p_buffer, &o_end);
+        gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_end);
+    }
+}
+
+void output_writer_put_char(output_writer_o &o_writer, const std::string &s_char) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
         return;
     }
-    auto insert_at_end = [p_buffer](const std::string &s_part) {
-        if (s_part.empty()) {
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    if (!gtk_text_iter_ends_line(&o_iter)) {
+        GtkTextIter o_next = o_iter;
+        gtk_text_iter_forward_char(&o_next);
+        gtk_text_buffer_delete(o_writer.p_buffer, &o_iter, &o_next);
+        gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    }
+    gtk_text_buffer_insert(o_writer.p_buffer, &o_iter, s_char.c_str(),
+                           static_cast<int>(s_char.size()));
+}
+
+void output_writer_newline(output_writer_o &o_writer) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    if (!gtk_text_iter_ends_line(&o_iter)) {
+        gtk_text_iter_forward_to_line_end(&o_iter);
+        gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_iter);
+    }
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    gtk_text_buffer_insert(o_writer.p_buffer, &o_iter, "\n", 1);
+}
+
+void output_writer_carriage_return(output_writer_o &o_writer) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    gtk_text_iter_set_line_offset(&o_iter, 0);
+    gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_iter);
+}
+
+void output_writer_backspace(output_writer_o &o_writer) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    if (!gtk_text_iter_starts_line(&o_iter)) {
+        gtk_text_iter_backward_char(&o_iter);
+        gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_iter);
+    }
+}
+
+void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_params) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    int i_mode = 0;
+    if (!s_params.empty()) {
+        try {
+            i_mode = std::stoi(s_params);
+        } catch (...) {
+            i_mode = 0;
+        }
+    }
+    GtkTextIter o_cursor;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_cursor, o_writer.p_cursor);
+    if (0 == i_mode) {
+        GtkTextIter o_end = o_cursor;
+        gtk_text_iter_forward_to_line_end(&o_end);
+        gtk_text_buffer_delete(o_writer.p_buffer, &o_cursor, &o_end);
+    } else if (2 == i_mode) {
+        GtkTextIter o_start = o_cursor;
+        gtk_text_iter_set_line_offset(&o_start, 0);
+        GtkTextIter o_end = o_start;
+        gtk_text_iter_forward_to_line_end(&o_end);
+        gtk_text_buffer_delete(o_writer.p_buffer, &o_start, &o_end);
+        GtkTextIter o_at_start;
+        gtk_text_buffer_get_iter_at_offset(o_writer.p_buffer, &o_at_start,
+                                           gtk_text_iter_get_offset(&o_start));
+        gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_at_start);
+    }
+}
+
+void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte) {
+    if (output_writer_o::escape_e::none != o_writer.e_escape) {
+        switch (o_writer.e_escape) {
+            case output_writer_o::escape_e::esc:
+                if ('[' == u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::csi;
+                    o_writer.s_csi_params.clear();
+                } else if (']' == u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::osc;
+                } else if (0x20 <= u_byte && 0x2f >= u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::esc_intermediate;
+                } else {
+                    o_writer.e_escape = output_writer_o::escape_e::none;
+                }
+                return;
+            case output_writer_o::escape_e::esc_intermediate:
+                if (!(0x20 <= u_byte && 0x2f >= u_byte)) {
+                    o_writer.e_escape = output_writer_o::escape_e::none;
+                }
+                return;
+            case output_writer_o::escape_e::csi:
+                if (0x20 <= u_byte && 0x3f >= u_byte) {
+                    o_writer.s_csi_params.push_back(static_cast<char>(u_byte));
+                    return;
+                }
+                if (0x40 <= u_byte && 0x7e >= u_byte) {
+                    if ('K' == u_byte) {
+                        output_writer_erase_line(o_writer, o_writer.s_csi_params);
+                    }
+                    o_writer.s_csi_params.clear();
+                }
+                o_writer.e_escape = output_writer_o::escape_e::none;
+                return;
+            case output_writer_o::escape_e::osc:
+                if (0x07 == u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::none;
+                } else if (0x1b == u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::osc_esc;
+                }
+                return;
+            case output_writer_o::escape_e::osc_esc:
+                if ('\\' == u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::none;
+                } else if (0x1b != u_byte) {
+                    o_writer.e_escape = output_writer_o::escape_e::osc;
+                }
+                return;
+            case output_writer_o::escape_e::none:
+                break;
+        }
+    }
+    if (0x1b == u_byte) {
+        o_writer.e_escape = output_writer_o::escape_e::esc;
+        return;
+    }
+    if (o_writer.b_pending_cr) {
+        if ('\n' == u_byte) {
+            o_writer.b_pending_cr = false;
+            output_writer_newline(o_writer);
             return;
         }
-        GtkTextIter o_end;
-        gtk_text_buffer_get_end_iter(p_buffer, &o_end);
-        gtk_text_buffer_insert(p_buffer, &o_end, s_part.c_str(), -1);
-    };
-    std::string s_part;
-    for (std::size_t u_at = 0; u_at < s_text.size(); ++u_at) {
-        const char c = s_text[u_at];
-        if ('\r' == c) {
-            insert_at_end(s_part);
-            s_part.clear();
-            if (u_at + 1 < s_text.size() && '\n' == s_text[u_at + 1]) {
-                insert_at_end("\n");
-                ++u_at;
-            } else {
-                GtkTextIter o_end;
-                gtk_text_buffer_get_end_iter(p_buffer, &o_end);
-                GtkTextIter o_line_start = o_end;
-                gtk_text_iter_set_line_offset(&o_line_start, 0);
-                gtk_text_buffer_delete(p_buffer, &o_line_start, &o_end);
-            }
-            continue;
-        }
-        if ('\n' == c) {
-            insert_at_end(s_part);
-            s_part.clear();
-            insert_at_end("\n");
-            continue;
-        }
-        s_part.push_back(c);
+        o_writer.b_pending_cr = false;
+        output_writer_carriage_return(o_writer);
     }
-    insert_at_end(s_part);
+    if ('\r' == u_byte) {
+        o_writer.b_pending_cr = true;
+        return;
+    }
+    if ('\n' == u_byte) {
+        output_writer_newline(o_writer);
+        return;
+    }
+    if ('\b' == u_byte) {
+        output_writer_backspace(o_writer);
+        return;
+    }
+    if ('\t' == u_byte) {
+        output_writer_put_char(o_writer, "\t");
+        return;
+    }
+    if (0x20 > u_byte || 0x7f == u_byte) {
+        return;
+    }
+    if (!o_writer.s_pending_utf8.empty()) {
+        if (0x80 <= u_byte && 0xbf >= u_byte) {
+            o_writer.s_pending_utf8.push_back(static_cast<char>(u_byte));
+            const unsigned char u_lead =
+                static_cast<unsigned char>(o_writer.s_pending_utf8[0]);
+            const std::size_t u_need =
+                (0xf0 <= u_lead) ? 4 : ((0xe0 <= u_lead) ? 3 : 2);
+            if (o_writer.s_pending_utf8.size() < u_need) {
+                return;
+            }
+            if (g_utf8_validate(o_writer.s_pending_utf8.data(),
+                                static_cast<gssize>(o_writer.s_pending_utf8.size()),
+                                nullptr)) {
+                output_writer_put_char(o_writer, o_writer.s_pending_utf8);
+            } else {
+                output_writer_put_char(o_writer, "\xef\xbf\xbd");
+            }
+            o_writer.s_pending_utf8.clear();
+            return;
+        }
+        o_writer.s_pending_utf8.clear();
+        output_writer_put_char(o_writer, "\xef\xbf\xbd");
+    }
+    if (0x80 > u_byte) {
+        output_writer_put_char(o_writer, std::string(1, static_cast<char>(u_byte)));
+        return;
+    }
+    if (0xc2 <= u_byte && 0xdf >= u_byte) {
+        o_writer.s_pending_utf8 = std::string(1, static_cast<char>(u_byte));
+    } else if (0xe0 <= u_byte && 0xef >= u_byte) {
+        o_writer.s_pending_utf8 = std::string(1, static_cast<char>(u_byte));
+    } else if (0xf0 <= u_byte && 0xf4 >= u_byte) {
+        o_writer.s_pending_utf8 = std::string(1, static_cast<char>(u_byte));
+    } else {
+        output_writer_put_char(o_writer, "\xef\xbf\xbd");
+    }
+}
+
+void append_output(output_writer_o &o_writer, const std::string &s_text) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor || s_text.empty()) {
+        return;
+    }
+    for (const unsigned char u_byte : s_text) {
+        output_writer_process_byte(o_writer, u_byte);
+    }
 }
 
 void scroll_output_to_bottom(GtkAdjustment *p_adjustment) {
@@ -288,18 +491,33 @@ bool self_test_output_scroll() {
 }
 
 bool self_test_output_overwrite() {
-    GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
-    append_output(p_buffer,
-                  "Installing 1/9...\rInstalling 2/9...\rInstalling 9/9...\n"
-                  "Installation complete.\n");
-    GtkTextIter o_start;
-    GtkTextIter o_end;
-    gtk_text_buffer_get_bounds(p_buffer, &o_start, &o_end);
-    gchar *p_text = gtk_text_buffer_get_text(p_buffer, &o_start, &o_end, FALSE);
-    const std::string s_text = (nullptr == p_text) ? "" : p_text;
-    g_free(p_text);
-    g_object_unref(p_buffer);
-    return "Installing 9/9...\nInstallation complete.\n" == s_text;
+    auto test_writer = [](const std::string &s_first, const std::string &s_second,
+                          const std::string &s_expected) {
+        GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
+        output_writer_o o_writer;
+        output_writer_init(o_writer, p_buffer);
+        append_output(o_writer, s_first);
+        if (!s_second.empty()) {
+            append_output(o_writer, s_second);
+        }
+        GtkTextIter o_start;
+        GtkTextIter o_end;
+        gtk_text_buffer_get_bounds(p_buffer, &o_start, &o_end);
+        gchar *p_text = gtk_text_buffer_get_text(p_buffer, &o_start, &o_end, FALSE);
+        const std::string s_text = (nullptr == p_text) ? "" : p_text;
+        g_free(p_text);
+        g_object_unref(p_buffer);
+        return s_expected == s_text;
+    };
+    return test_writer("Installing 1/9...\rInstalling 9/9...\nInstallation complete.\n", "",
+                       "Installing 9/9...\nInstallation complete.\n") &&
+           test_writer("abcdef\rXY\n", "", "XYcdef\n") &&
+           test_writer("abc\bX\n", "", "abX\n") &&
+           test_writer("\x1b[31mred\x1b[0m\n", "", "red\n") &&
+           test_writer("hello\r\x1b[Kworld\n", "", "world\n") &&
+           test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
+           test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
+           test_writer("one\r", "\ntwo\r\n", "one\ntwo\n");
 }
 
 struct output_update_o {
@@ -339,8 +557,9 @@ gboolean on_summary_update(gpointer p_data) {
 
 gboolean on_output_update(gpointer p_data) {
     auto *p_update = static_cast<output_update_o *>(p_data);
-    if (nullptr != p_update->p_buffer && GTK_IS_TEXT_BUFFER(p_update->p_buffer)) {
-        append_output(GTK_TEXT_BUFFER(p_update->p_buffer), p_update->s_text);
+    if (nullptr != p_update->p_buffer && GTK_IS_TEXT_BUFFER(p_update->p_buffer) &&
+        nullptr != p_update->p_dialog) {
+        append_output(p_update->p_dialog->o_output_writer, p_update->s_text);
     }
     if (p_update->b_finish && p_update->p_dialog) {
         auto &o_dialog = *p_update->p_dialog;
@@ -351,8 +570,7 @@ gboolean on_output_update(gpointer p_data) {
             gtk_label_set_text(GTK_LABEL(o_dialog.p_status),
                                ("Could not start the installer: " + p_update->s_error).c_str());
             if (nullptr != o_dialog.p_buffer) {
-                append_output(GTK_TEXT_BUFFER(o_dialog.p_buffer),
-                              "\n" + p_update->s_error + "\n");
+                append_output(o_dialog.o_output_writer, "\n" + p_update->s_error + "\n");
             }
         } else {
             const std::string s_status =
@@ -397,6 +615,7 @@ void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
         {
             auto *p_update = new output_update_o();
             p_update->p_buffer = p_dialog->p_buffer;
+            p_update->p_dialog = p_dialog;
             if (0 != u_step) {
                 p_update->s_text = "\n";
             }
@@ -440,6 +659,7 @@ void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
             }
             auto *p_update = new output_update_o();
             p_update->p_buffer = p_dialog->p_buffer;
+            p_update->p_dialog = p_dialog;
             p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
             g_object_ref(p_update->p_buffer);
             g_idle_add(on_output_update, p_update);
@@ -477,6 +697,7 @@ void on_run_clicked(GtkButton *p_button, gpointer p_data) {
         gtk_widget_set_sensitive(p_widget, FALSE);
     }
     gtk_text_buffer_set_text(GTK_TEXT_BUFFER(p_run->p_dialog->p_buffer), "", -1);
+    output_writer_reset(p_run->p_dialog->o_output_writer);
     gtk_label_set_text(GTK_LABEL(p_run->p_dialog->p_status), "Running…");
     std::shared_ptr<install_dialog_o> p_dialog = p_run->p_dialog;
     std::vector<std::vector<std::string>> o_steps = p_run->o_steps;
@@ -571,6 +792,7 @@ void show_install_dialog(GtkWindow *p_parent,
     GtkTextBuffer *p_buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(p_output));
     p_dialog->p_buffer = p_buffer;
     gtk_text_buffer_set_text(p_buffer, "Install output will appear here.\n", -1);
+    output_writer_init(p_dialog->o_output_writer, p_buffer);
     GtkWidget *p_output_scroll = gtk_scrolled_window_new();
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(p_output_scroll), p_output);
     enable_output_autoscroll(p_output_scroll);
