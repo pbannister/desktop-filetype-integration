@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] reject `--mime` combined with FILE in `apps`:
-    * [ ] return a usage error when both a MIME type and a file operand are present;
-    * [ ] test the combined options through the command-line test.
-
 ## Recently Completed
+
+* [x] reject `--mime` combined with FILE in `apps` (2026-12-22):
+    * [x] return a usage error when both a MIME type and a file operand are present;
+    * [x] test the combined options through the command-line test.
 
 * [x] pass an absolute path to `xdg-open` when opening by default (2026-12-22):
     * [x] resolve the relative path with the shared absolute-path helper before the `xdg-open` dry run and spawn;

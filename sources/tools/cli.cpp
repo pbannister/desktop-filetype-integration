@@ -359,6 +359,10 @@ int command_apps(const std::vector<std::string> &o_arguments) {
             s_path = s_argument;
         }
     }
+    if (!s_mime_option.empty() && !s_path.empty()) {
+        std::cerr << "filetype apps: --mime and FILE cannot be combined\n";
+        return EXIT_USAGE;
+    }
     const mime::type_index_c o_index = mime::type_index_c::load();
     const desktop::application_index_c o_installed(o_index);
     const catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
