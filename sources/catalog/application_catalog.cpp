@@ -1443,6 +1443,34 @@ std::vector<std::map<std::string, std::string>> install_commands(
 
 namespace {
 
+bool flatpak_remote_in_config(const std::string &s_path, const std::string &s_remote) {
+    bool b_ok = false;
+    const std::string s_text = util::read_text_file(s_path, b_ok);
+    if (!b_ok) {
+        return false;
+    }
+    return std::string::npos !=
+           s_text.find("[remote \"" + s_remote + "\"]");
+}
+
+bool flatpak_remote_configured(const std::string &s_remote) {
+    if (flatpak_remote_in_config(paths::data_home() + "/flatpak/repo/config", s_remote)) {
+        return true;
+    }
+    bool b_system_data_dir = false;
+    for (const std::string &s_directory : paths::data_dirs()) {
+        if ("/usr/share" == s_directory ||
+            util::starts_with(s_directory, "/usr/share/") ||
+            "/usr/local/share" == s_directory ||
+            util::starts_with(s_directory, "/usr/local/share/")) {
+            b_system_data_dir = true;
+            break;
+        }
+    }
+    return b_system_data_dir &&
+           flatpak_remote_in_config("/var/lib/flatpak/repo/config", s_remote);
+}
+
 std::vector<std::string> flatpak_provider_argv() {
     struct provider_o {
         const char *s_program;
@@ -1530,8 +1558,11 @@ std::vector<std::vector<std::string>> install_argv_steps(
             }
             o_steps.push_back(o_provider);
         }
-        o_steps.push_back({"flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
-                           "https://flathub.org/repo/flathub.flatpakrepo"});
+        if (!flatpak_remote_configured("flathub")) {
+            o_steps.push_back({"flatpak", "remote-add", "--user", "--if-not-exists",
+                               "flathub",
+                               "https://flathub.org/repo/flathub.flatpakrepo"});
+        }
     }
     o_steps.push_back(o_argv);
     return o_steps;
