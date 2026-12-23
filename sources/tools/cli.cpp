@@ -1514,6 +1514,23 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: --workers is too large\n";
         return EXIT_USAGE;
     }
+    long long i_limit = 50;
+    bool b_limit_present = false;
+    if (!parse_int_option(o_arguments, "--limit", i_limit, b_limit_present)) {
+        std::cerr << "filetype catalog-enrich: invalid --limit\n";
+        return EXIT_USAGE;
+    }
+    const bool b_no_limit = parse_flag(o_arguments, "--no-limit");
+    if (b_limit_present && b_no_limit) {
+        std::cerr << "filetype catalog-enrich: --limit and --no-limit cannot be combined\n";
+        return EXIT_USAGE;
+    }
+    if (b_no_limit) {
+        i_limit = 0;
+    } else if (1 > i_limit) {
+        std::cerr << "filetype catalog-enrich: --limit must be a positive integer\n";
+        return EXIT_USAGE;
+    }
     if (!b_catalog_present) {
         const char *s_env = std::getenv("FILETYPE_CATALOG_FILE");
         if (nullptr != s_env && '\0' != s_env[0]) {
@@ -1586,7 +1603,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     try {
         const json::value_c o_report =
             enrich::enrich_catalog(s_catalog, b_debian, static_cast<int>(i_workers),
-                                   b_dry_run, s_state);
+                                   b_dry_run, s_state, i_limit);
         if (b_json) {
             print_json_document(o_report);
         } else {

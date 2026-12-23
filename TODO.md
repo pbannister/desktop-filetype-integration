@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] limit how many entries one enrichment run checks:
-    * [ ] check at most 50 entries by default, accept `--limit N` for another positive count, and accept `--no-limit` to check every eligible entry;
-    * [ ] test in the catalog-enrich test that `--limit 2` selects two candidates, `--no-limit` selects all of them, and `--limit 0` is a usage error.
-
 * [ ] select entries by the age of their last check with `--older-than`:
     * [ ] select entries never checked or checked more than a day, week (default), or month ago with `--older-than day|week|month`, and every eligible entry with `--older-than any`;
     * [ ] test in the catalog-enrich test that a preset check time within the window is skipped, and an older one is selected, for each threshold.
@@ -23,6 +19,10 @@
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] limit how many entries one enrichment run checks (2026-12-23):
+    * [x] check at most 50 entries by default, accept `--limit N` for another positive count, and accept `--no-limit` to check every eligible entry;
+    * [x] test in the catalog-enrich test that `--limit 2` selects two candidates, `--no-limit` selects all of them, and `--limit 0` is a usage error.
 
 * [x] report the size and age of the catalog with `catalog-enrich --status` (2026-12-23):
     * [x] print the entry count, file size, file age, homepages present and missing, and check counts by age (never, within a day, week, month, older), reading only local files;

@@ -136,7 +136,8 @@ write_batch_catalog() {
     {
         printf '{"schema": 1, "applications": [\n'
         number=1
-        while [ "$number" -le 30 ]; do
+        count_batch=${2:-30}
+        while [ "$number" -le "$count_batch" ]; do
             if [ "$number" -gt 1 ]; then
                 printf ',\n'
             fi
@@ -186,6 +187,34 @@ DIRECTORY_FAKEBIN_EMPTY="$DIRECTORY_TEST/fakebin-empty"
 mkdir -p "$DIRECTORY_FAKEBIN_EMPTY"
 printf '#!/bin/sh\nexit 0\n' > "$DIRECTORY_FAKEBIN_EMPTY/curl"
 chmod 755 "$DIRECTORY_FAKEBIN_EMPTY/curl"
+FILE_LIMIT_CATALOG="$DIRECTORY_TEST/limit-catalog.json"
+write_batch_catalog "$FILE_LIMIT_CATALOG" 60
+FILE_LIMIT_STATE="$DIRECTORY_TEST/limit-state.json"
+PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" \
+    --state "$FILE_LIMIT_STATE" --dry-run --json > "$DIRECTORY_TEST/limit-default.json" 2>/dev/null \
+    || fail 'catalog-enrich with the default limit failed'
+jq -e '.candidates == 50' "$DIRECTORY_TEST/limit-default.json" >/dev/null \
+    || fail 'the default limit is not 50 entries'
+PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" \
+    --state "$FILE_LIMIT_STATE" --limit 2 --dry-run --json > "$DIRECTORY_TEST/limit-two.json" 2>/dev/null \
+    || fail 'catalog-enrich with --limit 2 failed'
+jq -e '.candidates == 2' "$DIRECTORY_TEST/limit-two.json" >/dev/null \
+    || fail '--limit 2 did not select two entries'
+PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" \
+    --state "$FILE_LIMIT_STATE" --no-limit --dry-run --json > "$DIRECTORY_TEST/limit-none.json" 2>/dev/null \
+    || fail 'catalog-enrich with --no-limit failed'
+jq -e '.candidates == 60' "$DIRECTORY_TEST/limit-none.json" >/dev/null \
+    || fail '--no-limit did not select every entry'
+set +e
+"$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" --limit 0 --dry-run >/dev/null 2>&1
+status_limit_zero=$?
+"$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" --limit 2 --no-limit --dry-run \
+    >/dev/null 2>&1
+status_limit_both=$?
+set -e
+[ "$status_limit_zero" -eq 2 ] || fail "--limit 0 exited $status_limit_zero, expected 2"
+[ "$status_limit_both" -eq 2 ] || fail "--limit with --no-limit exited $status_limit_both, expected 2"
+
 write_batch_catalog "$FILE_BATCH_CATALOG"
 cp "$FILE_BATCH_CATALOG" "$DIRECTORY_TEST/empty-before.json"
 FILE_EMPTY_STATE="$DIRECTORY_TEST/empty-state.json"

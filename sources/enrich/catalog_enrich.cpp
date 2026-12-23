@@ -208,7 +208,8 @@ void write_homepages(json::value_c &o_document, const std::string &s_catalog_pat
 }  // namespace
 
 json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
-                             int i_workers, bool b_dry_run, const std::string &s_state_path) {
+                             int i_workers, bool b_dry_run, const std::string &s_state_path,
+                             long long i_limit) {
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
@@ -230,6 +231,9 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     std::vector<std::string> o_ids;
     std::vector<std::string> o_urls;
     for (const json::value_c &o_entry : p_entries->items()) {
+        if (0 < i_limit && i_limit <= static_cast<long long>(o_urls.size())) {
+            break;
+        }
         const json::value_c *p_install = o_entry.member("install");
         if (nullptr == p_install || !p_install->is_object()) {
             continue;
