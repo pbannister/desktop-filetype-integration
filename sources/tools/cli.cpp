@@ -1927,7 +1927,19 @@ int run_cli(int i_argc, char **p_argv) {
             return command_doctor(o_rest);
         }
         if ("version" == s_command) {
-            std::cout << version::version_line("filetype") << "\n";
+            if (parse_flag(o_rest, "--json")) {
+                json::value_c o_document = json::value_c::make_object();
+                o_document.set_member("program", json::value_c::make_string("filetype"));
+                o_document.set_member("version",
+                                      json::value_c::make_string(version::version_string()));
+                o_document.set_member("build_counter",
+                                      json::value_c::make_int(version::version_build_counter()));
+                o_document.set_member(
+                    "line", json::value_c::make_string(version::version_line("filetype")));
+                print_json_document(o_document);
+            } else {
+                std::cout << version::version_line("filetype") << "\n";
+            }
             return EXIT_OK;
         }
         std::cerr << "filetype: unknown command " << s_command << "\n";

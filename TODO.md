@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] emit JSON output from `version --json`:
-    * [ ] output a schema-wrapped JSON object with `program`, `version`, `build_counter`, and `line` when `--json` is passed to `version`;
-    * [ ] test `filetype version --json` and `filetype --json version` in the command-line test.
-
 * [ ] avoid printing a bare dot for extensionless glob matches:
     * [ ] check `!o_id.o_extension.s_suffix.empty()` before formatting `.<suffix> -> <mime>` in `print_recommendation`;
     * [ ] test `filetype identify --apps` on an extensionless matched fixture in the command-line test.
@@ -15,6 +11,10 @@
     * [ ] test `filetype identify -` reports the missing `-` path instead of a usage error in the command-line test.
 
 ## Recently Completed
+
+* [x] emit JSON output from `version --json` (2026-12-23):
+    * [x] output a schema-wrapped JSON object with `program`, `version`, `build_counter`, and `line` when `--json` is passed to `version`;
+    * [x] test `filetype version --json` and `filetype --json version` in the command-line test.
 
 * [x] skip value-taking options when dispatching `catalog enrich` (2026-12-23):
     * [x] advance past the value token of `catalog-enrich` value options before looking for the `enrich` positional argument;

@@ -383,6 +383,14 @@ jq -e '.handler.installed == false' "$DIRECTORY_TEST/handler.json" >/dev/null \
 # 13. Version is a build fact, not an empty string.
 "$FILETYPE" version | grep -q '^filetype ' || fail 'version is missing the program name'
 "$FILETYPE" --version | grep -q '^filetype ' || fail '--version is missing the program name'
+"$FILETYPE" version --json > "$DIRECTORY_TEST/version.json" || fail 'version --json failed'
+jq -e '.schema == 1 and .program == "filetype" and (.version | length) > 0 and
+       (.build_counter | type) == "number" and (.line | startswith("filetype "))' \
+    "$DIRECTORY_TEST/version.json" >/dev/null || fail 'the version JSON document is wrong'
+"$FILETYPE" --json version > "$DIRECTORY_TEST/global-version.json" \
+    || fail '--json version failed'
+jq -e '.schema == 1 and .program == "filetype"' "$DIRECTORY_TEST/global-version.json" >/dev/null \
+    || fail 'the global --json version document is wrong'
 
 # 14. Negative --limit values are usage errors (exit 2).
 set +e
