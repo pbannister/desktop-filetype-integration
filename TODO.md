@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] document the enrichment workflow:
-    * [ ] describe `--status`, `--limit`, `--no-limit`, `--older-than`, `--workers`, and the check state file in `documents/11-application-catalog.md` and the README command table;
-    * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
-
 ## Recently Completed
+
+* [x] document the enrichment workflow (2026-12-23):
+    * [x] describe `--status`, `--limit`, `--no-limit`, `--older-than`, `--workers`, and the check state file in `documents/11-application-catalog.md` and the README command table;
+    * [x] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 * [x] report interim status during enrichment runs (2026-12-23):
     * [x] extend the per-fetch progress line with the found count, the failed count, and elapsed seconds, and print a line when each batch is written or recorded;

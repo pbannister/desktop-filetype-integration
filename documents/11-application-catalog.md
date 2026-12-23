@@ -30,6 +30,26 @@ application IDs. The
 catalog carries no licence or download URL requirement: it never downloads an
 application, it prints the command the user's package manager already knows.
 
+## Enriching homepages
+
+Enrichment is an explicit user step; nothing in the build or the tests runs it.
+`filetype catalog-enrich --status` reports the catalog's size, its file age, the
+homepages present and missing, and how recently each missing entry was checked.
+It reads only local files, so it makes no network request.
+A run checks the entries that lack a homepage and were never checked, or were
+last checked longer ago than `--older-than` allows (`day`, `week` by default,
+`month`, or `any`).
+It checks at most 50 entries unless `--limit N` or `--no-limit` says otherwise.
+`--workers N` sets the number of concurrent requests (16 by default, at most
+256), and `--workers full` runs one request per entry of each batch of 25.
+Progress lines on standard error report the checked, found, and failed counts and
+the elapsed seconds, and each batch reports when it is done.
+The catalog file is rewritten only when a batch finds a homepage, because the
+catalog is embedded in the binary and a rewrite triggers a rebuild.
+Each check's time and result go to `~/.cache/gnome-filetype-integration/catalog-enrich-checks.json`,
+or to the path given by `--state`, so a failed entry is not fetched again on the
+next run.
+
 ## Matching
 
 A clue match is the most specific match (`filename:makefile` for an editor

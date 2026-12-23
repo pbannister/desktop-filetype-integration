@@ -133,6 +133,8 @@ publishes them.
 | `filetype catalog search QUERY` | search the curated application catalog |
 | `filetype catalog show ID` | every fact recorded about one application |
 | `filetype catalog validate` | check the shipped catalog against its schema |
+| `filetype catalog-enrich --status` | report the catalog's size, age, and homepage check counts (no network) |
+| `filetype catalog-enrich [--dry-run] [--limit N \| --no-limit] [--older-than day\|week\|month\|any] [--workers N\|full]` | fetch missing homepages explicitly (network) |
 | `filetype about-history` | list the About sites visited, their date, result, and URL |
 | `filetype about-history --clear` | forget the recorded About visits |
 | `filetype doctor` | check this machine's `file`, MIME database, desktop, GTK, catalog, and handler |
@@ -325,6 +327,7 @@ make test      # all tests, including sandboxed handler install and Xvfb chooser
 make site      # the static page set
 make check     # the publish leak gate over site.out/
 make status    # next TODO, last test result, working tree
+sh scripts/catalog-enrich-flathub.sh --status    # report catalog size and check age (no network)
 sh scripts/catalog-enrich-flathub.sh --dry-run   # check Flathub links (network)
 sh scripts/catalog-enrich-debian.sh --dry-run    # check Debian tracker links (network)
 ```
