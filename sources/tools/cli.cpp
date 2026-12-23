@@ -138,9 +138,11 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
         }
         std::cout << "\n";
     }
-    if (!o_id.o_extension.s_mime.empty()) {
+    if (!o_id.o_extension.s_mime.empty() && !o_id.o_extension.s_suffix.empty()) {
         std::cout << "  Name:       ." << o_id.o_extension.s_suffix << " -> "
                   << o_id.o_extension.s_mime << "\n";
+    } else if (!o_id.o_extension.s_mime.empty()) {
+        std::cout << "  Name:       " << o_id.o_extension.s_mime << "\n";
     } else if (!o_id.o_extension.s_suffix.empty()) {
         std::cout << "  Name:       ." << o_id.o_extension.s_suffix
                   << " is not a known extension\n";

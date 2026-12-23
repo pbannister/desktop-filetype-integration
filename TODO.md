@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] avoid printing a bare dot for extensionless glob matches:
-    * [ ] check `!o_id.o_extension.s_suffix.empty()` before formatting `.<suffix> -> <mime>` in `print_recommendation`;
-    * [ ] test `filetype identify --apps` on an extensionless matched fixture in the command-line test.
-
 * [ ] keep single-dash `-` as a file operand in `identify`:
     * [ ] only skip dash-prefixed arguments of length 2 or more before `--` in `command_identify`, matching `options_are_known`;
     * [ ] test `filetype identify -` reports the missing `-` path instead of a usage error in the command-line test.
 
 ## Recently Completed
+
+* [x] avoid printing a bare dot for extensionless glob matches (2026-12-23):
+    * [x] check `!o_id.o_extension.s_suffix.empty()` before formatting `.<suffix> -> <mime>` in `print_recommendation`;
+    * [x] test `filetype identify --apps` on an extensionless matched fixture in the command-line test.
 
 * [x] emit JSON output from `version --json` (2026-12-23):
     * [x] output a schema-wrapped JSON object with `program`, `version`, `build_counter`, and `line` when `--json` is passed to `version`;

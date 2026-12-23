@@ -55,6 +55,13 @@ jq -e '.files[0].name == "--version"' "$DIRECTORY_TEST/dash-version.json" >/dev/
     > "$DIRECTORY_TEST/identify-two.txt" || fail 'identify --no-apps with two files failed'
 [ -n "$(tail -n 1 "$DIRECTORY_TEST/identify-two.txt")" ] \
     || fail 'identify left a trailing blank line'
+mkdir -p "$DIRECTORY_TEST/exact-mime/mime"
+printf '50:text/x-makefile:Makefile\n' > "$DIRECTORY_TEST/exact-mime/mime/globs2"
+printf 'all:\n' > "$DIRECTORY_TEST/Makefile"
+XDG_DATA_HOME="$DIRECTORY_TEST/exact-mime" "$FILETYPE" identify --apps "$DIRECTORY_TEST/Makefile" \
+    > "$DIRECTORY_TEST/makefile-identify.txt" || fail 'identify --apps on Makefile failed'
+grep -q '^  Name:       text/x-makefile$' "$DIRECTORY_TEST/makefile-identify.txt" \
+    || fail 'extensionless glob match printed a bare dot'
 
 # 2. The global --json flag and the subcommand flag are equivalent.
 "$FILETYPE" --json identify "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/global.json" \
