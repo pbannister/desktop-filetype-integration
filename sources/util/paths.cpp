@@ -98,6 +98,7 @@ std::string cache_home() {
 std::vector<std::string> applications_dirs() {
     std::vector<std::string> o_directories;
     o_directories.push_back(data_home() + "/applications");
+    o_directories.push_back(data_home() + "/flatpak/exports/share/applications");
     for (const std::string &s_directory : data_dirs()) {
         const std::string s_candidate = s_directory + "/applications";
         if (std::find(o_directories.begin(), o_directories.end(), s_candidate) ==
@@ -112,6 +113,7 @@ std::vector<std::string> metainfo_dirs() {
     std::vector<std::string> o_directories;
     std::vector<std::string> o_bases;
     o_bases.push_back(data_home());
+    o_bases.push_back(data_home() + "/flatpak/exports/share");
     for (const std::string &s_base : data_dirs()) {
         o_bases.push_back(s_base);
     }

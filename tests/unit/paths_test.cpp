@@ -90,5 +90,12 @@ int main() {
                           "/data/applications/mimeapps.list\n"
                           "/usr/share /applications/mimeapps.list"),
               util::join(paths::mimeapps_files(), "\n"));
+    EXPECT_EQ(std::string("/data/applications,"
+                          "/data/flatpak/exports/share/applications,"
+                          "/usr/share /applications"),
+              util::join(paths::applications_dirs(), ","));
+    EXPECT_TRUE(std::string::npos !=
+                util::join(paths::metainfo_dirs(), ",")
+                    .find("/data/flatpak/exports/share/metainfo"));
     return filetype_test::finish("paths-test");
 }

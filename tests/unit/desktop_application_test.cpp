@@ -416,5 +416,13 @@ int main() {
         desktop::discover_desktop_entries({s_locale_xdg}, s_base + "/locale-home");
     EXPECT_EQ(std::string("English name"), o_de.at("test-localized.desktop").s_name);
     ::setenv("LC_ALL", "C", 1);
+    util::write_text_atomic(
+        s_base + "/data/flatpak/exports/share/applications/md.example.Flatpak.desktop",
+        "[Desktop Entry]\nType=Application\nName=Flatpak Example\nExec=/bin/true %f\n"
+        "X-Flatpak=md.example.Flatpak\nMimeType=text/plain;\n");
+    const auto o_flatpak_entries = desktop::discover_desktop_entries();
+    EXPECT_TRUE(o_flatpak_entries.count("md.example.Flatpak.desktop") > 0 &&
+                "md.example.Flatpak" ==
+                    o_flatpak_entries.at("md.example.Flatpak.desktop").s_flatpak_id);
     return filetype_test::finish("desktop-application-test");
 }

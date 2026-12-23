@@ -34,6 +34,10 @@ run_chooser() {
         || fail "the chooser window was not built for $1"
     printf '%s' "$output" | grep -q 'chooser output scroll ok' \
         || fail "the install output scroll check failed for $1: $output"
+    printf '%s' "$output" | grep -q 'chooser output overwrite ok' \
+        || fail "the install output overwrite check failed for $1: $output"
+    printf '%s' "$output" | grep -q 'chooser view refresh ok' \
+        || fail "the view refresh check failed for $1: $output"
 }
 
 run_chooser "$FIXTURES/sample.png"
@@ -51,6 +55,10 @@ output=$(xvfb-run -a env GDK_BACKEND=x11 "$FILETYPE" handle --self-test "$FIXTUR
 printf '%s' "$output" | grep -q 'chooser window built' || fail 'handle did not build the window'
 printf '%s' "$output" | grep -q 'chooser output scroll ok' \
     || fail "handle output scroll check failed: $output"
+printf '%s' "$output" | grep -q 'chooser output overwrite ok' \
+    || fail "handle output overwrite check failed: $output"
+printf '%s' "$output" | grep -q 'chooser view refresh ok' \
+    || fail "handle view refresh check failed: $output"
 
 # Two chooser processes must not share a GApplication instance.
 FILE_ONE="$DIRECTORY_TEST/parallel-one.log"
