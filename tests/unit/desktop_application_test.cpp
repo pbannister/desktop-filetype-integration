@@ -200,6 +200,17 @@ int main() {
     EXPECT_EQ(std::string("test-editor.desktop"), o_defaults.default_for("text/plain"));
     EXPECT_EQ(std::string("test-broken.desktop"), o_defaults.default_for("image/png"));
     EXPECT_FALSE(o_defaults.o_sources.empty());
+    const std::string s_clear_config = s_base + "/clear-config-mimeapps.list";
+    const std::string s_clear_system = s_base + "/clear-system-mimeapps.list";
+    util::write_text_atomic(s_clear_config, "[Default Applications]\ntext/plain=;\n");
+    util::write_text_atomic(s_clear_system,
+                            "[Default Applications]\ntext/plain=test-editor.desktop;\n");
+    const auto o_cleared_defaults =
+        desktop::read_mime_defaults({s_clear_config, s_clear_system});
+    EXPECT_EQ(std::string(""), o_cleared_defaults.default_for("text/plain"));
+    const auto o_system_only_defaults = desktop::read_mime_defaults({s_clear_system});
+    EXPECT_EQ(std::string("test-editor.desktop"),
+              o_system_only_defaults.default_for("text/plain"));
 
     // Build a small MIME index by hand through the fixture files.
     util::write_text_atomic(s_xdg + "/mime/globs2",

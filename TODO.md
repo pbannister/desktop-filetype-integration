@@ -2,13 +2,16 @@
 
 ## Open
 
-* [ ] let an empty Default Applications entry clear lower-priority defaults.
 * [ ] allow inline dash-prefixed catalog paths.
 * [ ] accept valid empty ZIP archives.
 * [ ] reject deflate streams with trailing data.
 * [ ] fall back to gio when opening About links.
 
 ## Recently Completed
+
+* [x] let an empty Default Applications entry clear lower-priority defaults (2026-12-22):
+    * [x] record an explicit empty default in the merged map so later mimeapps files cannot fill it;
+    * [x] test a clearing entry ahead of a system default in the desktop application unit test.
 
 * [x] skip empty XDG_CURRENT_DESKTOP segments (2026-12-22):
     * [x] return the first non-empty desktop name instead of only the first colon-separated segment;

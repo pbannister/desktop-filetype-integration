@@ -878,8 +878,9 @@ mime_defaults_o read_mime_defaults(const std::vector<std::string> &o_files) {
         auto o_defaults = o_sections.find("Default Applications");
         if (o_defaults != o_sections.end()) {
             for (const auto &o_pair : o_defaults->second) {
-                if (o_result.o_defaults.count(o_pair.first) == 0 && !o_pair.second.empty()) {
-                    o_result.o_defaults[o_pair.first] = o_pair.second[0];
+                if (o_result.o_defaults.count(o_pair.first) == 0) {
+                    o_result.o_defaults[o_pair.first] =
+                        o_pair.second.empty() ? "" : o_pair.second[0];
                 }
             }
         }
