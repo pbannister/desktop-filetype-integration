@@ -301,6 +301,122 @@ void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_pa
     }
 }
 
+void parse_csi_parameters(const std::string &s_params, int &i_first, int &i_second) {
+    i_first = 0;
+    i_second = 0;
+    std::size_t u_at = 0;
+    while (u_at < s_params.size() &&
+           (s_params[u_at] < '0' || s_params[u_at] > '9')) {
+        ++u_at;
+    }
+    while (u_at < s_params.size() && '0' <= s_params[u_at] && '9' >= s_params[u_at]) {
+        i_first = i_first * 10 + (s_params[u_at] - '0');
+        ++u_at;
+    }
+    if (u_at < s_params.size() && ';' == s_params[u_at]) {
+        ++u_at;
+        while (u_at < s_params.size() && '0' <= s_params[u_at] && '9' >= s_params[u_at]) {
+            i_second = i_second * 10 + (s_params[u_at] - '0');
+            ++u_at;
+        }
+    }
+}
+
+void output_writer_place_cursor(output_writer_o &o_writer, int i_line, int i_column) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    const int i_line_count = gtk_text_buffer_get_line_count(o_writer.p_buffer);
+    if (0 > i_line) {
+        i_line = 0;
+    }
+    if (i_line >= i_line_count) {
+        i_line = i_line_count - 1;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_line(o_writer.p_buffer, &o_iter, i_line);
+    GtkTextIter o_line_end = o_iter;
+    gtk_text_iter_forward_to_line_end(&o_line_end);
+    for (int i_char = 0;
+         i_char < i_column && !gtk_text_iter_equal(&o_iter, &o_line_end); ++i_char) {
+        gtk_text_iter_forward_char(&o_iter);
+    }
+    gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_iter);
+}
+
+void output_writer_move_lines(output_writer_o &o_writer, int i_delta) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    const int i_line = gtk_text_iter_get_line(&o_iter);
+    const int i_column = gtk_text_iter_get_line_offset(&o_iter);
+    output_writer_place_cursor(o_writer, i_line + i_delta, i_column);
+}
+
+void output_writer_move_columns(output_writer_o &o_writer, int i_delta) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    GtkTextIter o_iter;
+    gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter, o_writer.p_cursor);
+    if (0 < i_delta) {
+        for (int i_char = 0; i_char < i_delta && !gtk_text_iter_ends_line(&o_iter);
+             ++i_char) {
+            gtk_text_iter_forward_char(&o_iter);
+        }
+    } else {
+        for (int i_char = 0; i_char < -i_delta && !gtk_text_iter_starts_line(&o_iter);
+             ++i_char) {
+            gtk_text_iter_backward_char(&o_iter);
+        }
+    }
+    gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_iter);
+}
+
+void output_writer_apply_csi(output_writer_o &o_writer, unsigned char u_final,
+                             const std::string &s_params) {
+    int i_first = 0;
+    int i_second = 0;
+    parse_csi_parameters(s_params, i_first, i_second);
+    const int i_count = i_first > 0 ? i_first : 1;
+    switch (u_final) {
+        case 'A':
+            output_writer_move_lines(o_writer, -i_count);
+            break;
+        case 'B':
+            output_writer_move_lines(o_writer, i_count);
+            break;
+        case 'C':
+            output_writer_move_columns(o_writer, i_count);
+            break;
+        case 'D':
+            output_writer_move_columns(o_writer, -i_count);
+            break;
+        case 'G':
+            if (nullptr != o_writer.p_buffer && nullptr != o_writer.p_cursor) {
+                GtkTextIter o_iter;
+                gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_iter,
+                                                 o_writer.p_cursor);
+                output_writer_place_cursor(o_writer, gtk_text_iter_get_line(&o_iter),
+                                           i_count - 1);
+            }
+            break;
+        case 'H':
+        case 'f': {
+            const int i_column = i_second > 0 ? i_second : 1;
+            output_writer_place_cursor(o_writer, i_count - 1, i_column - 1);
+            break;
+        }
+        case 'K':
+            output_writer_erase_line(o_writer, s_params);
+            break;
+        default:
+            break;
+    }
+}
+
 void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte) {
     if (!o_writer.s_pending_utf8.empty() &&
         !(0x80 <= u_byte && 0xbf >= u_byte)) {
@@ -341,9 +457,7 @@ void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte)
                     return;
                 }
                 if (0x40 <= u_byte && 0x7e >= u_byte) {
-                    if ('K' == u_byte) {
-                        output_writer_erase_line(o_writer, o_writer.s_csi_params);
-                    }
+                    output_writer_apply_csi(o_writer, u_byte, o_writer.s_csi_params);
                     o_writer.s_csi_params.clear();
                 }
                 o_writer.e_escape = output_writer_o::escape_e::none;
@@ -544,6 +658,12 @@ bool self_test_output_overwrite() {
            test_writer("hello\r\x1b[Kworld\n", "", "world\n") &&
            test_writer("hello\b\b\x1b[1K\n", "", "lo\n") &&
            test_writer("hello\b\b\x1b[2KX\n", "", "X\n") &&
+           test_writer("abcdef\x1b[3GX", "", "abXdef") &&
+           test_writer("abcdef\x1b[2DX\n", "", "abcdXf\n") &&
+           test_writer("abcdef\r\x1b[2CX\n", "", "abXdef\n") &&
+           test_writer("line1\r\nline2\x1b[1A\x1b[2Knew", "", "new\nline2") &&
+           test_writer("one\ntwo\x1b[1A\x1b[1BX\n", "", "one\ntwoX\n") &&
+           test_writer("one\ntwo\x1b[1;2HX", "", "oXe\ntwo") &&
            test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
            test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
            test_writer("bad\xc3", "\nnext\n", "bad\xef\xbf\xbd\nnext\n") &&
