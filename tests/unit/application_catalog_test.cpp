@@ -201,6 +201,23 @@ int main() {
         EXPECT_EQ(std::string("pkexec, pacman, -S, --noconfirm, flatpak"),
                   util::join(o_pacman_steps[0], ", "));
     }
+    const std::string s_multi_provider_dir =
+        filetype_test::make_temp_directory("install-multi-provider");
+    util::write_text_atomic(s_multi_provider_dir + "/pkexec", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_multi_provider_dir + "/apt-get", "#!/bin/sh\n", 0755);
+    util::write_text_atomic(s_multi_provider_dir + "/dnf", "#!/bin/sh\n", 0755);
+    ::setenv("PATH", s_multi_provider_dir.c_str(), 1);
+    const auto o_multi_attempts = catalog::install_argv_attempts(o_flatpak_command);
+    EXPECT_EQ(3u, o_multi_attempts.size());
+    if (3u == o_multi_attempts.size()) {
+        EXPECT_EQ(2u, o_multi_attempts[0].size());
+        if (2u == o_multi_attempts[0].size()) {
+            EXPECT_EQ(std::string("pkexec, apt-get, install, -y, flatpak"),
+                      util::join(o_multi_attempts[0][0], ", "));
+            EXPECT_EQ(std::string("pkexec, dnf, install, -y, flatpak"),
+                      util::join(o_multi_attempts[0][1], ", "));
+        }
+    }
     if (s_old_path.empty()) {
         ::unsetenv("PATH");
     } else {

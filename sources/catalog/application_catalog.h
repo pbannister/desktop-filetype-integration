@@ -144,6 +144,8 @@ std::vector<std::map<std::string, std::string>> install_commands(
 std::vector<std::string> install_argv(const std::map<std::string, std::string> &o_command);
 std::vector<std::vector<std::string>> install_argv_steps(
     const std::map<std::string, std::string> &o_command);
+std::vector<std::vector<std::vector<std::string>>> install_argv_attempts(
+    const std::map<std::string, std::string> &o_command);
 std::optional<std::map<std::string, std::string>> preferred_install(
     const catalog_application_o &o_application);
 std::vector<std::string> install_change_summary(

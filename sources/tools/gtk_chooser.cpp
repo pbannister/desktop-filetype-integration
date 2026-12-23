@@ -770,23 +770,25 @@ gboolean on_output_update(gpointer p_data) {
     return G_SOURCE_REMOVE;
 }
 
-void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
-                        std::vector<std::vector<std::string>> o_steps) {
+void run_install_worker(
+    std::shared_ptr<install_dialog_o> p_dialog,
+    std::vector<std::vector<std::vector<std::string>>> o_step_attempts) {
     g_object_ref(p_dialog->p_buffer);
     std::string s_error;
     bool b_spawn_error = false;
     int i_status = 0;
     bool b_failed = false;
-    for (std::size_t u_step = 0; u_step < o_steps.size() && !b_failed; ++u_step) {
-        const std::vector<std::string> &o_step_arguments = o_steps[u_step];
+    for (std::size_t u_step = 0; u_step < o_step_attempts.size() && !b_failed; ++u_step) {
         std::vector<std::vector<std::string>> o_attempts;
-        o_attempts.push_back(o_step_arguments);
-        if (!o_step_arguments.empty() && "pkexec" == o_step_arguments[0] &&
-            !util::find_in_path("sudo").empty()) {
-            std::vector<std::string> o_sudo = {"sudo", "-n"};
-            o_sudo.insert(o_sudo.end(), o_step_arguments.begin() + 1,
-                          o_step_arguments.end());
-            o_attempts.push_back(o_sudo);
+        for (const std::vector<std::string> &o_alternative : o_step_attempts[u_step]) {
+            o_attempts.push_back(o_alternative);
+            if (!o_alternative.empty() && "pkexec" == o_alternative[0] &&
+                !util::find_in_path("sudo").empty()) {
+                std::vector<std::string> o_sudo = {"sudo", "-n"};
+                o_sudo.insert(o_sudo.end(), o_alternative.begin() + 1,
+                              o_alternative.end());
+                o_attempts.push_back(o_sudo);
+            }
         }
         bool b_step_ok = false;
         for (std::size_t u_attempt = 0; u_attempt < o_attempts.size(); ++u_attempt) {
@@ -874,7 +876,7 @@ void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
 
 struct run_button_o {
     std::shared_ptr<install_dialog_o> p_dialog;
-    std::vector<std::vector<std::string>> o_steps;
+    std::vector<std::vector<std::vector<std::string>>> o_attempts;
 };
 
 void on_run_clicked(GtkButton *p_button, gpointer p_data) {
@@ -887,8 +889,8 @@ void on_run_clicked(GtkButton *p_button, gpointer p_data) {
     output_writer_reset(p_run->p_dialog->o_output_writer);
     gtk_label_set_text(GTK_LABEL(p_run->p_dialog->p_status), "Running…");
     std::shared_ptr<install_dialog_o> p_dialog = p_run->p_dialog;
-    std::vector<std::vector<std::string>> o_steps = p_run->o_steps;
-    std::thread([p_dialog, o_steps]() { run_install_worker(p_dialog, o_steps); })
+    std::vector<std::vector<std::vector<std::string>>> o_attempts = p_run->o_attempts;
+    std::thread([p_dialog, o_attempts]() { run_install_worker(p_dialog, o_attempts); })
         .detach();
 }
 
@@ -1016,10 +1018,10 @@ void show_install_dialog(GtkWindow *p_parent,
         set_accessible_name(p_run,
                             s_run_label + " install command for " + o_application.s_name);
         add_css_class(p_run, "suggested-action");
-        const std::vector<std::vector<std::string>> o_steps =
-            catalog::install_argv_steps(o_command);
-        if (!o_steps.empty()) {
-            auto *p_run_data = new run_button_o{p_dialog, o_steps};
+        const std::vector<std::vector<std::vector<std::string>>> o_attempts =
+            catalog::install_argv_attempts(o_command);
+        if (!o_attempts.empty()) {
+            auto *p_run_data = new run_button_o{p_dialog, o_attempts};
             g_signal_connect_data(G_OBJECT(p_run), "clicked", G_CALLBACK(on_run_clicked),
                                   p_run_data, free_run_button,
                                   static_cast<GConnectFlags>(0));
@@ -1687,9 +1689,9 @@ bool self_test_install_worker(const std::shared_ptr<chooser_state_o> &p_state) {
     }
     const std::map<std::string, std::string> o_command = {
         {"method", "flatpak"}, {"package", "md.example.SelfTest"}};
-    const std::vector<std::vector<std::string>> o_steps =
-        catalog::install_argv_steps(o_command);
-    if (o_steps.empty()) {
+    const std::vector<std::vector<std::vector<std::string>>> o_attempts =
+        catalog::install_argv_attempts(o_command);
+    if (o_attempts.empty()) {
         return false;
     }
     auto p_dialog = std::make_shared<install_dialog_o>();
@@ -1708,7 +1710,7 @@ bool self_test_install_worker(const std::shared_ptr<chooser_state_o> &p_state) {
     p_dialog->p_status = GTK_WIDGET(g_object_ref_sink(gtk_label_new("")));
     p_dialog->p_summary_box =
         GTK_WIDGET(g_object_ref_sink(gtk_box_new(GTK_ORIENTATION_VERTICAL, 4)));
-    run_install_worker(p_dialog, o_steps);
+    run_install_worker(p_dialog, o_attempts);
     pump_main_context(30);
     GtkTextIter o_start;
     GtkTextIter o_end;

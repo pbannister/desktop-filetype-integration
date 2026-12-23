@@ -145,17 +145,18 @@ exec "$@"
 SH
 cat > "$DIRECTORY_PROVIDER_BIN/apt-get" <<'SH'
 #!/bin/sh
-for argument in "$@"; do
-    if [ "$argument" = flatpak ]; then
-        cp "$FAKE_FLATPAK_TEMPLATE" "$FAKE_FLATPAK_BIN/flatpak"
-        chmod 755 "$FAKE_FLATPAK_BIN/flatpak"
-        exit 0
-    fi
-done
+echo apt-get >> "$FAKE_PROVIDER_LOG"
 exit 1
 SH
+cat > "$DIRECTORY_PROVIDER_BIN/dnf" <<'SH'
+#!/bin/sh
+echo dnf >> "$FAKE_PROVIDER_LOG"
+cp "$FAKE_FLATPAK_TEMPLATE" "$FAKE_FLATPAK_BIN/flatpak"
+chmod 755 "$FAKE_FLATPAK_BIN/flatpak"
+exit 0
+SH
 chmod 755 "$DIRECTORY_PROVIDER_BIN/pkexec" "$DIRECTORY_PROVIDER_BIN/sudo" \
-    "$DIRECTORY_PROVIDER_BIN/apt-get"
+    "$DIRECTORY_PROVIDER_BIN/apt-get" "$DIRECTORY_PROVIDER_BIN/dnf"
 output=$(xvfb-run -a env GDK_BACKEND=x11 FILETYPE_SELF_TEST_INSTALL=1 \
     FAKE_FLATPAK_TEMPLATE="$FILE_FLATPAK_TEMPLATE" \
     FAKE_FLATPAK_BIN="$DIRECTORY_PROVIDER_FLATPAK" \
@@ -174,6 +175,10 @@ grep -qx 'pkexec' "$FILE_PROVIDER_LOG" \
     || fail 'pkexec was not tried before the fallback'
 grep -qx 'sudo' "$FILE_PROVIDER_LOG" \
     || fail 'sudo was not tried as the pkexec fallback'
+grep -qx 'apt-get' "$FILE_PROVIDER_LOG" \
+    || fail 'apt-get was not tried first'
+grep -qx 'dnf' "$FILE_PROVIDER_LOG" \
+    || fail 'dnf was not tried after apt-get failed'
 
 echo '80-gtk-chooser: ok'
 exit 0

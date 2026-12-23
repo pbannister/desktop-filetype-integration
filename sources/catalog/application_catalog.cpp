@@ -1473,7 +1473,7 @@ bool flatpak_remote_configured(const std::string &s_remote) {
                                     s_remote);
 }
 
-std::vector<std::string> flatpak_provider_argv() {
+std::vector<std::vector<std::string>> flatpak_provider_alternatives() {
     struct provider_o {
         const char *s_program;
         std::vector<std::string> o_arguments;
@@ -1490,6 +1490,7 @@ std::vector<std::string> flatpak_provider_argv() {
     if (!b_pkexec && !b_sudo) {
         return {};
     }
+    std::vector<std::vector<std::string>> o_result;
     for (const provider_o &o_provider : o_providers) {
         if (util::find_in_path(o_provider.s_program).empty()) {
             continue;
@@ -1499,9 +1500,9 @@ std::vector<std::string> flatpak_provider_argv() {
                      : std::vector<std::string>{"sudo", "-n", o_provider.s_program};
         o_argv.insert(o_argv.end(), o_provider.o_arguments.begin(),
                       o_provider.o_arguments.end());
-        return o_argv;
+        o_result.push_back(o_argv);
     }
-    return {};
+    return o_result;
 }
 
 }  // namespace
@@ -1544,29 +1545,43 @@ std::vector<std::string> install_argv(const std::map<std::string, std::string> &
     return {};
 }
 
-std::vector<std::vector<std::string>> install_argv_steps(
+std::vector<std::vector<std::vector<std::string>>> install_argv_attempts(
     const std::map<std::string, std::string> &o_command) {
     const std::vector<std::string> o_argv = install_argv(o_command);
     if (o_argv.empty()) {
         return {};
     }
-    std::vector<std::vector<std::string>> o_steps;
+    std::vector<std::vector<std::vector<std::string>>> o_attempts;
     auto o_method = o_command.find("method");
     if (o_method != o_command.end() && "flatpak" == o_method->second) {
         if (util::find_in_path("flatpak").empty()) {
-            const std::vector<std::string> o_provider = flatpak_provider_argv();
-            if (o_provider.empty()) {
+            const std::vector<std::vector<std::string>> o_providers =
+                flatpak_provider_alternatives();
+            if (o_providers.empty()) {
                 return {};
             }
-            o_steps.push_back(o_provider);
+            o_attempts.push_back(o_providers);
         }
         if (!flatpak_remote_configured("flathub")) {
-            o_steps.push_back({"flatpak", "remote-add", "--user", "--if-not-exists",
-                               "flathub",
-                               "https://flathub.org/repo/flathub.flatpakrepo"});
+            o_attempts.push_back({{"flatpak", "remote-add", "--user",
+                                   "--if-not-exists", "flathub",
+                                   "https://flathub.org/repo/flathub.flatpakrepo"}});
         }
     }
-    o_steps.push_back(o_argv);
+    o_attempts.push_back({o_argv});
+    return o_attempts;
+}
+
+std::vector<std::vector<std::string>> install_argv_steps(
+    const std::map<std::string, std::string> &o_command) {
+    const std::vector<std::vector<std::vector<std::string>>> o_attempts =
+        install_argv_attempts(o_command);
+    std::vector<std::vector<std::string>> o_steps;
+    for (const std::vector<std::vector<std::string>> &o_alternatives : o_attempts) {
+        if (!o_alternatives.empty()) {
+            o_steps.push_back(o_alternatives.front());
+        }
+    }
     return o_steps;
 }
 
