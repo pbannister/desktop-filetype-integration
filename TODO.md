@@ -2,6 +2,23 @@
 
 ## Open
 
+* [ ] cap the output that `run_command` captures:
+    * [ ] discard captured output past `util::command_output_limit_bytes` while still draining the pipes, and set `b_output_truncated`;
+    * [ ] test a child that writes past the limit in the process unit test.
+
+* [ ] let `run_command` time out a child that does not finish:
+    * [ ] accept an optional timeout in seconds; kill an expired child with SIGKILL, set `b_timed_out`, and report status 124;
+    * [ ] apply a timeout to the `file`, `gio mime`, and `update-desktop-database` calls;
+    * [ ] test a sleeping child with a one-second timeout in the process unit test.
+
+* [ ] build the child environment before fork in `run_command`:
+    * [ ] merge the extra environment in the parent, resolve a bare program name through the merged `PATH`, and pass the environment to `execve`, so the child calls no `setenv`;
+    * [ ] test an extra environment variable and an extra `PATH` entry reaching a bare program in the process unit test.
+
+* [ ] resolve dangling symlinks when writing text atomically:
+    * [ ] follow each symlink hop with `readlink`, bounded in count, so a dangling link receives the write at its target;
+    * [ ] test that a dangling symlink gets a regular file at its target path in the text unit test.
+
 ## Recently Completed
 
 * [x] report the exec failure when `run_command` cannot start a program (2026-12-23):
