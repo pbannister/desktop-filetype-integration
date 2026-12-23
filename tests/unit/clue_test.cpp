@@ -399,6 +399,12 @@ int main() {
         util::zip_archive_c o_overlap_zip;
         EXPECT_FALSE(o_overlap_zip.load_bytes(s_overlap, 10, s_zip_error));
         EXPECT_CONTAINS(s_zip_error, "overlaps the end record");
+        std::string s_cd_trailing = s_good_zip;
+        s_cd_trailing.insert(u_end, 1, '\0');
+        put_u32(s_cd_trailing, u_end + 1 + 12, get_u32(s_cd_trailing, u_end + 1 + 12) + 1);
+        util::zip_archive_c o_cd_trailing_zip;
+        EXPECT_FALSE(o_cd_trailing_zip.load_bytes(s_cd_trailing, 10, s_zip_error));
+        EXPECT_CONTAINS(s_zip_error, "trailing data");
         std::string s_with_comment = s_good_zip;
         std::string s_comment = "PK\x05\x06";
         s_comment.append(18, '\0');

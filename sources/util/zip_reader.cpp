@@ -204,6 +204,10 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
         o_entries_.push_back(o_entry);
         u_at += u_record_size;
     }
+    if (u_at != u_directory_end) {
+        s_error = "the central directory has trailing data";
+        return false;
+    }
     return true;
 }
 
