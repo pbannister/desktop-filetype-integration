@@ -57,5 +57,19 @@ int main() {
         util::run_command({"/nonexistent/filetype-test-program"});
     EXPECT_TRUE(o_missing.b_started);
     EXPECT_EQ(127, o_missing.i_status);
+    // A child must not consume the caller's standard input.
+    int i_stdin_pipe[2];
+    EXPECT_EQ(0, ::pipe(i_stdin_pipe));
+    EXPECT_EQ(7, ::write(i_stdin_pipe[1], "payload", 7));
+    ::close(i_stdin_pipe[1]);
+    EXPECT_EQ(0, ::dup2(i_stdin_pipe[0], STDIN_FILENO));
+    ::close(i_stdin_pipe[0]);
+    const util::command_result_o o_stdin = util::run_command({"/bin/sh", "-c", "cat"});
+    EXPECT_TRUE(o_stdin.b_started);
+    EXPECT_EQ(0, o_stdin.i_status);
+    EXPECT_EQ(std::string(""), o_stdin.s_output);
+    char s_remaining[16] = {};
+    EXPECT_EQ(7, ::read(STDIN_FILENO, s_remaining, sizeof(s_remaining) - 1));
+    EXPECT_EQ(std::string("payload"), std::string(s_remaining));
     return filetype_test::finish("process-test");
 }

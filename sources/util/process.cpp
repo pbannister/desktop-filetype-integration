@@ -99,6 +99,13 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
     if (0 == i_child) {
         ::close(o_out_pipe[0]);
         ::close(o_err_pipe[0]);
+        const int i_devnull = ::open("/dev/null", O_RDWR);
+        if (0 <= i_devnull) {
+            ::dup2(i_devnull, STDIN_FILENO);
+            if (2 < i_devnull) {
+                ::close(i_devnull);
+            }
+        }
         if (STDOUT_FILENO != ::dup2(o_out_pipe[1], STDOUT_FILENO) ||
             STDERR_FILENO != ::dup2(o_err_pipe[1], STDERR_FILENO)) {
             ::_exit(127);
