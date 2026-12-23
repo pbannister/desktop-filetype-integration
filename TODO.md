@@ -2,6 +2,12 @@
 
 ## Open
 
+* [ ] let an empty Default Applications entry clear lower-priority defaults.
+* [ ] allow inline dash-prefixed catalog paths.
+* [ ] accept valid empty ZIP archives.
+* [ ] reject deflate streams with trailing data.
+* [ ] fall back to gio when opening About links.
+
 ## Recently Completed
 
 * [x] skip empty XDG_CURRENT_DESKTOP segments (2026-12-22):
