@@ -2,6 +2,26 @@
 
 ## Open
 
+* [ ] require a regular file when checking absolute desktop entry executables:
+    * [ ] require `util::path_is_file` alongside `X_OK` for absolute `Exec`/`TryExec` paths in `discover_desktop_entries`;
+    * [ ] test a directory path as `TryExec` in the desktop application unit test.
+
+* [ ] match `c++` and other punctuated language terms in project-context matching:
+    * [ ] replace the unescaped regex in `application_handles_language` with a boundary-aware literal matcher that handles terms like `c++`;
+    * [ ] test a `c++` project-context bonus in the application catalog unit test.
+
+* [ ] reject trailing bytes inside ZIP central directories:
+    * [ ] require the parsed central directory records to end exactly at `u_directory_end`;
+    * [ ] test a central directory with trailing padding bytes in the clue unit test.
+
+* [ ] match exact closing tags in AppStream homepage parsing:
+    * [ ] check the closing tag name boundary after `</<name>` and detect self-closing tags by their trailing `/` instead of searching the whole tag;
+    * [ ] test a lookalike `</url-extra>` closing tag and a tag with `/` in an attribute in the desktop application unit test.
+
+* [ ] normalize `FILETYPE_EXECUTABLE` paths:
+    * [ ] pass the expanded absolute `FILETYPE_EXECUTABLE` override through `util::path_normalize`;
+    * [ ] test a dot-segment `FILETYPE_EXECUTABLE` path in the desktop integration unit test.
+
 ## Recently Completed
 
 * [x] fall back to gio when opening About links (2026-12-22):
