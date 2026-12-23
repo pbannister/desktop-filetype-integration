@@ -27,7 +27,7 @@ is part of the portable build. Package names were checked on
 Ubuntu 26.04 (2026-10-22; the widened presentation, calendar, contact, and
 subtitle categories re-checked 2026-11-20); Flatpak IDs are the Flathub
 application IDs. The
-catalog carries no licence or download URL requirement: it never downloads an
+catalog carries no license or download URL requirement: it never downloads an
 application, it prints the command the user's package manager already knows.
 
 ## Enriching homepages

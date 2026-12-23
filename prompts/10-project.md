@@ -4,7 +4,7 @@ Always-loaded context budget: 49152 bytes.
 
 ## Project Structure
 
-- `LICENSE` — the licence this project ships under.
+- `LICENSE` — the license this project ships under.
 - `.clang-format` — the C++ formatting configuration.
 - `guidance.lock` — pins the shared writing-guidance bundle version and digests.
 - `guidance.in/` — imported writing-guidance bundle, not version-controlled except `.gitkeep`.

@@ -24,34 +24,35 @@ The same work is available in four places:
   handler already exists.
 - **`filetype`** on the command line carries every capability, with stable JSON.
 
-The chooser window is tabbed: **Installed**, **Relevant** (applications worth
-installing), **Why**, and **About**. The About tab starts with the project version and
-links to the GitHub repository and the labs.bannister.us project page. Clicking
-an application's **About** action replaces that page with the application's
-grouped candidate list. The **Why** tab contains the identification evidence
-and the command-line equivalents, open rather than collapsed. Each application
-row has its action button on the left
-and an **About** action beside the application name. Rows also carry purpose-role,
-default, and terminal badges and the first reasons the application is suggested;
-the Relevant tab groups **Open and edit tools** separately from **Auxiliary
-tools**, shows twelve suggestions at first, and offers **Show all** for the
-rest. The action opens the About
-tab with a list of candidate pages (AppStream project page, catalog project/reference pages, vendor page,
-Flathub, Snapcraft, and direct distribution package pages) grouped by category
-and ordered by relevance. Each link starts disabled; the list probes the sites
-concurrently with short HEAD requests, falling back to a one-byte GET when HEAD
-is rejected, and enables a link only when its site answers. A site is visited at
-most once per day; `filetype about-history` lists the date, result, and URL of
-each visit. Each chooser process has its own application identity, so a second
-launch cannot remote-activate a window in another session; **Close**, **Escape**,
-and **Ctrl+Q** all end a window. The install dialog's **Run** button performs the
-selected install, streams its output and exit status into the dialog, and shows
-a short **What changed** summary, including whether the new application's
-handler registers the file type and whether the default changed. The C++ window uses GTK4
-with the same four tabs, explicit accessible names for the action, About, and
-Show all controls, and a checked keyboard focus order. An Xvfb test guards the
-window build against regressions.
-The chooser itself is never listed as an installed application.
+The chooser window has four tabs: **Installed**, **Relevant**, **Why**, and
+**About**. **Installed** lists applications already on the machine and marks the
+desktop default. **Relevant** groups applications worth installing into open
+and edit tools and auxiliary tools, shows twelve suggestions at first, and
+offers **Show all** for the rest. **Why** shows the identification evidence and
+the command-line equivalents. **About** starts with the project version and
+links to the GitHub repository and the project page. Each application row has an
+action button on the left and an **About** action beside the name. Rows also
+carry purpose-role, default, and terminal badges plus the first reasons the
+application is suggested.
+
+The **About** action opens a list of candidate pages for that application. It
+includes the AppStream project page, catalog project and reference pages, the
+vendor page, Flathub, Snapcraft, and distribution package pages. Pages are
+grouped by category and ordered by relevance. Each link starts disabled while
+the chooser probes it with a short HEAD request, falling back to a one-byte GET
+when HEAD is rejected. The chooser enables the link when the site answers. Each
+site is visited at most once per day, and `filetype about-history` lists the
+date, result, and URL of each visit.
+
+Each chooser process has its own application identity, so a second launch cannot
+activate a window in another session. **Close**, **Escape**, and **Ctrl+Q** all
+close the window. The install dialog's **Run** button starts the selected
+install, streams its output and exit status into the dialog, and shows a short
+**What changed** summary. The summary reports whether the new application
+registers the file type and whether the default changed. The GTK4 window has
+explicit accessible names for the action, About, and Show all controls, and it
+has a checked keyboard focus order. An Xvfb test guards the window build against
+regressions. The chooser itself is never listed as an installed application.
 
 **Status: implemented and tested** (2026-12-20). The identifier, the MIME
 index, the desktop discovery, the catalog, the GTK4 chooser, the handler
@@ -353,7 +354,7 @@ tests under `tests/unit/` are built by CMake and run by the shell tests in
 `tests/`; the shell tests use `jq` for JSON assertions. The GTK test is
 tool-gated on `xvfb-run` and GTK4.
 
-## Top-Level Map
+## Top-level map
 
 - `README.md` is the project overview.
 - `AGENTS.md` is the coding-agent entry point; it points at `prompts/`, `common.in/`, and defines no rule.
@@ -385,7 +386,7 @@ tool-gated on `xvfb-run` and GTK4.
 - `dataflow.out/` contains the staged program, the generated version, and the catalog coverage report.
 - `site.in/` and `site.out/` are the static page input and output.
 
-## Project Settings
+## Project settings
 
 - Automatic task commits: enabled (see `prompts/02-workflow.md` §7.1).
 - Off-limits content: none declared. The tool reads only the paths named above
