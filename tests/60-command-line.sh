@@ -377,6 +377,13 @@ set +e
 status=$?
 set -e
 [ "$status" -eq 1 ] || fail "identify on a missing file exited $status, expected 1"
+set +e
+"$FILETYPE" identify - --json > "$DIRECTORY_TEST/single-dash.json" 2>/dev/null
+status=$?
+set -e
+[ "$status" -eq 1 ] || fail "identify - exited $status, expected 1"
+jq -e '.files[0].name == "-" and .files[0].exists == false' "$DIRECTORY_TEST/single-dash.json" \
+    >/dev/null || fail 'single-dash - was not treated as a file operand'
 
 # 12. Handler status is honest about a handler that is not installed.
 set +e

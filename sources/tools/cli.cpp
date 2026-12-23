@@ -323,7 +323,7 @@ int command_identify(const std::vector<std::string> &o_arguments) {
                 b_options_done = true;
                 continue;
             }
-            if (!s_argument.empty() && '-' == s_argument[0]) {
+            if (2 <= s_argument.size() && '-' == s_argument[0]) {
                 continue;
             }
         }
