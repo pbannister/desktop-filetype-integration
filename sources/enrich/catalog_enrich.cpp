@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <iostream>
 #include <map>
 #include <mutex>
@@ -124,10 +125,17 @@ std::string extract_flathub_homepage(const std::string &s_html) {
 
 namespace {
 
+struct progress_c {
+    std::mutex o_mutex;
+    std::size_t u_total = 0;
+    std::size_t u_completed = 0;
+    std::size_t u_found = 0;
+    std::chrono::steady_clock::time_point o_started = std::chrono::steady_clock::now();
+};
+
 void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin,
                      std::size_t u_end, int i_worker_count, bool b_debian,
-                     std::vector<std::string> &o_homepages, std::atomic<std::size_t> &u_completed,
-                     std::mutex &o_progress_mutex) {
+                     std::vector<std::string> &o_homepages, progress_c &o_progress) {
     std::atomic<std::size_t> u_next{u_begin};
     auto worker = [&]() {
         for (;;) {
@@ -138,9 +146,19 @@ void fetch_homepages(const std::vector<std::string> &o_urls, std::size_t u_begin
             const std::string s_html = fetch_url(o_urls[u_index]);
             o_homepages[u_index] = b_debian ? extract_debian_homepage(s_html)
                                             : extract_flathub_homepage(s_html);
-            const std::size_t u_done = ++u_completed;
-            std::lock_guard<std::mutex> o_progress_lock(o_progress_mutex);
-            std::cerr << "catalog-enrich: checked " << u_done << " of " << o_urls.size() << "\n";
+            std::lock_guard<std::mutex> o_progress_lock(o_progress.o_mutex);
+            ++o_progress.u_completed;
+            if (!o_homepages[u_index].empty()) {
+                ++o_progress.u_found;
+            }
+            const long long i_elapsed = static_cast<long long>(
+                std::chrono::duration_cast<std::chrono::seconds>(
+                    std::chrono::steady_clock::now() - o_progress.o_started)
+                    .count());
+            std::cerr << "catalog-enrich: checked " << o_progress.u_completed << " of "
+                      << o_progress.u_total << ", found " << o_progress.u_found << ", failed "
+                      << (o_progress.u_completed - o_progress.u_found) << ", elapsed "
+                      << i_elapsed << "s\n";
         }
     };
     const std::size_t u_threads =
@@ -270,15 +288,16 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     }
     constexpr std::size_t u_batch_size = 25;
     std::vector<std::string> o_fetched_homepages(o_urls.size());
-    std::atomic<std::size_t> u_completed{0};
-    std::mutex o_progress_mutex;
+    progress_c o_progress;
+    o_progress.u_total = o_urls.size();
+    const std::size_t u_batches = (o_urls.size() + u_batch_size - 1) / u_batch_size;
     std::map<std::string, std::string> o_found;
     json::value_c o_recorded_checks = o_checks;
     for (std::size_t u_start = 0; u_start < o_urls.size(); u_start += u_batch_size) {
         const std::size_t u_end = std::min(o_urls.size(), u_start + u_batch_size);
         fetch_homepages(o_urls, u_start, u_end, i_worker_count, b_debian, o_fetched_homepages,
-                        u_completed, o_progress_mutex);
-        bool b_batch_found = false;
+                        o_progress);
+        std::size_t u_batch_found = 0;
         const long long i_checked_at = static_cast<long long>(std::time(nullptr));
         for (std::size_t u_index = u_start; u_index < u_end; ++u_index) {
             const bool b_found = !o_fetched_homepages[u_index].empty();
@@ -288,15 +307,19 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
             o_recorded_checks.set_member(s_source_name + ":" + o_ids[u_index], o_check);
             if (b_found) {
                 o_found[o_ids[u_index]] = o_fetched_homepages[u_index];
-                b_batch_found = true;
+                ++u_batch_found;
             }
         }
         if (!b_dry_run) {
             save_checks(s_state_path, o_recorded_checks);
         }
-        if (!b_dry_run && b_batch_found) {
+        const bool b_catalog_updated = !b_dry_run && 0 < u_batch_found;
+        if (b_catalog_updated) {
             write_homepages(o_document, s_catalog_path, o_found);
         }
+        std::cerr << "catalog-enrich: batch " << (u_start / u_batch_size + 1) << " of "
+                  << u_batches << " done (" << (u_end - u_start) << " checked, " << u_batch_found
+                  << " found" << (b_catalog_updated ? ", catalog updated" : "") << ")\n";
     }
     std::vector<std::string> o_failed;
     for (std::size_t u_index = 0; u_index < o_fetched_homepages.size(); ++u_index) {

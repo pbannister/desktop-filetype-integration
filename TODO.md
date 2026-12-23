@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] report interim status during enrichment runs:
-    * [ ] extend the per-fetch progress line with the found count, the failed count, and elapsed seconds, and print a line when each batch is written or recorded;
-    * [ ] test in the catalog-enrich test that the progress lines carry the found count and that the final line reads `checked 6 of 6`.
-
 * [ ] document the enrichment workflow:
     * [ ] describe `--status`, `--limit`, `--no-limit`, `--older-than`, `--workers`, and the check state file in `documents/11-application-catalog.md` and the README command table;
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] report interim status during enrichment runs (2026-12-23):
+    * [x] extend the per-fetch progress line with the found count, the failed count, and elapsed seconds, and print a line when each batch is written or recorded;
+    * [x] test in the catalog-enrich test that the progress lines carry the found count and that the final line reads `checked 6 of 6`.
 
 * [x] allow full concurrency for enrichment with `--workers` (2026-12-23):
     * [x] default to 16 concurrent requests, accept `--workers full` for one request per entry in each batch of 25, and cap a numeric value at 256;

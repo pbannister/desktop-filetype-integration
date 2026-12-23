@@ -76,10 +76,11 @@ FILE_CATALOG="$DIRECTORY_TEST/catalog.json"
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
     --workers 2 --dry-run --json > "$DIRECTORY_TEST/report.json" 2> "$DIRECTORY_TEST/progress.txt" \
     || fail 'catalog-enrich dry run failed'
-[ "$(grep -c '^catalog-enrich: checked [0-9]* of 6$' "$DIRECTORY_TEST/progress.txt")" -eq 6 ] \
-    || fail 'catalog-enrich did not report six progress lines'
-grep -q '^catalog-enrich: checked 6 of 6$' "$DIRECTORY_TEST/progress.txt" \
-    || fail 'catalog-enrich progress did not reach 6 of 6'
+[ "$(grep -c '^catalog-enrich: checked [0-9]* of 6, found [0-9]*, failed [0-9]*, elapsed [0-9]*s$' \
+    "$DIRECTORY_TEST/progress.txt")" -eq 6 ] \
+    || fail 'catalog-enrich did not report six progress lines with found and failed counts'
+grep -q '^catalog-enrich: checked 6 of 6, found 6, failed 0, elapsed [0-9]*s$' \
+    "$DIRECTORY_TEST/progress.txt" || fail 'catalog-enrich progress did not reach 6 of 6 found'
 jq -e '.schema == 1 and .dry_run == true and .candidates == 6 and .found == 6 and
        (.failed | length) == 0 and (.homepages | length) == 6' \
     "$DIRECTORY_TEST/report.json" >/dev/null \
@@ -150,8 +151,12 @@ write_batch_catalog() {
 }
 write_batch_catalog "$FILE_BATCH_CATALOG"
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_BATCH_CATALOG" \
-    --workers 2 --json > "$DIRECTORY_TEST/report-batch.json" 2>/dev/null \
+    --workers 2 --json > "$DIRECTORY_TEST/report-batch.json" 2> "$DIRECTORY_TEST/batch-progress.txt" \
     || fail 'batched catalog-enrich failed'
+grep -q '^catalog-enrich: batch 1 of 2 done (25 checked, 25 found, catalog updated)$' \
+    "$DIRECTORY_TEST/batch-progress.txt" || fail 'the first batch did not report its status'
+grep -q '^catalog-enrich: batch 2 of 2 done (5 checked, 5 found, catalog updated)$' \
+    "$DIRECTORY_TEST/batch-progress.txt" || fail 'the second batch did not report its status'
 jq -e '.found == 30 and (.failed | length) == 0' "$DIRECTORY_TEST/report-batch.json" >/dev/null \
     || fail 'the batched report is wrong'
 jq -e '[.applications[] | select(.homepage != null)] | length == 30' "$FILE_BATCH_CATALOG" \
