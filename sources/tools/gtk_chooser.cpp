@@ -656,69 +656,90 @@ void run_install_worker(std::shared_ptr<install_dialog_o> p_dialog,
     std::string s_error;
     bool b_spawn_error = false;
     int i_status = 0;
-    for (std::size_t u_step = 0; u_step < o_steps.size(); ++u_step) {
-        const std::vector<std::string> &o_arguments = o_steps[u_step];
-        {
-            auto *p_update = new output_update_o();
-            p_update->p_buffer = p_dialog->p_buffer;
-            p_update->p_dialog = p_dialog;
-            if (0 != u_step) {
-                p_update->s_text = "\n";
+    bool b_failed = false;
+    for (std::size_t u_step = 0; u_step < o_steps.size() && !b_failed; ++u_step) {
+        const std::vector<std::string> &o_step_arguments = o_steps[u_step];
+        std::vector<std::vector<std::string>> o_attempts;
+        o_attempts.push_back(o_step_arguments);
+        if (!o_step_arguments.empty() && "pkexec" == o_step_arguments[0] &&
+            !util::find_in_path("sudo").empty()) {
+            std::vector<std::string> o_sudo = {"sudo", "-n"};
+            o_sudo.insert(o_sudo.end(), o_step_arguments.begin() + 1,
+                          o_step_arguments.end());
+            o_attempts.push_back(o_sudo);
+        }
+        bool b_step_ok = false;
+        for (std::size_t u_attempt = 0; u_attempt < o_attempts.size(); ++u_attempt) {
+            const std::vector<std::string> &o_arguments = o_attempts[u_attempt];
+            {
+                auto *p_update = new output_update_o();
+                p_update->p_buffer = p_dialog->p_buffer;
+                p_update->p_dialog = p_dialog;
+                if (0 != u_step || 0 != u_attempt) {
+                    p_update->s_text = "\n";
+                }
+                p_update->s_text += "$ " + launch::command_text(o_arguments) + "\n\n";
+                g_object_ref(p_update->p_buffer);
+                g_idle_add(on_output_update, p_update);
             }
-            p_update->s_text += "$ " + launch::command_text(o_arguments) + "\n\n";
-            g_object_ref(p_update->p_buffer);
-            g_idle_add(on_output_update, p_update);
-        }
-        GSubprocessLauncher *p_launcher = g_subprocess_launcher_new(
-            static_cast<GSubprocessFlags>(G_SUBPROCESS_FLAGS_STDIN_PIPE |
-                                          G_SUBPROCESS_FLAGS_STDOUT_PIPE |
-                                          G_SUBPROCESS_FLAGS_STDERR_MERGE));
-        std::vector<char *> o_raw;
-        for (const std::string &s_argument : o_arguments) {
-            o_raw.push_back(const_cast<char *>(s_argument.c_str()));
-        }
-        o_raw.push_back(nullptr);
-        GError *p_error = nullptr;
-        GSubprocess *p_process =
-            g_subprocess_launcher_spawnv(p_launcher, o_raw.data(), &p_error);
-        g_object_unref(p_launcher);
-        if (nullptr == p_process) {
-            s_error = (nullptr != p_error) ? p_error->message : "cannot start process";
-            if (nullptr != p_error) {
-                g_error_free(p_error);
+            s_error.clear();
+            b_spawn_error = false;
+            GSubprocessLauncher *p_launcher = g_subprocess_launcher_new(
+                static_cast<GSubprocessFlags>(G_SUBPROCESS_FLAGS_STDIN_PIPE |
+                                              G_SUBPROCESS_FLAGS_STDOUT_PIPE |
+                                              G_SUBPROCESS_FLAGS_STDERR_MERGE));
+            std::vector<char *> o_raw;
+            for (const std::string &s_argument : o_arguments) {
+                o_raw.push_back(const_cast<char *>(s_argument.c_str()));
             }
-            b_spawn_error = true;
-            i_status = -1;
-            break;
-        }
-        GOutputStream *p_stdin = g_subprocess_get_stdin_pipe(p_process);
-        if (nullptr != p_stdin) {
-            g_output_stream_close(p_stdin, nullptr, nullptr);
-        }
-        GInputStream *p_stdout = g_subprocess_get_stdout_pipe(p_process);
-        char s_buffer[4096];
-        while (true) {
-            gssize i_count = g_input_stream_read(p_stdout, s_buffer, sizeof(s_buffer), nullptr,
-                                                 nullptr);
-            if (0 >= i_count) {
+            o_raw.push_back(nullptr);
+            GError *p_error = nullptr;
+            GSubprocess *p_process =
+                g_subprocess_launcher_spawnv(p_launcher, o_raw.data(), &p_error);
+            g_object_unref(p_launcher);
+            if (nullptr == p_process) {
+                s_error = (nullptr != p_error) ? p_error->message : "cannot start process";
+                if (nullptr != p_error) {
+                    g_error_free(p_error);
+                }
+                b_spawn_error = true;
+                i_status = -1;
+                continue;
+            }
+            GOutputStream *p_stdin = g_subprocess_get_stdin_pipe(p_process);
+            if (nullptr != p_stdin) {
+                g_output_stream_close(p_stdin, nullptr, nullptr);
+            }
+            GInputStream *p_stdout = g_subprocess_get_stdout_pipe(p_process);
+            char s_buffer[4096];
+            while (true) {
+                gssize i_count =
+                    g_input_stream_read(p_stdout, s_buffer, sizeof(s_buffer), nullptr,
+                                        nullptr);
+                if (0 >= i_count) {
+                    break;
+                }
+                auto *p_update = new output_update_o();
+                p_update->p_buffer = p_dialog->p_buffer;
+                p_update->p_dialog = p_dialog;
+                p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
+                g_object_ref(p_update->p_buffer);
+                g_idle_add(on_output_update, p_update);
+            }
+            if (!g_subprocess_wait(p_process, nullptr, nullptr)) {
+                s_error = "the installer did not finish";
+            }
+            i_status = g_subprocess_get_if_exited(p_process)
+                           ? g_subprocess_get_exit_status(p_process)
+                           : -1;
+            g_object_unref(p_process);
+            if (s_error.empty() && 0 == i_status) {
+                b_step_ok = true;
                 break;
             }
-            auto *p_update = new output_update_o();
-            p_update->p_buffer = p_dialog->p_buffer;
-            p_update->p_dialog = p_dialog;
-            p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
-            g_object_ref(p_update->p_buffer);
-            g_idle_add(on_output_update, p_update);
         }
-        if (!g_subprocess_wait(p_process, nullptr, nullptr)) {
-            s_error = "the installer did not finish";
-        }
-        i_status = g_subprocess_get_if_exited(p_process)
-                       ? g_subprocess_get_exit_status(p_process)
-                       : -1;
-        g_object_unref(p_process);
-        if (!s_error.empty() || 0 != i_status) {
-            break;
+        if (!b_step_ok) {
+            b_failed = true;
         }
     }
     auto *p_finish = new output_update_o();

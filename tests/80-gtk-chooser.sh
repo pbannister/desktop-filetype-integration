@@ -119,18 +119,27 @@ printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the chooser install worker did not finish correctly: $output"
 
 # A missing flatpak is provisioned by a fake package manager before the
-# remote-add and install steps run.
+# remote-add and install steps run. The fake pkexec fails, so the worker
+# falls back to sudo -n.
 rm -rf "$XDG_DATA_HOME/flatpak"
 DIRECTORY_PROVIDER_BIN="$DIRECTORY_TEST/provider-bin"
 DIRECTORY_PROVIDER_FLATPAK="$DIRECTORY_TEST/provider-flatpak-bin"
 FILE_FLATPAK_TEMPLATE="$DIRECTORY_TEST/fake-flatpak-template.sh"
+FILE_PROVIDER_LOG="$DIRECTORY_TEST/provider-calls.log"
 mkdir -p "$DIRECTORY_PROVIDER_BIN" "$DIRECTORY_PROVIDER_FLATPAK"
 cp "$DIRECTORY_SELF_BIN/flatpak" "$FILE_FLATPAK_TEMPLATE"
+: > "$FILE_PROVIDER_LOG"
 for tool_name in cp chmod mkdir cat; do
     ln -s "$(command -v "$tool_name")" "$DIRECTORY_PROVIDER_BIN/$tool_name"
 done
+cat > "$DIRECTORY_PROVIDER_BIN/pkexec" <<'SH'
+#!/bin/sh
+echo pkexec >> "$FAKE_PROVIDER_LOG"
+exit 1
+SH
 cat > "$DIRECTORY_PROVIDER_BIN/sudo" <<'SH'
 #!/bin/sh
+echo sudo >> "$FAKE_PROVIDER_LOG"
 shift
 exec "$@"
 SH
@@ -145,10 +154,12 @@ for argument in "$@"; do
 done
 exit 1
 SH
-chmod 755 "$DIRECTORY_PROVIDER_BIN/sudo" "$DIRECTORY_PROVIDER_BIN/apt-get"
+chmod 755 "$DIRECTORY_PROVIDER_BIN/pkexec" "$DIRECTORY_PROVIDER_BIN/sudo" \
+    "$DIRECTORY_PROVIDER_BIN/apt-get"
 output=$(xvfb-run -a env GDK_BACKEND=x11 FILETYPE_SELF_TEST_INSTALL=1 \
     FAKE_FLATPAK_TEMPLATE="$FILE_FLATPAK_TEMPLATE" \
     FAKE_FLATPAK_BIN="$DIRECTORY_PROVIDER_FLATPAK" \
+    FAKE_PROVIDER_LOG="$FILE_PROVIDER_LOG" \
     /bin/sh -c 'PATH="$1:$2" exec "$3" choose --self-test "$4"' sh \
     "$DIRECTORY_PROVIDER_BIN" "$DIRECTORY_PROVIDER_FLATPAK" \
     "$FILETYPE" "$FIXTURES/sample.png" 2>&1) \
@@ -159,6 +170,10 @@ printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail 'the fake package manager did not install flatpak'
 [ -f "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" ] \
     || fail 'the provider install path did not create the desktop entry'
+grep -qx 'pkexec' "$FILE_PROVIDER_LOG" \
+    || fail 'pkexec was not tried before the fallback'
+grep -qx 'sudo' "$FILE_PROVIDER_LOG" \
+    || fail 'sudo was not tried as the pkexec fallback'
 
 echo '80-gtk-chooser: ok'
 exit 0
