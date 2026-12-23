@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] resolve dangling symlinks when writing text atomically:
-    * [ ] follow each symlink hop with `readlink`, bounded in count, so a dangling link receives the write at its target;
-    * [ ] test that a dangling symlink gets a regular file at its target path in the text unit test.
-
 ## Recently Completed
+
+* [x] resolve dangling symlinks when writing text atomically (2026-12-23):
+    * [x] follow each symlink hop with `readlink`, bounded in count, so a dangling link receives the write at its target;
+    * [x] test that a dangling symlink gets a regular file at its target path, and that a symlink loop fails, in the text unit test.
 
 * [x] build the child environment before fork in `run_command` (2026-12-23):
     * [x] merge the extra environment in the parent, resolve a bare program name through the merged `PATH`, and pass the environment to `execve`, so the child calls no `setenv`;

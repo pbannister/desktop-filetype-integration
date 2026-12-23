@@ -306,19 +306,32 @@ static void create_parent_directories(const std::string &s_path) {
     }
 }
 
-static std::string resolve_write_destination(const std::string &s_path) {
-    char *p_resolved = ::realpath(s_path.c_str(), nullptr);
-    if (nullptr == p_resolved) {
-        return s_path;
+static bool resolve_write_destination(const std::string &s_requested_path,
+                                      std::string &s_path) {
+    constexpr int i_maximum_hops = 40;
+    s_path = s_requested_path;
+    for (int i_hop = 0; i_hop <= i_maximum_hops; ++i_hop) {
+        struct stat o_status;
+        if (0 != ::lstat(s_path.c_str(), &o_status) || !S_ISLNK(o_status.st_mode)) {
+            return true;
+        }
+        std::vector<char> o_buffer(4096);
+        const ssize_t i_count = ::readlink(s_path.c_str(), o_buffer.data(), o_buffer.size());
+        if (0 > i_count || static_cast<ssize_t>(o_buffer.size()) <= i_count) {
+            return false;
+        }
+        const std::string s_link(o_buffer.data(), static_cast<std::size_t>(i_count));
+        s_path = path_is_absolute(s_link) ? s_link : dirname(s_path) + "/" + s_link;
     }
-    const std::string s_resolved(p_resolved);
-    std::free(p_resolved);
-    return s_resolved;
+    return false;
 }
 
 bool write_text_atomic(const std::string &s_requested_path, const std::string &s_text,
                        unsigned int u_mode) {
-    const std::string s_path = resolve_write_destination(s_requested_path);
+    std::string s_path;
+    if (!resolve_write_destination(s_requested_path, s_path)) {
+        return false;
+    }
     create_parent_directories(s_path);
     std::string s_template =
         dirname(s_path) + "/." + basename(s_path) + ".tmp-XXXXXX";
