@@ -32,6 +32,8 @@ run_chooser() {
         || fail "the chooser failed for $1: $output"
     printf '%s' "$output" | grep -q 'chooser window built' \
         || fail "the chooser window was not built for $1"
+    printf '%s' "$output" | grep -q 'chooser output scroll ok' \
+        || fail "the install output scroll check failed for $1: $output"
 }
 
 run_chooser "$FIXTURES/sample.png"
@@ -47,6 +49,8 @@ run_chooser "$FIXTURES/sample-appimage"
 output=$(xvfb-run -a env GDK_BACKEND=x11 "$FILETYPE" handle --self-test "$FIXTURES/sample.txt" 2>&1) \
     || fail 'handle failed'
 printf '%s' "$output" | grep -q 'chooser window built' || fail 'handle did not build the window'
+printf '%s' "$output" | grep -q 'chooser output scroll ok' \
+    || fail "handle output scroll check failed: $output"
 
 # Two chooser processes must not share a GApplication instance.
 FILE_ONE="$DIRECTORY_TEST/parallel-one.log"

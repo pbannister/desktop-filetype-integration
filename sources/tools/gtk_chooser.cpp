@@ -153,6 +153,7 @@ void show_message(GtkWindow *p_parent, const std::string &s_heading,
 
 struct install_dialog_o {
     GtkWidget *p_window = nullptr;
+    GtkWidget *p_output_scroll = nullptr;
     GtkTextBuffer *p_buffer = nullptr;
     GtkWidget *p_status = nullptr;
     GtkWidget *p_summary_box = nullptr;
@@ -172,6 +173,67 @@ void append_output(GtkTextBuffer *p_buffer, const std::string &s_text) {
     GtkTextIter o_end;
     gtk_text_buffer_get_end_iter(p_buffer, &o_end);
     gtk_text_buffer_insert(p_buffer, &o_end, s_text.c_str(), -1);
+}
+
+gboolean on_scroll_output(gpointer p_data) {
+    GtkWidget *p_scroll = GTK_WIDGET(p_data);
+    if (GTK_IS_SCROLLED_WINDOW(p_scroll)) {
+        GtkAdjustment *p_adjustment =
+            gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(p_scroll));
+        if (nullptr != p_adjustment) {
+            const double d_target =
+                gtk_adjustment_get_upper(p_adjustment) -
+                gtk_adjustment_get_page_size(p_adjustment);
+            gtk_adjustment_set_value(p_adjustment, d_target > 0.0 ? d_target : 0.0);
+        }
+    }
+    g_object_unref(p_scroll);
+    return G_SOURCE_REMOVE;
+}
+
+void scroll_output_to_end(GtkWidget *p_scroll) {
+    if (nullptr == p_scroll || !GTK_IS_SCROLLED_WINDOW(p_scroll)) {
+        return;
+    }
+    g_idle_add(on_scroll_output, g_object_ref(p_scroll));
+}
+
+void pump_main_context(int i_iterations) {
+    for (int i_index = 0; i_index < i_iterations; ++i_index) {
+        while (g_main_context_pending(nullptr)) {
+            g_main_context_iteration(nullptr, FALSE);
+        }
+        g_usleep(1000);
+    }
+}
+
+bool self_test_output_scroll() {
+    GtkWidget *p_window = gtk_window_new();
+    gtk_window_set_default_size(GTK_WINDOW(p_window), 320, 120);
+    GtkWidget *p_scroll = gtk_scrolled_window_new();
+    GtkWidget *p_view = gtk_text_view_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(p_scroll), p_view);
+    gtk_window_set_child(GTK_WINDOW(p_window), p_scroll);
+    gtk_window_present(GTK_WINDOW(p_window));
+    GtkTextBuffer *p_buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(p_view));
+    std::string s_text;
+    for (int i_index = 0; i_index < 200; ++i_index) {
+        s_text += "output line\n";
+    }
+    GtkTextIter o_end;
+    gtk_text_buffer_get_end_iter(p_buffer, &o_end);
+    gtk_text_buffer_insert(p_buffer, &o_end, s_text.c_str(), -1);
+    pump_main_context(20);
+    scroll_output_to_end(p_scroll);
+    pump_main_context(20);
+    GtkAdjustment *p_adjustment =
+        gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(p_scroll));
+    const double d_target =
+        gtk_adjustment_get_upper(p_adjustment) - gtk_adjustment_get_page_size(p_adjustment);
+    const bool b_ok =
+        d_target > 0.0 && gtk_adjustment_get_value(p_adjustment) >= d_target - 1.0;
+    gtk_window_destroy(GTK_WINDOW(p_window));
+    return b_ok;
 }
 
 struct output_update_o {
@@ -214,6 +276,9 @@ gboolean on_output_update(gpointer p_data) {
     if (nullptr != p_update->p_buffer && GTK_IS_TEXT_BUFFER(p_update->p_buffer)) {
         append_output(GTK_TEXT_BUFFER(p_update->p_buffer), p_update->s_text);
     }
+    if (nullptr != p_update->p_dialog) {
+        scroll_output_to_end(p_update->p_dialog->p_output_scroll);
+    }
     if (p_update->b_finish && p_update->p_dialog) {
         auto &o_dialog = *p_update->p_dialog;
         for (GtkWidget *p_button : o_dialog.o_run_buttons) {
@@ -225,6 +290,7 @@ gboolean on_output_update(gpointer p_data) {
             if (nullptr != o_dialog.p_buffer) {
                 append_output(GTK_TEXT_BUFFER(o_dialog.p_buffer),
                               "\n" + p_update->s_error + "\n");
+                scroll_output_to_end(o_dialog.p_output_scroll);
             }
         } else {
             const std::string s_status =
@@ -333,6 +399,7 @@ void on_run_clicked(GtkButton *p_button, gpointer p_data) {
     gtk_text_buffer_set_text(GTK_TEXT_BUFFER(p_run->p_dialog->p_buffer), "", -1);
     append_output(GTK_TEXT_BUFFER(p_run->p_dialog->p_buffer),
                   "$ " + launch::command_text(p_run->o_arguments) + "\n\n");
+    scroll_output_to_end(p_run->p_dialog->p_output_scroll);
     gtk_label_set_text(GTK_LABEL(p_run->p_dialog->p_status), "Running…");
     std::shared_ptr<install_dialog_o> p_dialog = p_run->p_dialog;
     std::vector<std::string> o_arguments = p_run->o_arguments;
@@ -400,6 +467,7 @@ void show_install_dialog(GtkWindow *p_parent, const catalog::ranked_application_
     gtk_text_buffer_set_text(p_buffer, "Install output will appear here.\n", -1);
     GtkWidget *p_output_scroll = gtk_scrolled_window_new();
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(p_output_scroll), p_output);
+    p_dialog->p_output_scroll = p_output_scroll;
     gtk_widget_set_size_request(p_output_scroll, -1, 180);
     gtk_widget_set_vexpand(p_output_scroll, TRUE);
     gtk_box_append(GTK_BOX(p_box), p_output_scroll);
@@ -1252,6 +1320,11 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
             std::cerr << "filetype: chooser window has no icon\n";
         } else {
             std::cerr << "filetype: chooser window built\n";
+        }
+        if (self_test_output_scroll()) {
+            std::cerr << "filetype: chooser output scroll ok\n";
+        } else {
+            std::cerr << "filetype: chooser output scroll failed\n";
         }
         g_timeout_add(500, [](gpointer p_data) -> gboolean {
             auto *p_chooser = static_cast<chooser_state_o *>(p_data);
