@@ -424,6 +424,22 @@ void append_output(output_writer_o &o_writer, const std::string &s_text) {
     }
 }
 
+void output_writer_flush(output_writer_o &o_writer) {
+    if (nullptr == o_writer.p_buffer || nullptr == o_writer.p_cursor) {
+        return;
+    }
+    if (!o_writer.s_pending_utf8.empty()) {
+        o_writer.s_pending_utf8.clear();
+        output_writer_put_char(o_writer, "\xef\xbf\xbd");
+    }
+    if (o_writer.b_pending_cr) {
+        o_writer.b_pending_cr = false;
+        output_writer_carriage_return(o_writer);
+    }
+    o_writer.s_csi_params.clear();
+    o_writer.e_escape = output_writer_o::escape_e::none;
+}
+
 void scroll_output_to_bottom(GtkAdjustment *p_adjustment) {
     if (nullptr == p_adjustment) {
         return;
@@ -519,7 +535,22 @@ bool self_test_output_overwrite() {
            test_writer("hello\r\x1b[Kworld\n", "", "world\n") &&
            test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
            test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
-           test_writer("one\r", "\ntwo\r\n", "one\ntwo\n");
+           test_writer("one\r", "\ntwo\r\n", "one\ntwo\n") &&
+           ([&]() {
+               GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
+               output_writer_o o_writer;
+               output_writer_init(o_writer, p_buffer);
+               append_output(o_writer, "bad\xc3");
+               output_writer_flush(o_writer);
+               GtkTextIter o_start;
+               GtkTextIter o_end;
+               gtk_text_buffer_get_bounds(p_buffer, &o_start, &o_end);
+               gchar *p_text = gtk_text_buffer_get_text(p_buffer, &o_start, &o_end, FALSE);
+               const std::string s_text = (nullptr == p_text) ? "" : p_text;
+               g_free(p_text);
+               g_object_unref(p_buffer);
+               return "bad\xef\xbf\xbd" == s_text;
+           })();
 }
 
 struct output_update_o {
@@ -565,6 +596,7 @@ gboolean on_output_update(gpointer p_data) {
     }
     if (p_update->b_finish && p_update->p_dialog) {
         auto &o_dialog = *p_update->p_dialog;
+        output_writer_flush(o_dialog.o_output_writer);
         for (GtkWidget *p_button : o_dialog.o_run_buttons) {
             gtk_widget_set_sensitive(p_button, TRUE);
         }
