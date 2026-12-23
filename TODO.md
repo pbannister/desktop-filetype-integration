@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] fall back to gio when opening About links.
-
 ## Recently Completed
+
+* [x] fall back to gio when opening About links (2026-12-22):
+    * [x] try `gio open` when `xdg-open` is missing or fails to spawn;
+    * [x] test a broken `xdg-open` with a working `gio` in the About links unit test.
 
 * [x] reject deflate streams with trailing data (2026-12-22):
     * [x] reject deflated members whose compressed input has unconsumed bytes after the stream ends;

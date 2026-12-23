@@ -307,5 +307,19 @@ int main() {
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache-file").c_str(), 1);
     EXPECT_FALSE(about::save_history(o_empty));
     ::setenv("XDG_CACHE_HOME", (s_base + "/cache").c_str(), 1);
+    const std::string s_openbin = s_base + "/openbin";
+    util::write_text_atomic(s_openbin + "/xdg-open", "#!/nonexistent\n", 0755);
+    util::write_text_atomic(s_openbin + "/gio", "#!/bin/sh\nexit 0\n", 0755);
+    ::setenv("PATH", s_openbin.c_str(), 1);
+    EXPECT_TRUE(about::open_uri("https://example.test/open"));
+    const std::string s_empty_openbin = s_base + "/empty-openbin";
+    util::write_text_atomic(s_empty_openbin + "/.keep", "");
+    ::setenv("PATH", s_empty_openbin.c_str(), 1);
+    EXPECT_FALSE(about::open_uri("https://example.test/no-opener"));
+    if (s_old_path.empty()) {
+        ::unsetenv("PATH");
+    } else {
+        ::setenv("PATH", s_old_path.c_str(), 1);
+    }
     return filetype_test::finish("about-links-test");
 }

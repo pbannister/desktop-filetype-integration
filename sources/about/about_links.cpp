@@ -453,13 +453,18 @@ bool open_uri(const std::string &s_url) {
     if (s_url.empty()) {
         return false;
     }
-    const std::string s_program = util::find_in_path("xdg-open");
-    if (s_program.empty()) {
-        return false;
-    }
     long long i_pid = 0;
     std::string s_error;
-    return util::spawn_detached({s_program, s_url}, i_pid, s_error);
+    const std::string s_xdg_open = util::find_in_path("xdg-open");
+    if (!s_xdg_open.empty() &&
+        util::spawn_detached({s_xdg_open, s_url}, i_pid, s_error)) {
+        return true;
+    }
+    const std::string s_gio = util::find_in_path("gio");
+    if (!s_gio.empty() && util::spawn_detached({s_gio, "open", s_url}, i_pid, s_error)) {
+        return true;
+    }
+    return false;
 }
 
 }  // namespace filetype::about
