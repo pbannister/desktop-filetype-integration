@@ -121,6 +121,9 @@ std::string probe_via_curl(const std::string &s_url, const std::string &s_method
         }
         return "0\ncurl exited " + std::to_string(o_result.i_status);
     }
+    if (o_result.b_output_truncated) {
+        return "0\nresponse was too large";
+    }
     return util::trim(o_result.s_output) + "\n";
 }
 

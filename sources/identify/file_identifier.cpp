@@ -93,6 +93,10 @@ std::string run_file_tool(const std::vector<std::string> &o_arguments,
                       : s_message;
         return "";
     }
+    if (o_result.b_output_truncated) {
+        s_error = "the file utility output was too large";
+        return "";
+    }
     return util::trim(o_result.s_output);
 }
 

@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] treat truncated `run_command` output as a failure in its callers:
-    * [ ] return no homepage from `fetch_url` in catalog enrichment, no MIME type from the `file` probe, no default from `gio mime`, and an error from the About probe when `b_output_truncated` is set;
-    * [ ] test an over-limit catalog fetch in the catalog-enrich test: no homepage is found and every candidate is reported as failed.
-
 ## Recently Completed
+
+* [x] treat truncated `run_command` output as a failure in its callers (2026-12-23):
+    * [x] return no homepage from `fetch_url` in catalog enrichment, no MIME type from the `file` probe, no default from `gio mime`, and an error from the About probe when `b_output_truncated` is set;
+    * [x] test an over-limit catalog fetch in the catalog-enrich test: no homepage is found and every candidate is reported as failed.
 
 * [x] resolve dangling symlinks when writing text atomically (2026-12-23):
     * [x] follow each symlink hop with `readlink`, bounded in count, so a dangling link receives the write at its target;

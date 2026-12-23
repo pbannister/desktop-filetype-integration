@@ -127,6 +127,20 @@ jq -e '.candidates == 0 and .dry_run == true' \
     "$DIRECTORY_TEST/dash-catalog.json" >/dev/null \
     || fail 'the inline dash-prefixed catalog report is wrong'
 
+DIRECTORY_FAKEBIN_LARGE="$DIRECTORY_TEST/fakebin-large"
+mkdir -p "$DIRECTORY_FAKEBIN_LARGE"
+cat > "$DIRECTORY_FAKEBIN_LARGE/curl" <<'SH'
+#!/bin/sh
+printf '"homepage":"https://example.org/large"\n'
+head -c 17000000 /dev/zero
+SH
+chmod 755 "$DIRECTORY_FAKEBIN_LARGE/curl"
+PATH="$DIRECTORY_FAKEBIN_LARGE:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
+    --workers 2 --dry-run --json > "$DIRECTORY_TEST/report-large.json" \
+    || fail 'catalog-enrich with an over-limit response failed'
+jq -e '.found == 0 and (.failed | length) == 6' "$DIRECTORY_TEST/report-large.json" >/dev/null \
+    || fail 'an over-limit response was accepted as a homepage'
+
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
 chmod 600 "$FILE_CATALOG"

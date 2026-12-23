@@ -25,7 +25,7 @@ std::string fetch_url(const std::string &s_url) {
     const util::command_result_o o_result = util::run_command(
         {s_curl, "-fsSL", "--max-time", "15", "-A",
          "gnome-filetype-integration/1 (About link check)", s_url});
-    if (!o_result.b_started || 0 != o_result.i_status) {
+    if (!o_result.b_started || 0 != o_result.i_status || o_result.b_output_truncated) {
         return "";
     }
     return o_result.s_output;
