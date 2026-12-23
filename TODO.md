@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] recognize path-form env in desktop Exec parsing:
-    * [ ] treat a token equal to `env` or ending in `/env` as the env wrapper in `executable_from_command`;
-    * [ ] test a `/usr/bin/env` command line in the desktop application unit test.
-
 * [ ] isolate `run_command` children from the caller's standard input:
     * [ ] redirect the child's stdin to `/dev/null` before exec;
     * [ ] test that a child cannot consume the caller's stdin in the process unit test.
@@ -19,6 +15,10 @@
     * [ ] test the combined options through the command-line test.
 
 ## Recently Completed
+
+* [x] recognize path-form env in desktop Exec parsing (2026-12-22):
+    * [x] treat a token equal to `env` or ending in `/env` as the env wrapper in `executable_from_command`;
+    * [x] test a `/usr/bin/env` command line in the desktop application unit test.
 
 * [x] normalize `FILETYPE_EXECUTABLE` paths (2026-12-22):
     * [x] pass the expanded absolute `FILETYPE_EXECUTABLE` override through `util::path_normalize`;

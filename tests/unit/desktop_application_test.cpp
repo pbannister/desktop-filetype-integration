@@ -119,6 +119,12 @@ int main() {
               desktop::executable_from_command("env -a fake-name /bin/true %f"));
     EXPECT_EQ(std::string("/bin/true"),
               desktop::executable_from_command("env --argv0=fake-name /bin/true %f"));
+    EXPECT_EQ(std::string("python3"),
+              desktop::executable_from_command("/usr/bin/env python3 script.py %f"));
+    EXPECT_EQ(std::string("my-app"),
+              desktop::executable_from_command("/usr/bin/env -u FOO my-app %f"));
+    EXPECT_EQ(std::string("/usr/bin/myenv"),
+              desktop::executable_from_command("/usr/bin/myenv tool %f"));
     EXPECT_EQ(std::string("/bin/true,{file}"),
               util::join(desktop::command_template("/bin/true %f"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a b.txt"),

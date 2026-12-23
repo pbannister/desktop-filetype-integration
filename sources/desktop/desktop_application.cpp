@@ -408,7 +408,7 @@ std::string executable_from_command(const std::string &s_command) {
         if (!s_part.empty() && '%' == s_part[0]) {
             continue;
         }
-        if ("env" == s_part) {
+        if ("env" == s_part || util::ends_with(s_part, "/env")) {
             b_in_env = true;
             continue;
         }
