@@ -62,10 +62,15 @@ std::string first_desktop_name() {
 }
 
 bool has_system_data_dir(const std::vector<std::string> &o_directories) {
-    return std::find(o_directories.begin(), o_directories.end(), "/usr/share") !=
-               o_directories.end() ||
-           std::find(o_directories.begin(), o_directories.end(), "/usr/local/share") !=
-               o_directories.end();
+    for (const std::string &s_directory : o_directories) {
+        if ("/usr/share" == s_directory ||
+            util::starts_with(s_directory, "/usr/share/") ||
+            "/usr/local/share" == s_directory ||
+            util::starts_with(s_directory, "/usr/local/share/")) {
+            return true;
+        }
+    }
+    return false;
 }
 
 }  // namespace

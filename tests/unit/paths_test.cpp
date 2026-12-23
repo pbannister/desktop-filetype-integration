@@ -107,5 +107,15 @@ int main() {
     EXPECT_TRUE(std::string::npos !=
                 util::join(paths::metainfo_dirs(), ",")
                     .find("/var/lib/flatpak/exports/share/metainfo"));
+    ::setenv("XDG_DATA_HOME", "/data", 1);
+    ::setenv("XDG_DATA_DIRS", "/usr/share/gnome", 1);
+    EXPECT_EQ(std::string("/data/applications,"
+                          "/data/flatpak/exports/share/applications,"
+                          "/usr/share/gnome/applications,"
+                          "/var/lib/flatpak/exports/share/applications"),
+              util::join(paths::applications_dirs(), ","));
+    EXPECT_TRUE(std::string::npos !=
+                util::join(paths::metainfo_dirs(), ",")
+                    .find("/var/lib/flatpak/exports/share/metainfo"));
     return filetype_test::finish("paths-test");
 }
