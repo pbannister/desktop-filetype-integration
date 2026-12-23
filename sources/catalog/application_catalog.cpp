@@ -1454,21 +1454,10 @@ bool flatpak_remote_in_config(const std::string &s_path, const std::string &s_re
 }
 
 bool flatpak_remote_configured(const std::string &s_remote) {
-    if (flatpak_remote_in_config(paths::data_home() + "/flatpak/repo/config", s_remote)) {
-        return true;
-    }
-    bool b_system_data_dir = false;
-    for (const std::string &s_directory : paths::data_dirs()) {
-        if ("/usr/share" == s_directory ||
-            util::starts_with(s_directory, "/usr/share/") ||
-            "/usr/local/share" == s_directory ||
-            util::starts_with(s_directory, "/usr/local/share/")) {
-            b_system_data_dir = true;
-            break;
-        }
-    }
-    return b_system_data_dir &&
-           flatpak_remote_in_config("/var/lib/flatpak/repo/config", s_remote);
+    // The install command uses --user, so only the user installation's remote
+    // configuration makes remote-add redundant.
+    return flatpak_remote_in_config(paths::data_home() + "/flatpak/repo/config",
+                                    s_remote);
 }
 
 std::vector<std::string> flatpak_provider_argv() {
