@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] print usage for `--help` and `-h`:
-    * [ ] print the usage on standard output and exit 0 when either option appears before `--`, without running the command;
-    * [ ] test the global and subcommand forms in the command-line test.
-
 * [ ] retry catalog-enrichment fetches that never got an answer:
     * [ ] record a check only when the site answered (a page, or HTTP 404 or 410), list the other entries as `unreachable` in the report, and fail when `curl` is absent;
     * [ ] test an unreachable site, a missing page, and an absent `curl` in the catalog-enrich test.
@@ -39,6 +35,10 @@
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] print usage for `--help` and `-h` (2026-12-23):
+    * [x] print the usage on standard output and exit 0 when either option appears before `--`, without running the command;
+    * [x] test the global and subcommand forms in the command-line test.
 
 * [x] reject unknown command-line options (2026-12-23):
     * [x] return a usage error naming the option for every subcommand, so a mistyped `handler install --dry-rnu` cannot perform a real install;

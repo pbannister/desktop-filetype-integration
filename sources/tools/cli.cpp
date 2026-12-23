@@ -1782,7 +1782,7 @@ int command_catalog_export(const std::vector<std::string> &o_arguments) {
 }
 
 void print_usage() {
-    std::cout << "usage: filetype [--json] [--version] <command> [arguments]\n";
+    std::cout << "usage: filetype [--json] [--version] [--help] <command> [arguments]\n";
     std::cout << "commands: identify apps open choose handle scan handler catalog "
                  "about-history types doctor version catalog-export catalog-enrich\n";
 }
@@ -1804,6 +1804,10 @@ int run_cli(int i_argc, char **p_argv) {
         }
         if ("--version" == s_argument) {
             std::cout << version::version_line("filetype") << "\n";
+            return EXIT_OK;
+        }
+        if ("--help" == s_argument || "-h" == s_argument) {
+            print_usage();
             return EXIT_OK;
         }
     }

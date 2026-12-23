@@ -139,6 +139,7 @@ publishes them.
 | `filetype about-history --clear` | forget the recorded About visits |
 | `filetype doctor` | check this machine's `file`, MIME database, desktop, GTK, catalog, and handler |
 | `filetype version` | print the build-time version |
+| `filetype --help` | print the command list |
 
 `--json` is available globally or on any subcommand. The document always starts
 with `"schema": 1` and never changes shape within a schema version.

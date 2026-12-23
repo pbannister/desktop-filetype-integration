@@ -443,5 +443,22 @@ find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unkno
 cmp -s "$DIRECTORY_TEST/unknown-before.txt" "$DIRECTORY_TEST/unknown-after.txt" \
     || fail 'a mistyped dry run installed the handler'
 
+# 17. --help and -h print the usage and run nothing.
+for option_help in --help -h; do
+    "$FILETYPE" "$option_help" > "$DIRECTORY_TEST/help.out" || fail "$option_help failed"
+    grep -q '^usage: filetype' "$DIRECTORY_TEST/help.out" || fail "$option_help printed no usage"
+    "$FILETYPE" handler install "$option_help" > "$DIRECTORY_TEST/help.out" \
+        || fail "handler install $option_help failed"
+    grep -q '^usage: filetype' "$DIRECTORY_TEST/help.out" \
+        || fail "handler install $option_help printed no usage"
+done
+[ ! -e "$XDG_DATA_HOME/applications/filetype-handler.desktop" ] \
+    || fail 'handler install --help installed the handler'
+set +e
+"$FILETYPE" identify -- --help > "$DIRECTORY_TEST/help.out" 2>&1
+status=$?
+set -e
+[ "$status" -eq 1 ] || fail "identify -- --help exited $status, expected 1"
+
 echo '60-command-line: ok'
 exit 0
