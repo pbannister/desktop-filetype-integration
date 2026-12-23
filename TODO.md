@@ -2,6 +2,18 @@
 
 ## Open
 
+* [ ] keep symlink targets when writing text atomically:
+    * [ ] resolve a symlinked destination to its real path before the temporary file and rename, so the link survives;
+    * [ ] test that a symlinked destination stays a link and its target receives the new text in the text unit test.
+
+* [ ] flush atomic writes to disk before renaming them:
+    * [ ] call `fsync` on the temporary file before `rename` in `write_text_atomic`;
+    * [ ] no regression test applies: the durability effect is not observable without a crash, so the existing text unit test covers the content path.
+
+* [ ] report the exec failure when `run_command` cannot start a program:
+    * [ ] report `cannot execute <program>: <strerror>` in `s_error` through a close-on-exec pipe, as `spawn_detached` does;
+    * [ ] test the missing-program error text in the process unit test.
+
 ## Recently Completed
 
 * [x] reject `--mime` combined with FILE in `apps` (2026-12-22):
