@@ -1878,6 +1878,7 @@ int run_cli(int i_argc, char **p_argv) {
             return command_handler(o_rest);
         }
         if ("catalog" == s_command) {
+            const command_options_o &o_enrich_options = COMMAND_OPTIONS.at("catalog-enrich");
             std::size_t u_enrich = std::string::npos;
             for (std::size_t u_index = 0; u_index < o_rest.size(); ++u_index) {
                 const std::string &s_argument = o_rest[u_index];
@@ -1885,6 +1886,10 @@ int run_cli(int i_argc, char **p_argv) {
                     break;
                 }
                 if (util::starts_with(s_argument, "--")) {
+                    if (std::string::npos == s_argument.find('=') &&
+                        0 < o_enrich_options.o_values.count(s_argument)) {
+                        ++u_index;
+                    }
                     continue;
                 }
                 if ("enrich" == s_argument) {

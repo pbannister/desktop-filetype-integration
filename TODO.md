@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] skip value-taking options when dispatching `catalog enrich`:
-    * [ ] advance past the value token of `catalog-enrich` value options before looking for the `enrich` positional argument;
-    * [ ] test `filetype catalog --source debian enrich` in the command-line test.
-
 * [ ] emit JSON output from `version --json`:
     * [ ] output a schema-wrapped JSON object with `program`, `version`, `build_counter`, and `line` when `--json` is passed to `version`;
     * [ ] test `filetype version --json` and `filetype --json version` in the command-line test.
@@ -19,6 +15,10 @@
     * [ ] test `filetype identify -` reports the missing `-` path instead of a usage error in the command-line test.
 
 ## Recently Completed
+
+* [x] skip value-taking options when dispatching `catalog enrich` (2026-12-23):
+    * [x] advance past the value token of `catalog-enrich` value options before looking for the `enrich` positional argument;
+    * [x] test `filetype catalog --source debian enrich` in the command-line test.
 
 * [x] prepend global `--json` before subcommand arguments (2026-12-23):
     * [x] insert global `--json` at the front of `o_rest` so it is not placed after `--` and treated as a filename;

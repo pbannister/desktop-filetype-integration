@@ -321,6 +321,12 @@ jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
 jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
     "$DIRECTORY_TEST/enrich-alias-option.json" >/dev/null \
     || fail 'the catalog enrich alias with a leading option is wrong'
+"$FILETYPE" catalog --source debian enrich --catalog "$DIRECTORY_TEST/empty-catalog.json" \
+    --dry-run --json > "$DIRECTORY_TEST/enrich-alias-value-option.json" \
+    || fail 'catalog --source debian enrich alias failed'
+jq -e '.candidates == 0 and .found == 0 and .dry_run == true' \
+    "$DIRECTORY_TEST/enrich-alias-value-option.json" >/dev/null \
+    || fail 'the catalog enrich alias with a leading value option is wrong'
 set +e
 usage_output=$("$FILETYPE" 2>&1)
 usage_status=$?
