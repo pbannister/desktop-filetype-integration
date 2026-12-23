@@ -2,11 +2,6 @@
 
 ## Open
 
-* [ ] let `run_command` time out a child that does not finish:
-    * [ ] accept an optional timeout in seconds; kill an expired child with SIGKILL, set `b_timed_out`, and report status 124;
-    * [ ] apply a timeout to the `file`, `gio mime`, and `update-desktop-database` calls;
-    * [ ] test a sleeping child with a one-second timeout in the process unit test.
-
 * [ ] build the child environment before fork in `run_command`:
     * [ ] merge the extra environment in the parent, resolve a bare program name through the merged `PATH`, and pass the environment to `execve`, so the child calls no `setenv`;
     * [ ] test an extra environment variable and an extra `PATH` entry reaching a bare program in the process unit test.
@@ -16,6 +11,11 @@
     * [ ] test that a dangling symlink gets a regular file at its target path in the text unit test.
 
 ## Recently Completed
+
+* [x] let `run_command` time out a child that does not finish (2026-12-23):
+    * [x] accept an optional timeout in seconds; kill an expired child with SIGKILL, set `b_timed_out`, and report status 124;
+    * [x] apply a timeout to the `file`, `gio mime`, and `update-desktop-database` calls;
+    * [x] test a sleeping child with a one-second timeout in the process unit test.
 
 * [x] cap the output that `run_command` captures (2026-12-23):
     * [x] discard captured output past `util::command_output_limit_bytes` while still draining the pipes, and set `b_output_truncated`;

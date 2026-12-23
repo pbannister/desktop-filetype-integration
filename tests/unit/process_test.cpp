@@ -66,6 +66,12 @@ int main() {
     EXPECT_TRUE(o_large.b_output_truncated);
     EXPECT_EQ(std::string("tail"), o_large.s_error);
     EXPECT_FALSE(o_output.b_output_truncated);
+    const util::command_result_o o_timed_out =
+        util::run_command({"/bin/sh", "-c", "exec sleep 5"}, {}, 1);
+    EXPECT_TRUE(o_timed_out.b_started);
+    EXPECT_TRUE(o_timed_out.b_timed_out);
+    EXPECT_EQ(124, o_timed_out.i_status);
+    EXPECT_FALSE(o_output.b_timed_out);
     // A child must not consume the caller's standard input.
     int i_stdin_pipe[2];
     EXPECT_EQ(0, ::pipe(i_stdin_pipe));

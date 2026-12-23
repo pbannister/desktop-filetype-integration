@@ -378,7 +378,7 @@ bool update_desktop_database(const std::string &s_directory) {
     if (!util::path_is_dir(s_target)) {
         return false;
     }
-    const util::command_result_o o_result = util::run_command({s_program, s_target});
+    const util::command_result_o o_result = util::run_command({s_program, s_target}, {}, 60);
     return o_result.b_started && 0 == o_result.i_status;
 }
 

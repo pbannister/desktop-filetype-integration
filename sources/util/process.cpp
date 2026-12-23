@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <chrono>
+#include <csignal>
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <sys/select.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -78,7 +81,8 @@ std::string executable_path() {
 }
 
 command_result_o run_command(const std::vector<std::string> &o_arguments,
-                             const std::map<std::string, std::string> &o_extra_environment) {
+                             const std::map<std::string, std::string> &o_extra_environment,
+                             int i_timeout_seconds) {
     command_result_o o_result;
     if (o_arguments.empty()) {
         o_result.s_error = "no program was named";
@@ -192,6 +196,8 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
     bool b_out_open = true;
     bool b_err_open = true;
     std::array<char, 4096> o_buffer{};
+    const auto o_deadline = std::chrono::steady_clock::now() +
+                            std::chrono::seconds(std::max(0, i_timeout_seconds));
     while (b_out_open || b_err_open) {
         fd_set o_read_set;
         FD_ZERO(&o_read_set);
@@ -204,7 +210,23 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
             FD_SET(o_err_pipe[0], &o_read_set);
             i_max = std::max(i_max, o_err_pipe[0]);
         }
-        const int i_ready = ::select(i_max + 1, &o_read_set, nullptr, nullptr, nullptr);
+        struct timeval o_wait = {0, 0};
+        struct timeval *p_wait = nullptr;
+        if (0 < i_timeout_seconds) {
+            auto o_left = std::chrono::duration_cast<std::chrono::microseconds>(
+                o_deadline - std::chrono::steady_clock::now());
+            if (0 > o_left.count()) {
+                o_left = std::chrono::microseconds(0);
+            }
+            o_wait.tv_sec = static_cast<time_t>(o_left.count() / 1000000);
+            o_wait.tv_usec = static_cast<suseconds_t>(o_left.count() % 1000000);
+            p_wait = &o_wait;
+        }
+        const int i_ready = ::select(i_max + 1, &o_read_set, nullptr, nullptr, p_wait);
+        if (0 == i_ready) {
+            o_result.b_timed_out = true;
+            break;
+        }
         if (0 > i_ready) {
             if (EINTR == errno) {
                 continue;
@@ -230,6 +252,9 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
             }
         }
     }
+    if (o_result.b_timed_out) {
+        ::kill(i_child, SIGKILL);
+    }
     ::close(o_out_pipe[0]);
     ::close(o_err_pipe[0]);
     int i_wait_status = 0;
@@ -239,7 +264,9 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
         }
     }
     o_result.b_started = true;
-    if (WIFEXITED(i_wait_status)) {
+    if (o_result.b_timed_out) {
+        o_result.i_status = 124;
+    } else if (WIFEXITED(i_wait_status)) {
         o_result.i_status = WEXITSTATUS(i_wait_status);
     } else if (WIFSIGNALED(i_wait_status)) {
         o_result.i_status = 128 + WTERMSIG(i_wait_status);

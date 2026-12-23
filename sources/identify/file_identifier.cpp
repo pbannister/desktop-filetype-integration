@@ -80,7 +80,7 @@ std::string run_file_tool(const std::vector<std::string> &o_arguments,
     o_command.insert(o_command.end(), o_arguments.begin(), o_arguments.end());
     std::map<std::string, std::string> o_environment;
     o_environment["LC_ALL"] = "C";
-    const util::command_result_o o_result = util::run_command(o_command, o_environment);
+    const util::command_result_o o_result = util::run_command(o_command, o_environment, 30);
     if (!o_result.b_started) {
         s_error = o_result.s_error;
         return "";

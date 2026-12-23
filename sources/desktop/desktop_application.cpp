@@ -937,7 +937,7 @@ std::string gio_default_for_mime(const std::string &s_mime) {
         return "";
     }
     const util::command_result_o o_result =
-        util::run_command({s_program, "mime", mime::normalize_mime(s_mime)});
+        util::run_command({s_program, "mime", mime::normalize_mime(s_mime)}, {}, 10);
     if (!o_result.b_started || 0 != o_result.i_status) {
         return "";
     }
