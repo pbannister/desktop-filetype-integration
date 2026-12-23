@@ -355,7 +355,7 @@ bool write_text_atomic(const std::string &s_requested_path, const std::string &s
         }
         u_written += static_cast<std::size_t>(i_count);
     }
-    bool b_ok = 0 == ::fchmod(i_fd, u_open_mode);
+    bool b_ok = 0 == ::fsync(i_fd) && 0 == ::fchmod(i_fd, u_open_mode);
     if (0 != ::close(i_fd)) {
         b_ok = false;
     }

@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] flush atomic writes to disk before renaming them:
-    * [ ] call `fsync` on the temporary file before `rename` in `write_text_atomic`;
-    * [ ] no regression test applies: the durability effect is not observable without a crash, so the existing text unit test covers the content path.
-
 * [ ] report the exec failure when `run_command` cannot start a program:
     * [ ] report `cannot execute <program>: <strerror>` in `s_error` through a close-on-exec pipe, as `spawn_detached` does;
     * [ ] test the missing-program error text in the process unit test.
 
 ## Recently Completed
+
+* [x] flush atomic writes to disk before renaming them (2026-12-23):
+    * [x] call `fsync` on the temporary file before `rename` in `write_text_atomic`;
+    * [x] no regression test applies: the durability effect is not observable without a crash, so the existing text unit test covers the content path.
 
 * [x] keep symlink targets when writing text atomically (2026-12-23):
     * [x] resolve a symlinked destination to its real path before the temporary file and rename, so the link survives;
