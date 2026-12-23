@@ -778,6 +778,7 @@ void run_install_worker(
     bool b_spawn_error = false;
     int i_status = 0;
     bool b_failed = false;
+    bool b_pkexec_failed = false;
     for (std::size_t u_step = 0; u_step < o_step_attempts.size() && !b_failed; ++u_step) {
         std::vector<std::vector<std::string>> o_attempts;
         for (const std::vector<std::string> &o_alternative : o_step_attempts[u_step]) {
@@ -793,6 +794,9 @@ void run_install_worker(
         bool b_step_ok = false;
         for (std::size_t u_attempt = 0; u_attempt < o_attempts.size(); ++u_attempt) {
             const std::vector<std::string> &o_arguments = o_attempts[u_attempt];
+            if (b_pkexec_failed && !o_arguments.empty() && "pkexec" == o_arguments[0]) {
+                continue;
+            }
             {
                 auto *p_update = new output_update_o();
                 p_update->p_buffer = p_dialog->p_buffer;
@@ -826,6 +830,9 @@ void run_install_worker(
                 }
                 b_spawn_error = true;
                 i_status = -1;
+                if (!o_arguments.empty() && "pkexec" == o_arguments[0]) {
+                    b_pkexec_failed = true;
+                }
                 continue;
             }
             GOutputStream *p_stdin = g_subprocess_get_stdin_pipe(p_process);
@@ -858,6 +865,9 @@ void run_install_worker(
             if (s_error.empty() && 0 == i_status) {
                 b_step_ok = true;
                 break;
+            }
+            if (!o_arguments.empty() && "pkexec" == o_arguments[0]) {
+                b_pkexec_failed = true;
             }
         }
         if (!b_step_ok) {

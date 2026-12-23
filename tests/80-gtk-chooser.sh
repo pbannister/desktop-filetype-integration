@@ -177,6 +177,8 @@ printf '%s' "$output" | grep -q 'chooser install failure ok' \
     || fail 'the provider install path did not create the desktop entry'
 grep -qx 'pkexec' "$FILE_PROVIDER_LOG" \
     || fail 'pkexec was not tried before the fallback'
+[ "$(grep -c '^pkexec$' "$FILE_PROVIDER_LOG")" -eq 1 ] \
+    || fail 'pkexec was retried after its first failure'
 grep -qx 'sudo' "$FILE_PROVIDER_LOG" \
     || fail 'sudo was not tried as the pkexec fallback'
 grep -qx 'apt-get' "$FILE_PROVIDER_LOG" \
