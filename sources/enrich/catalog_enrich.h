@@ -9,7 +9,7 @@ namespace filetype::enrich {
 std::string extract_debian_homepage(const std::string &s_html);
 std::string extract_flathub_homepage(const std::string &s_html);
 struct enrich_options_c {
-    int i_workers = 8;
+    int i_workers = 16;
     bool b_dry_run = false;
     std::string s_state_path;
     long long i_limit = 50;

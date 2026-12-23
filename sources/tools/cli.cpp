@@ -1500,9 +1500,14 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: --catalog requires a path\n";
         return EXIT_USAGE;
     }
-    long long i_workers = 8;
+    constexpr long long i_workers_maximum = 256;
+    long long i_workers = 16;
     bool b_workers_present = false;
-    if (!parse_int_option(o_arguments, "--workers", i_workers, b_workers_present)) {
+    bool b_workers_given = false;
+    const std::string s_workers = option_value(o_arguments, "--workers", b_workers_given);
+    if (b_workers_given && "full" == s_workers) {
+        i_workers = i_workers_maximum;
+    } else if (!parse_int_option(o_arguments, "--workers", i_workers, b_workers_present)) {
         std::cerr << "filetype catalog-enrich: invalid --workers\n";
         return EXIT_USAGE;
     }
@@ -1510,8 +1515,8 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype catalog-enrich: --workers must be a positive integer\n";
         return EXIT_USAGE;
     }
-    if (i_workers > std::numeric_limits<int>::max()) {
-        std::cerr << "filetype catalog-enrich: --workers is too large\n";
+    if (i_workers > i_workers_maximum) {
+        std::cerr << "filetype catalog-enrich: --workers must be at most 256, or full\n";
         return EXIT_USAGE;
     }
     long long i_limit = 50;

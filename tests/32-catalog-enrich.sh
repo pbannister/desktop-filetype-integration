@@ -92,7 +92,7 @@ if grep -q 'example.org' "$FILE_CATALOG"; then
     fail 'a dry run modified the catalog'
 fi
 
-for worker_count in 0 -1 2147483648 999999999999; do
+for worker_count in 0 -1 257 2147483648 999999999999; do
     set +e
     "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" --workers "$worker_count" \
         --dry-run >/dev/null 2>&1
@@ -293,7 +293,16 @@ jq -e '.found == 0 and (.failed | length) == 6' "$DIRECTORY_TEST/report-large.js
 
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
+rm -rf "$DIRECTORY_FAKE_STATE"
+mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
+PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
+    --workers full --dry-run --json --state "$DIRECTORY_TEST/full-state.json" \
+    > "$DIRECTORY_TEST/report-full.json" || fail 'catalog-enrich with --workers full failed'
+maximum=$(cat "$DIRECTORY_FAKE_STATE/max")
+[ "$maximum" -eq 6 ] || fail "--workers full ran $maximum requests at once, expected 6"
 chmod 600 "$FILE_CATALOG"
+rm -rf "$DIRECTORY_FAKE_STATE"
+mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
     --workers 6 --json > "$DIRECTORY_TEST/report-write.json" \
     || fail 'catalog-enrich write failed'

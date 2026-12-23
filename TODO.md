@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] allow full concurrency for enrichment with `--workers`:
-    * [ ] default to 16 concurrent requests, accept `--workers full` for one request per selected entry, and cap a numeric value at 256;
-    * [ ] test in the catalog-enrich test that `--workers full` reaches six concurrent requests for six candidates and that `--workers 257` is a usage error.
-
 * [ ] report interim status during enrichment runs:
     * [ ] extend the per-fetch progress line with the found count, the failed count, and elapsed seconds, and print a line when each batch is written or recorded;
     * [ ] test in the catalog-enrich test that the progress lines carry the found count and that the final line reads `checked 6 of 6`.
@@ -15,6 +11,10 @@
     * [ ] no test applies: the documentation has no executable behavior, and the option behavior is covered by the items above.
 
 ## Recently Completed
+
+* [x] allow full concurrency for enrichment with `--workers` (2026-12-23):
+    * [x] default to 16 concurrent requests, accept `--workers full` for one request per entry in each batch of 25, and cap a numeric value at 256;
+    * [x] test in the catalog-enrich test that `--workers full` reaches six concurrent requests for six candidates and that `--workers 257` is a usage error.
 
 * [x] select entries by the age of their last check with `--older-than` (2026-12-23):
     * [x] select entries never checked or checked more than a day, week (default), or month ago with `--older-than day|week|month`, and every eligible entry with `--older-than any`;
