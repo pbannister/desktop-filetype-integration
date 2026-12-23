@@ -117,6 +117,8 @@ output=$(PATH="$DIRECTORY_SELF_BIN:$PATH" FILETYPE_SELF_TEST_INSTALL=1 \
     || fail "the chooser install worker test failed: $output"
 printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the chooser install worker did not finish correctly: $output"
+printf '%s' "$output" | grep -q 'chooser install failure ok' \
+    || fail "the chooser install failure path did not report correctly: $output"
 
 # A missing flatpak is provisioned by a fake package manager before the
 # remote-add and install steps run. The fake pkexec fails, so the worker
@@ -167,6 +169,8 @@ output=$(xvfb-run -a env GDK_BACKEND=x11 FILETYPE_SELF_TEST_INSTALL=1 \
     || fail "the chooser provider install test failed: $output"
 printf '%s' "$output" | grep -q 'chooser install worker ok' \
     || fail "the provider install worker did not finish correctly: $output"
+printf '%s' "$output" | grep -q 'chooser install failure ok' \
+    || fail "the provider install failure path did not report correctly: $output"
 [ -x "$DIRECTORY_PROVIDER_FLATPAK/flatpak" ] \
     || fail 'the fake package manager did not install flatpak'
 [ -f "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" ] \

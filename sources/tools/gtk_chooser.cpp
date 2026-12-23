@@ -1736,12 +1736,61 @@ bool self_test_install_worker(const std::shared_ptr<chooser_state_o> &p_state) {
     return b_ok;
 }
 
+bool self_test_install_failure(const std::shared_ptr<chooser_state_o> &p_state) {
+    if (nullptr == p_state || nullptr == p_state->p_installed ||
+        nullptr == p_state->p_window) {
+        return false;
+    }
+    const std::vector<std::vector<std::vector<std::string>>> o_attempts = {
+        {{"/bin/sh", "-c", "printf 'install failed\\n'; exit 3"}}};
+    auto p_dialog = std::make_shared<install_dialog_o>();
+    p_dialog->p_state = p_state;
+    p_dialog->o_index = p_state->o_index;
+    p_dialog->o_identification = p_state->o_identification;
+    p_dialog->b_has_identification = true;
+    p_dialog->o_application.s_identifier = "md.example.SelfTestFailure";
+    p_dialog->o_application.s_name = "Self Test Failure";
+    p_dialog->p_installed_before = std::make_unique<desktop::application_index_c>(
+        p_state->p_installed->types(), p_state->p_installed->entries(),
+        p_state->p_installed->defaults(), p_state->p_installed->use_gio());
+    GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
+    p_dialog->p_buffer = p_buffer;
+    output_writer_init(p_dialog->o_output_writer, p_buffer);
+    p_dialog->p_status = GTK_WIDGET(g_object_ref_sink(gtk_label_new("")));
+    p_dialog->p_summary_box =
+        GTK_WIDGET(g_object_ref_sink(gtk_box_new(GTK_ORIENTATION_VERTICAL, 4)));
+    run_install_worker(p_dialog, o_attempts);
+    pump_main_context(30);
+    GtkTextIter o_start;
+    GtkTextIter o_end;
+    gtk_text_buffer_get_bounds(p_buffer, &o_start, &o_end);
+    gchar *p_text = gtk_text_buffer_get_text(p_buffer, &o_start, &o_end, FALSE);
+    const std::string s_text = (nullptr == p_text) ? "" : p_text;
+    g_free(p_text);
+    const char *p_status = gtk_label_get_text(GTK_LABEL(p_dialog->p_status));
+    const std::string s_status = (nullptr == p_status) ? "" : p_status;
+    const bool b_ok =
+        nullptr == p_state->p_focus_row &&
+        std::string::npos != s_text.find("install failed") &&
+        std::string::npos != s_status.find("Finished with exit code 3") &&
+        nullptr != gtk_widget_get_first_child(p_dialog->p_summary_box);
+    g_object_unref(p_dialog->p_status);
+    g_object_unref(p_dialog->p_summary_box);
+    g_object_unref(p_buffer);
+    return b_ok;
+}
+
 gboolean on_self_test_install(gpointer p_data) {
     auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
     if (self_test_install_worker(*p_holder)) {
         std::cerr << "filetype: chooser install worker ok\n";
     } else {
         std::cerr << "filetype: chooser install worker failed\n";
+    }
+    if (self_test_install_failure(*p_holder)) {
+        std::cerr << "filetype: chooser install failure ok\n";
+    } else {
+        std::cerr << "filetype: chooser install failure failed\n";
     }
     return G_SOURCE_REMOVE;
 }
