@@ -302,6 +302,11 @@ void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_pa
 }
 
 void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte) {
+    if (!o_writer.s_pending_utf8.empty() &&
+        !(0x80 <= u_byte && 0xbf >= u_byte)) {
+        o_writer.s_pending_utf8.clear();
+        output_writer_put_char(o_writer, "\xef\xbf\xbd");
+    }
     if (o_writer.b_pending_cr) {
         if ('\n' == u_byte) {
             o_writer.b_pending_cr = false;
@@ -385,27 +390,23 @@ void output_writer_process_byte(output_writer_o &o_writer, unsigned char u_byte)
         return;
     }
     if (!o_writer.s_pending_utf8.empty()) {
-        if (0x80 <= u_byte && 0xbf >= u_byte) {
-            o_writer.s_pending_utf8.push_back(static_cast<char>(u_byte));
-            const unsigned char u_lead =
-                static_cast<unsigned char>(o_writer.s_pending_utf8[0]);
-            const std::size_t u_need =
-                (0xf0 <= u_lead) ? 4 : ((0xe0 <= u_lead) ? 3 : 2);
-            if (o_writer.s_pending_utf8.size() < u_need) {
-                return;
-            }
-            if (g_utf8_validate(o_writer.s_pending_utf8.data(),
-                                static_cast<gssize>(o_writer.s_pending_utf8.size()),
-                                nullptr)) {
-                output_writer_put_char(o_writer, o_writer.s_pending_utf8);
-            } else {
-                output_writer_put_char(o_writer, "\xef\xbf\xbd");
-            }
-            o_writer.s_pending_utf8.clear();
+        o_writer.s_pending_utf8.push_back(static_cast<char>(u_byte));
+        const unsigned char u_lead =
+            static_cast<unsigned char>(o_writer.s_pending_utf8[0]);
+        const std::size_t u_need =
+            (0xf0 <= u_lead) ? 4 : ((0xe0 <= u_lead) ? 3 : 2);
+        if (o_writer.s_pending_utf8.size() < u_need) {
             return;
         }
+        if (g_utf8_validate(o_writer.s_pending_utf8.data(),
+                            static_cast<gssize>(o_writer.s_pending_utf8.size()),
+                            nullptr)) {
+            output_writer_put_char(o_writer, o_writer.s_pending_utf8);
+        } else {
+            output_writer_put_char(o_writer, "\xef\xbf\xbd");
+        }
         o_writer.s_pending_utf8.clear();
-        output_writer_put_char(o_writer, "\xef\xbf\xbd");
+        return;
     }
     if (0x80 > u_byte) {
         output_writer_put_char(o_writer, std::string(1, static_cast<char>(u_byte)));
@@ -545,6 +546,7 @@ bool self_test_output_overwrite() {
            test_writer("hello\b\b\x1b[2KX\n", "", "X\n") &&
            test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
            test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
+           test_writer("bad\xc3", "\nnext\n", "bad\xef\xbf\xbd\nnext\n") &&
            test_writer("one\r", "\ntwo\r\n", "one\ntwo\n") &&
            ([&]() {
                GtkTextBuffer *p_buffer = gtk_text_buffer_new(nullptr);
