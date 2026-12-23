@@ -28,6 +28,16 @@ int main() {
     EXPECT_TRUE(util::write_text_atomic(s_target, ""));
     EXPECT_EQ(std::string(""), util::read_text_file(s_target, b_ok));
     EXPECT_TRUE(b_ok);
+    const std::string s_link_target = s_directory + "/linked-target.txt";
+    const std::string s_link = s_directory + "/link.txt";
+    EXPECT_TRUE(util::write_text_atomic(s_link_target, "old"));
+    EXPECT_EQ(0, ::symlink(s_link_target.c_str(), s_link.c_str()));
+    EXPECT_TRUE(util::write_text_atomic(s_link, "new"));
+    struct stat o_link_status;
+    EXPECT_EQ(0, ::lstat(s_link.c_str(), &o_link_status));
+    EXPECT_TRUE(S_ISLNK(o_link_status.st_mode));
+    EXPECT_EQ(std::string("new"), util::read_text_file(s_link_target, b_ok));
+    EXPECT_TRUE(b_ok);
     const std::string s_mode_target = s_directory + "/mode.txt";
     EXPECT_TRUE(util::write_text_atomic(s_mode_target, "first"));
     EXPECT_EQ(0, ::chmod(s_mode_target.c_str(), 0600));

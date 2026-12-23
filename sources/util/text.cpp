@@ -306,8 +306,19 @@ static void create_parent_directories(const std::string &s_path) {
     }
 }
 
-bool write_text_atomic(const std::string &s_path, const std::string &s_text,
+static std::string resolve_write_destination(const std::string &s_path) {
+    char *p_resolved = ::realpath(s_path.c_str(), nullptr);
+    if (nullptr == p_resolved) {
+        return s_path;
+    }
+    const std::string s_resolved(p_resolved);
+    std::free(p_resolved);
+    return s_resolved;
+}
+
+bool write_text_atomic(const std::string &s_requested_path, const std::string &s_text,
                        unsigned int u_mode) {
+    const std::string s_path = resolve_write_destination(s_requested_path);
     create_parent_directories(s_path);
     std::string s_template =
         dirname(s_path) + "/." + basename(s_path) + ".tmp-XXXXXX";

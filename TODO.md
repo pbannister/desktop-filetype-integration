@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] keep symlink targets when writing text atomically:
-    * [ ] resolve a symlinked destination to its real path before the temporary file and rename, so the link survives;
-    * [ ] test that a symlinked destination stays a link and its target receives the new text in the text unit test.
-
 * [ ] flush atomic writes to disk before renaming them:
     * [ ] call `fsync` on the temporary file before `rename` in `write_text_atomic`;
     * [ ] no regression test applies: the durability effect is not observable without a crash, so the existing text unit test covers the content path.
@@ -15,6 +11,10 @@
     * [ ] test the missing-program error text in the process unit test.
 
 ## Recently Completed
+
+* [x] keep symlink targets when writing text atomically (2026-12-23):
+    * [x] resolve a symlinked destination to its real path before the temporary file and rename, so the link survives;
+    * [x] test that a symlinked destination stays a link and its target receives the new text in the text unit test.
 
 * [x] reject `--mime` combined with FILE in `apps` (2026-12-22):
     * [x] return a usage error when both a MIME type and a file operand are present;
