@@ -1449,8 +1449,21 @@ bool flatpak_remote_in_config(const std::string &s_path, const std::string &s_re
     if (!b_ok) {
         return false;
     }
-    return std::string::npos !=
-           s_text.find("[remote \"" + s_remote + "\"]");
+    const std::string s_section = "[remote \"" + s_remote + "\"]";
+    for (const std::string &s_raw : util::split(s_text, '\n')) {
+        std::string s_line = s_raw;
+        if (!s_line.empty() && '\r' == s_line.back()) {
+            s_line.pop_back();
+        }
+        const std::string s_trimmed = util::trim(s_line);
+        if (s_trimmed.empty() || '#' == s_trimmed[0] || ';' == s_trimmed[0]) {
+            continue;
+        }
+        if (s_section == s_trimmed) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool flatpak_remote_configured(const std::string &s_remote) {

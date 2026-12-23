@@ -150,6 +150,19 @@ int main() {
         EXPECT_EQ(std::string("flatpak, install, --user, -y, flathub, org.example.App"),
                   util::join(o_configured_steps[0], ", "));
     }
+    const std::string s_commented_data_home =
+        filetype_test::make_temp_directory("flatpak-remote-commented");
+    util::write_text_atomic(
+        s_commented_data_home + "/flatpak/repo/config",
+        "# [remote \"flathub\"]\n; [remote \"flathub\"]\n[remote \"other\"]\n");
+    ::setenv("XDG_DATA_HOME", s_commented_data_home.c_str(), 1);
+    const auto o_unconfigured_steps = catalog::install_argv_steps(o_flatpak_command);
+    EXPECT_EQ(2u, o_unconfigured_steps.size());
+    if (2u == o_unconfigured_steps.size()) {
+        EXPECT_EQ(std::string("flatpak, remote-add, --user, --if-not-exists, flathub, "
+                              "https://flathub.org/repo/flathub.flatpakrepo"),
+                  util::join(o_unconfigured_steps[0], ", "));
+    }
     if (s_old_data_home.empty()) {
         ::unsetenv("XDG_DATA_HOME");
     } else {
