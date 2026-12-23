@@ -103,7 +103,8 @@ bool zip_archive_c::load_bytes(const std::string &s_data, std::size_t u_max_memb
     s_data_ = s_data;
     o_entries_.clear();
     s_error.clear();
-    if (!range_ok(s_data_.size(), 0, 4) || SIGNATURE_LOCAL != read_u32(s_data_, 0)) {
+    if (!range_ok(s_data_.size(), 0, 4) ||
+        (SIGNATURE_LOCAL != read_u32(s_data_, 0) && SIGNATURE_END != read_u32(s_data_, 0))) {
         s_error = "not a ZIP archive";
         return false;
     }

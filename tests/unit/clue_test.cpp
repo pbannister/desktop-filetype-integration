@@ -242,6 +242,11 @@ int main() {
     util::zip_archive_c o_zip;
     std::string s_zip_error;
     EXPECT_TRUE(o_zip.load_bytes(s_good_zip, 10, s_zip_error));
+    std::string s_empty_zip("PK\x05\x06", 4);
+    s_empty_zip.append(18, '\0');
+    util::zip_archive_c o_empty_zip;
+    EXPECT_TRUE(o_empty_zip.load_bytes(s_empty_zip, 10, s_zip_error));
+    EXPECT_TRUE(o_empty_zip.entries().empty());
     const auto *p_good_entry = o_zip.find("a.txt");
     EXPECT_TRUE(nullptr != p_good_entry);
     if (nullptr != p_good_entry) {

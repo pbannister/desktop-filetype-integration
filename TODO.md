@@ -2,11 +2,14 @@
 
 ## Open
 
-* [ ] accept valid empty ZIP archives.
 * [ ] reject deflate streams with trailing data.
 * [ ] fall back to gio when opening About links.
 
 ## Recently Completed
+
+* [x] accept valid empty ZIP archives (2026-12-22):
+    * [x] recognize an archive that begins with an end-of-central-directory record;
+    * [x] test an EOCD-only ZIP archive in the clue unit test.
 
 * [x] allow inline dash-prefixed catalog paths (2026-12-22):
     * [x] track whether an option value came from `--option=value` so inline values starting with a dash are accepted;
