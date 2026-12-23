@@ -1,6 +1,6 @@
-# Project Structure
+# Project Rules
 
-Always-loaded context budget: 49152 bytes.
+Always-loaded context budget: 51200 bytes.
 
 ## Project Structure
 
