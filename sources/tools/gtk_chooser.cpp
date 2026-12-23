@@ -277,19 +277,26 @@ void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_pa
     }
     GtkTextIter o_cursor;
     gtk_text_buffer_get_iter_at_mark(o_writer.p_buffer, &o_cursor, o_writer.p_cursor);
+    GtkTextIter o_line_start = o_cursor;
+    gtk_text_iter_set_line_offset(&o_line_start, 0);
+    const int i_line_start_offset = gtk_text_iter_get_offset(&o_line_start);
     if (0 == i_mode) {
         GtkTextIter o_end = o_cursor;
         gtk_text_iter_forward_to_line_end(&o_end);
         gtk_text_buffer_delete(o_writer.p_buffer, &o_cursor, &o_end);
-    } else if (2 == i_mode) {
-        GtkTextIter o_start = o_cursor;
-        gtk_text_iter_set_line_offset(&o_start, 0);
-        GtkTextIter o_end = o_start;
-        gtk_text_iter_forward_to_line_end(&o_end);
-        gtk_text_buffer_delete(o_writer.p_buffer, &o_start, &o_end);
+    } else if (1 == i_mode) {
+        gtk_text_buffer_delete(o_writer.p_buffer, &o_line_start, &o_cursor);
         GtkTextIter o_at_start;
         gtk_text_buffer_get_iter_at_offset(o_writer.p_buffer, &o_at_start,
-                                           gtk_text_iter_get_offset(&o_start));
+                                           i_line_start_offset);
+        gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_at_start);
+    } else if (2 == i_mode) {
+        GtkTextIter o_end = o_line_start;
+        gtk_text_iter_forward_to_line_end(&o_end);
+        gtk_text_buffer_delete(o_writer.p_buffer, &o_line_start, &o_end);
+        GtkTextIter o_at_start;
+        gtk_text_buffer_get_iter_at_offset(o_writer.p_buffer, &o_at_start,
+                                           i_line_start_offset);
         gtk_text_buffer_move_mark(o_writer.p_buffer, o_writer.p_cursor, &o_at_start);
     }
 }
@@ -530,9 +537,12 @@ bool self_test_output_overwrite() {
            test_writer("abcdef\rXY\n", "", "XYcdef\n") &&
            test_writer("abc\bX\n", "", "abX\n") &&
            test_writer("\x1b[31mred\x1b[0m\n", "", "red\n") &&
+           test_writer("\x1b[3", "1mred\x1b[0m\n", "red\n") &&
            test_writer("hello\r\x1b[K", "", "") &&
            test_writer("hello\r\x1b[Khi\n", "", "hi\n") &&
            test_writer("hello\r\x1b[Kworld\n", "", "world\n") &&
+           test_writer("hello\b\b\x1b[1K\n", "", "lo\n") &&
+           test_writer("hello\b\b\x1b[2KX\n", "", "X\n") &&
            test_writer("one\r\ntwo\r\n", "", "one\ntwo\n") &&
            test_writer("caf\xc3", "\xa9\n", "caf\xc3\xa9\n") &&
            test_writer("one\r", "\ntwo\r\n", "one\ntwo\n") &&
