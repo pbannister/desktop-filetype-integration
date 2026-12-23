@@ -13,6 +13,7 @@
 #include <poll.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <thread>
 #include <unistd.h>
 
 namespace filetype::util {
@@ -275,14 +276,30 @@ command_result_o run_command(const std::vector<std::string> &o_arguments,
             }
         }
     }
-    if (o_result.b_timed_out) {
-        ::kill(i_child, SIGKILL);
-    }
     ::close(o_out_pipe[0]);
     ::close(o_err_pipe[0]);
     int i_wait_status = 0;
-    while (0 > ::waitpid(i_child, &i_wait_status, 0)) {
-        if (EINTR != errno) {
+    pid_t i_waited = 0;
+    std::chrono::microseconds o_pause(100);
+    // A child can close its output and keep running, so the deadline still applies.
+    while (0 < i_timeout_seconds && !o_result.b_timed_out) {
+        i_waited = ::waitpid(i_child, &i_wait_status, WNOHANG);
+        if (0 < i_waited || (0 > i_waited && EINTR != errno)) {
+            break;
+        }
+        if (o_deadline <= std::chrono::steady_clock::now()) {
+            o_result.b_timed_out = true;
+            break;
+        }
+        std::this_thread::sleep_for(o_pause);
+        o_pause = std::min(2 * o_pause, std::chrono::microseconds(10000));
+    }
+    if (o_result.b_timed_out) {
+        ::kill(i_child, SIGKILL);
+    }
+    while (0 >= i_waited) {
+        i_waited = ::waitpid(i_child, &i_wait_status, 0);
+        if (0 > i_waited && EINTR != errno) {
             return o_result;
         }
     }

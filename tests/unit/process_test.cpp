@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
+#include <chrono>
 #include <cstdlib>
 #include <fcntl.h>
 #include <string>
@@ -79,6 +80,16 @@ int main() {
     EXPECT_TRUE(o_timed_out.b_timed_out);
     EXPECT_EQ(124, o_timed_out.i_status);
     EXPECT_FALSE(o_output.b_timed_out);
+    const auto o_closed_started = std::chrono::steady_clock::now();
+    const util::command_result_o o_closed = util::run_command(
+        {"/bin/sh", "-c", "exec >/dev/null 2>&1; exec sleep 5"}, {}, 1);
+    EXPECT_TRUE(o_closed.b_timed_out);
+    EXPECT_EQ(124, o_closed.i_status);
+    EXPECT_TRUE(std::chrono::steady_clock::now() - o_closed_started < std::chrono::seconds(4));
+    const util::command_result_o o_closed_exit = util::run_command(
+        {"/bin/sh", "-c", "exec >/dev/null 2>&1; sleep 0.2; exit 3"}, {}, 5);
+    EXPECT_FALSE(o_closed_exit.b_timed_out);
+    EXPECT_EQ(3, o_closed_exit.i_status);
     const util::command_result_o o_marker = util::run_command(
         {"/bin/sh", "-c", "printf %s \"$FILETYPE_TEST_MARKER\""}, {{"FILETYPE_TEST_MARKER", "marked"}});
     EXPECT_TRUE(o_marker.b_started);

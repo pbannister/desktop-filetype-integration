@@ -10,10 +10,6 @@
     * [ ] match `\"homepage\":\"…\"` and `\/` in embedded page data, decode XML entities in links, and drop a homepage the catalog would reject;
     * [ ] test escaped, slash-escaped, entity-encoded, and hostless homepages in the About links unit test.
 
-* [ ] apply the `run_command` timeout after a child closes its output:
-    * [ ] keep the deadline while waiting for the child to exit, and kill it when the deadline passes;
-    * [ ] test a sleeping child with closed output and a one-second timeout in the process unit test.
-
 * [ ] pass absolute file paths to launched applications:
     * [ ] resolve the path in `launch_application` and `open_as_text`, so a file name starting with a dash is not read as an option;
     * [ ] test a dash-prefixed relative file in the command-line test and the text fallback in the desktop integration unit test.
@@ -23,6 +19,10 @@
     * [ ] no test applies: the target only calls the build, which the suite covers.
 
 ## Recently Completed
+
+* [x] apply the `run_command` timeout after a child closes its output (2026-12-23):
+    * [x] keep the deadline while waiting for the child to exit, and kill it when the deadline passes;
+    * [x] test a sleeping child with closed output and a one-second timeout in the process unit test.
 
 * [x] let `run_command` work with descriptors above `FD_SETSIZE` (2026-12-23):
     * [x] wait with `poll` instead of `select`;
