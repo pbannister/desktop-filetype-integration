@@ -118,6 +118,14 @@ set -e
     || fail "--catalog without a value exited $status_catalog_missing, expected 2"
 [ "$status_catalog_empty" -eq 2 ] \
     || fail "empty --catalog exited $status_catalog_empty, expected 2"
+printf '%s\n' '{"schema":1,"applications":[]}' > "$DIRECTORY_TEST/-dash-catalog.json"
+if ! (cd "$DIRECTORY_TEST" && "$FILETYPE" catalog-enrich --catalog=-dash-catalog.json \
+        --dry-run --json > "$DIRECTORY_TEST/dash-catalog.json"); then
+    fail 'an inline dash-prefixed catalog path was rejected'
+fi
+jq -e '.candidates == 0 and .dry_run == true' \
+    "$DIRECTORY_TEST/dash-catalog.json" >/dev/null \
+    || fail 'the inline dash-prefixed catalog report is wrong'
 
 rm -rf "$DIRECTORY_FAKE_STATE"
 mkdir -p "$DIRECTORY_FAKE_STATE/active" "$DIRECTORY_FAKE_STATE/requests"

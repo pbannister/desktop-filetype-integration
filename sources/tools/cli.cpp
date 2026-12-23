@@ -205,8 +205,12 @@ bool parse_flag(const std::vector<std::string> &o_arguments, const std::string &
 }
 
 std::string option_value(const std::vector<std::string> &o_arguments,
-                         const std::string &s_option, bool &b_present) {
+                         const std::string &s_option, bool &b_present,
+                         bool *p_inline = nullptr) {
     b_present = false;
+    if (nullptr != p_inline) {
+        *p_inline = false;
+    }
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
         if ("--" == s_argument) {
@@ -222,6 +226,9 @@ std::string option_value(const std::vector<std::string> &o_arguments,
         }
         if (util::starts_with(s_argument, s_option + "=")) {
             b_present = true;
+            if (nullptr != p_inline) {
+                *p_inline = true;
+            }
             return s_argument.substr(s_option.size() + 1);
         }
     }
@@ -1478,8 +1485,11 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         s_source_name = s_source;
     }
     bool b_catalog_present = false;
-    std::string s_catalog = option_value(o_arguments, "--catalog", b_catalog_present);
-    if (b_catalog_present && (s_catalog.empty() || util::starts_with(s_catalog, "-"))) {
+    bool b_catalog_inline = false;
+    std::string s_catalog =
+        option_value(o_arguments, "--catalog", b_catalog_present, &b_catalog_inline);
+    if (b_catalog_present &&
+        (s_catalog.empty() || (!b_catalog_inline && util::starts_with(s_catalog, "-")))) {
         std::cerr << "filetype catalog-enrich: --catalog requires a path\n";
         return EXIT_USAGE;
     }

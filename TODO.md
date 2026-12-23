@@ -2,12 +2,15 @@
 
 ## Open
 
-* [ ] allow inline dash-prefixed catalog paths.
 * [ ] accept valid empty ZIP archives.
 * [ ] reject deflate streams with trailing data.
 * [ ] fall back to gio when opening About links.
 
 ## Recently Completed
+
+* [x] allow inline dash-prefixed catalog paths (2026-12-22):
+    * [x] track whether an option value came from `--option=value` so inline values starting with a dash are accepted;
+    * [x] test `--catalog=-dash-catalog.json` in the catalog-enrich test.
 
 * [x] let an empty Default Applications entry clear lower-priority defaults (2026-12-22):
     * [x] record an explicit empty default in the merged map so later mimeapps files cannot fill it;
