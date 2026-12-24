@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] pass the desktop entry path for `%k` in an `Exec` line.
+
 ## Recently Completed
+
+* [x] keep desktop entries without an `Exec` command unavailable (2026-12-23):
+    * [x] require a launch command even when `TryExec` succeeds;
+    * [x] test an entry with `TryExec=/bin/true` and no `Exec` key.
 
 * [x] keep JSON number formatting independent of the locale (2026-12-23):
     * [x] use the classic locale for JSON output and reuse it when converting a numeric member to text;

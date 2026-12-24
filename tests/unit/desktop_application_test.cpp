@@ -443,10 +443,14 @@ int main() {
     const std::string s_noexec_xdg = s_base + "/noexec-xdg";
     write_desktop(s_noexec_xdg, "test-noexec.desktop",
                   "[Desktop Entry]\nType=Application\nName=No Exec\nMimeType=text/plain;\n");
+    write_desktop(s_noexec_xdg, "test-try-only.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Try Only\nTryExec=/bin/true\n");
     const auto o_noexec =
         desktop::discover_desktop_entries({s_noexec_xdg}, s_base + "/noexec-home");
     EXPECT_TRUE(o_noexec.count("test-noexec.desktop") > 0 &&
                 !o_noexec.at("test-noexec.desktop").b_executable_available);
+    EXPECT_TRUE(0 < o_noexec.count("test-try-only.desktop") &&
+                !o_noexec.at("test-try-only.desktop").b_executable_available);
 
     // An executable directory path is not a usable desktop entry program.
     const std::string s_dir_exec_xdg = s_base + "/dir-exec-xdg";
