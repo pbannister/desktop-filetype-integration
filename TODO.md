@@ -2,6 +2,18 @@
 
 ## Open
 
+* [ ] reject extra positional arguments to `apps`, `open`, `choose`, and `handle`:
+    * [ ] report the first extra argument and show how to pass one FILE, before opening or launching anything;
+    * [ ] test each command with two files, including a second file after `--`, in the command-line test.
+
+* [ ] reject stray positional arguments to `doctor`, `version`, and `catalog-export`:
+    * [ ] name the stray argument and show the command's valid form, as `types` and `about-history` already do;
+    * [ ] test a stray argument for each command, including one after `--`, in the command-line test.
+
+* [ ] give the missing-argument errors for `choose`, `handle`, `catalog search`, and `catalog show` a fix:
+    * [ ] add an example command to each `a FILE is required`, `a QUERY is required`, and `an ID is required` message;
+    * [ ] test each message names its fix in the command-line test.
+
 ## Recently Completed
 
 * [x] report extra arguments to `catalog stats`, `validate`, `show`, and `search` (2026-12-23):
