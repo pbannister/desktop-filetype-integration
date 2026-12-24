@@ -700,5 +700,76 @@ int main() {
         const auto o_failed = catalog::install_change_summary(o_candidate, &o_png.first, o_before, o_before, 7);
         EXPECT_CONTAINS(util::join(o_failed, "\n"), "exited with code 7");
     }
+    // Intent matrix: for each category, a fitting tool outranks a non-fitting
+    // tool for the same MIME type, and a focused tool outranks a general one.
+    const auto o_intent_catalog = parse_catalog(R"({"schema": 1, "applications": [
+        {"id":"intent.viewer","name":"Intent Viewer","purpose":"Views images.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
+         "handles":{"mime":["image/png"]},"install":{"apt":"intent-viewer"}},
+        {"id":"intent.converter","name":"Intent Converter","purpose":"Converts images.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["convert"],
+         "handles":{"mime":["image/png"]},"install":{"apt":"intent-converter"}},
+        {"id":"intent.editor","name":"Intent Editor","purpose":"Edits source code.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["edit","view"],
+         "handles":{"mime":["text/x-python"]},"install":{"apt":"intent-editor"}},
+        {"id":"intent.runner","name":"Intent Runner","purpose":"Runs Python scripts.","kind":"cli",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["run"],
+         "handles":{"mime":["text/x-python"]},"install":{"apt":"intent-runner"}},
+        {"id":"intent.extractor","name":"Intent Extractor","purpose":"Extracts archive contents.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["extract"],
+         "handles":{"mime":["application/zip"]},"install":{"apt":"intent-extractor"}},
+        {"id":"intent.inspector","name":"Intent Inspector","purpose":"Inspects archive contents.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["inspect"],
+         "handles":{"mime":["application/zip"]},"install":{"apt":"intent-inspector"}},
+        {"id":"intent.focused","name":"Intent Focused","purpose":"Views example files.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","scope":"focused",
+         "roles":["view"],"handles":{"mime":["application/x-example"]},
+         "install":{"apt":"intent-focused"}},
+        {"id":"intent.general","name":"Intent General","purpose":"Views example files.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"primary","scope":"general",
+         "roles":["view"],"handles":{"mime":["application/x-example"]},
+         "install":{"apt":"intent-general"}},
+        {"id":"intent.manager","name":"Intent Manager","purpose":"Manages folders.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["manage"],
+         "handles":{"mime":["inode/directory"]},"install":{"apt":"intent-manager"}},
+        {"id":"intent.browser","name":"Intent Browser","purpose":"Views folders.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general","roles":["view"],
+         "handles":{"mime":["inode/directory"]},"install":{"apt":"intent-browser"}},
+        {"id":"intent.perkind","name":"Intent Per Kind","purpose":"Edits documents.","kind":"gui",
+         "maturity":"stable","popularity":50,"usefulness":"general",
+         "usefulness_by_category":{"document":"primary"},
+         "roles":["edit"],"handles":{"mime":["application/pdf"]},"install":{"apt":"intent-perkind"}}
+      ]})");
+    EXPECT_TRUE(o_intent_catalog.validate().empty());
+    auto intent_first = [&](const std::string &s_mime, const std::string &s_category,
+                            const std::string &s_intent) {
+        const auto o_matches = o_intent_catalog.matches(s_mime, "", s_category, nullptr, false,
+                                                         {}, s_intent);
+        return o_matches.empty() ? std::string() : o_matches[0].p_application->s_name;
+    };
+    EXPECT_EQ(std::string("Intent Viewer"), intent_first("image/png", "image", "view"));
+    EXPECT_EQ(std::string("Intent Converter"), intent_first("image/png", "image", "convert"));
+    EXPECT_EQ(std::string("Intent Editor"), intent_first("text/x-python", "code", "edit"));
+    EXPECT_EQ(std::string("Intent Runner"), intent_first("text/x-python", "code", "run"));
+    EXPECT_EQ(std::string("Intent Extractor"), intent_first("application/zip", "archive", "extract"));
+    EXPECT_EQ(std::string("Intent Inspector"), intent_first("application/zip", "archive", "inspect"));
+    EXPECT_EQ(std::string("Intent Manager"), intent_first("inode/directory", "directory", "manage"));
+    EXPECT_EQ(std::string("Intent Focused"),
+              intent_first("application/x-example", "data", ""));
+    const auto p_perkind = o_intent_catalog.get("intent.perkind");
+    EXPECT_TRUE(nullptr != p_perkind && "primary" == p_perkind->usefulness_for("document") &&
+                "general" == p_perkind->usefulness_for("image"));
+    bool b_bad_scope_rejected = false;
+    try {
+        const auto o_bad_scope = parse_catalog(R"({"schema": 1, "applications": [
+            {"id":"bad.scope","name":"Bad Scope","purpose":"Views files.","kind":"gui",
+             "maturity":"stable","popularity":50,"usefulness":"general","scope":"narrow",
+             "roles":["view"],"handles":{"categories":["text"]},"install":{"apt":"x"}}
+          ]})");
+        (void)o_bad_scope;
+    } catch (const catalog::catalog_error_c &) {
+        b_bad_scope_rejected = true;
+    }
+    EXPECT_TRUE(b_bad_scope_rejected);
     return filetype_test::finish("application-catalog-test");
 }

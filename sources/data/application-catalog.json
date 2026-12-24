@@ -102,6 +102,7 @@
       "maturity": "mature",
       "popularity": 85,
       "usefulness": "primary",
+      "scope": "focused",
       "roles": [
         "edit",
         "view"
@@ -152,6 +153,7 @@
       "maturity": "legacy",
       "popularity": 70,
       "usefulness": "general",
+      "scope": "focused",
       "roles": [
         "edit",
         "view"
@@ -203,6 +205,7 @@
       "maturity": "mature",
       "popularity": 70,
       "usefulness": "general",
+      "scope": "focused",
       "roles": [
         "edit",
         "view"
@@ -870,6 +873,11 @@
       "maturity": "stable",
       "popularity": 65,
       "usefulness": "general",
+      "usefulness_by_category": {
+        "document": "primary",
+        "presentation": "primary",
+        "spreadsheet": "primary"
+      },
       "roles": [
         "edit",
         "view"
@@ -1537,6 +1545,7 @@
       "maturity": "stable",
       "popularity": 80,
       "usefulness": "primary",
+      "scope": "focused",
       "handles": {
         "mime": [
           "image/avif",

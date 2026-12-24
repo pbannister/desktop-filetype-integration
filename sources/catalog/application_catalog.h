@@ -26,6 +26,8 @@ struct catalog_application_o {
     std::string s_maturity = "unknown";
     int i_popularity = 0;
     std::string s_usefulness = "general";
+    std::map<std::string, std::string> o_usefulness_by_category;
+    std::string s_scope = "general";
     std::map<std::string, std::vector<std::string>> o_handles;
     std::map<std::string, std::string> o_install;
     std::string s_homepage;
@@ -41,6 +43,7 @@ struct catalog_application_o {
     std::vector<std::string> clue_patterns() const;
     std::string role_label() const;
     bool is_auxiliary_for(const std::string &s_category) const;
+    std::string usefulness_for(const std::string &s_category) const;
     json::value_c to_json() const;
 };
 
@@ -81,7 +84,8 @@ public:
                                          const std::string &s_category = "",
                                          const mime::type_index_c *p_index = nullptr,
                                          bool b_installable_only = false,
-                                         const std::vector<clues::clue_o> &o_clues = {}) const;
+                                         const std::vector<clues::clue_o> &o_clues = {},
+                                         const std::string &s_intent = "") const;
     json::value_c stats_json() const;
     int application_count() const;
     std::vector<std::string> validate() const;
@@ -102,6 +106,7 @@ struct ranked_application_o {
     std::string s_maturity;
     std::optional<int> o_popularity;
     std::string s_usefulness;
+    std::string s_scope = "general";
     bool b_installed = false;
     bool b_usable = false;
     std::map<std::string, std::string> o_install;
@@ -161,6 +166,7 @@ group_available_applications(const std::vector<ranked_application_o> &o_availabl
 recommendation_o recommend(const identify::identification_o &o_identification,
                            const desktop::application_index_c &o_installed,
                            const application_catalog_c &o_catalog,
-                           const mime::type_index_c &o_index);
+                           const mime::type_index_c &o_index,
+                           const std::string &s_intent = "");
 
 }  // namespace filetype::catalog

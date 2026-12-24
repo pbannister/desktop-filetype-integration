@@ -506,6 +506,32 @@ expect_usage_fix() {
     grep -q -- "$expected_fix" "$DIRECTORY_TEST/usage-fix.txt" \
         || fail "$* did not name the fix: $expected_fix"
 }
+"$FILETYPE" identify --apps "$FIXTURES/sample.png" > "$DIRECTORY_TEST/role-output.txt" \
+    || fail 'identify --apps sample.png failed'
+grep -q 'Role' "$DIRECTORY_TEST/role-output.txt" \
+    || fail 'identify output has no Role column'
+grep -q 'Usefulness' "$DIRECTORY_TEST/role-output.txt" \
+    || fail 'identify output has no Usefulness column'
+grep -q 'Why:' "$DIRECTORY_TEST/role-output.txt" \
+    || fail 'identify output has no Why line for a ranked application'
+"$FILETYPE" apps "$FIXTURES/sample.png" > "$DIRECTORY_TEST/apps-role-output.txt" \
+    || fail 'apps sample.png failed'
+grep -q 'Viewer' "$DIRECTORY_TEST/apps-role-output.txt" \
+    || fail 'apps output has no role label'
+grep -q 'Why:' "$DIRECTORY_TEST/apps-role-output.txt" \
+    || fail 'apps output has no Why line for a ranked application'
+expect_usage "$FILETYPE" apps --intent sideways "$FIXTURES/sample.png"
+expect_usage "$FILETYPE" identify --intent sideways "$FIXTURES/sample.png"
+"$FILETYPE" identify --apps --json --intent view "$FIXTURES/sample.png" \
+    > "$DIRECTORY_TEST/intent-view.json" || fail 'identify --intent view failed'
+jq -e '.files[0].applications.available[0].roles | index("view")' \
+    "$DIRECTORY_TEST/intent-view.json" >/dev/null \
+    || fail 'a view intent did not rank a viewer first among available applications'
+"$FILETYPE" identify --apps --json --intent run "$FIXTURES/sample-shell-script" \
+    > "$DIRECTORY_TEST/intent-run.json" || fail 'identify --intent run failed'
+jq -e '.files[0].applications.available[0].roles | index("run")' \
+    "$DIRECTORY_TEST/intent-run.json" >/dev/null \
+    || fail 'a run intent did not rank a runner first among available applications'
 expect_usage_fix 'Pass a file path' "$FILETYPE" identify
 expect_usage_fix 'filetype choose notes.txt' "$FILETYPE" choose
 expect_usage_fix 'filetype handle notes.txt' "$FILETYPE" handle

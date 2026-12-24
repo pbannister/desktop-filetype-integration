@@ -253,6 +253,12 @@ authoritative file; the glossary never states a rule.
 - The per-user record of when each catalog entry was last enrichment-checked and whether the check found a homepage.
 - It lives outside the catalog, so a run that finds nothing leaves the catalog unchanged.
 
+## Intent
+
+- The action the user wants to take with a file, such as viewing, editing, running, converting, inspecting, extracting, or managing it.
+- Ranking with an intent prefers applications whose purpose roles fit that action, for installed and catalog applications alike.
+- Described in `documents/11-application-catalog.md`.
+
 ## Status report
 
 - The local-only summary printed by `filetype catalog-enrich --status`: catalog size and age, homepages present and missing, and check counts by age.

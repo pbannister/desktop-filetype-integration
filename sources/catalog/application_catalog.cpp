@@ -140,6 +140,32 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
     if (USEFULNESS_WEIGHT.count(p_app->s_usefulness) == 0) {
         throw catalog_error_c(s_label + ": unknown usefulness " + p_app->s_usefulness);
     }
+    const json::value_c *p_usefulness_by_category = o_raw.member("usefulness_by_category");
+    if (nullptr != p_usefulness_by_category) {
+        if (!p_usefulness_by_category->is_object()) {
+            throw catalog_error_c(s_label + ": usefulness_by_category must be an object");
+        }
+        for (const auto &o_pair : p_usefulness_by_category->members()) {
+            if (o_pair.first.empty() || !o_pair.second.is_string() ||
+                USEFULNESS_WEIGHT.count(o_pair.second.as_string()) == 0) {
+                throw catalog_error_c(s_label + ": usefulness_by_category must map a category "
+                                              "to a known usefulness value");
+            }
+            p_app->o_usefulness_by_category[o_pair.first] = o_pair.second.as_string();
+        }
+    }
+    p_app->s_scope = o_raw.string_or("scope", "");
+    if (p_app->s_scope.empty()) {
+        const json::value_c *p_handles_scope = o_raw.member("handles");
+        const std::size_t u_categories =
+            (nullptr != p_handles_scope && nullptr != p_handles_scope->member("categories"))
+                ? p_handles_scope->member("categories")->items().size()
+                : 0;
+        p_app->s_scope = 1 >= u_categories ? "focused" : "general";
+    }
+    if ("focused" != p_app->s_scope && "general" != p_app->s_scope) {
+        throw catalog_error_c(s_label + ": scope must be focused or general");
+    }
     const json::value_c *p_popularity = o_raw.member("popularity");
     if (nullptr == p_popularity || !p_popularity->is_number()) {
         throw catalog_error_c(s_label + ": popularity must be an integer from 0 to 100");
@@ -448,7 +474,7 @@ std::vector<std::string> desktop_roles(const desktop::installed_application_o &o
 ranked_application_o installed_application(
     const desktop::installed_application_o &o_application,
     const application_catalog_c &o_catalog, const std::string &s_identification_category,
-    const std::vector<clues::clue_o> &o_clues) {
+    const std::vector<clues::clue_o> &o_clues, const std::string &s_intent = "") {
     const std::shared_ptr<catalog_application_o> p_catalog_entry =
         catalog_entry_for(o_application, o_catalog);
     ranked_application_o o_ranked;
@@ -456,8 +482,9 @@ ranked_application_o installed_application(
         p_catalog_entry ? p_catalog_entry->s_maturity : "unknown";
     const std::optional<int> o_popularity =
         p_catalog_entry ? std::optional<int>(p_catalog_entry->i_popularity) : std::nullopt;
-    const std::string s_usefulness =
-        p_catalog_entry ? p_catalog_entry->s_usefulness : "installed";
+    const std::string s_usefulness = p_catalog_entry
+                                         ? p_catalog_entry->usefulness_for(s_identification_category)
+                                         : "installed";
     const std::string s_purpose =
         (p_catalog_entry && !p_catalog_entry->s_purpose.empty()) ? p_catalog_entry->s_purpose
                                                                 : o_application.purpose();
@@ -488,6 +515,16 @@ ranked_application_o installed_application(
         o_reasons.push_back("Its launcher is present but its program was not found");
     }
     d_score += USEFULNESS_WEIGHT.at(s_usefulness);
+    if (!s_intent.empty()) {
+        const bool b_fits = std::find(o_roles.begin(), o_roles.end(), s_intent) != o_roles.end();
+        if (b_fits) {
+            d_score += 400;
+            o_reasons.push_back("Fits the " + s_intent + " intent");
+        } else {
+            d_score -= 400;
+            o_reasons.push_back("Does not fit the " + s_intent + " intent");
+        }
+    }
     if (p_catalog_entry) {
         for (const std::string &s_pattern : p_catalog_entry->mime_patterns()) {
             if (mime::normalize_mime(s_pattern) == o_application.s_match_mime) {
@@ -525,6 +562,7 @@ ranked_application_o installed_application(
     o_ranked.s_maturity = s_maturity;
     o_ranked.o_popularity = o_popularity;
     o_ranked.s_usefulness = s_usefulness;
+    o_ranked.s_scope = p_catalog_entry ? p_catalog_entry->s_scope : "general";
     o_ranked.b_installed = true;
     o_ranked.b_usable = o_application.b_executable_available;
     if (p_catalog_entry) {
@@ -543,10 +581,11 @@ ranked_application_o installed_application(
 
 ranked_application_o available_application(const catalog_match_o &o_match, bool b_installed,
                                            const std::optional<desktop::installed_application_o>
-                                               &o_desktop) {
+                                               &o_desktop,
+                                           const std::string &s_category = "") {
     const catalog_application_o &o_application = *o_match.p_application;
     double d_score = 100.0 + o_match.i_match_score +
-                     USEFULNESS_WEIGHT.at(o_application.s_usefulness);
+                     USEFULNESS_WEIGHT.at(o_application.usefulness_for(s_category));
     d_score += MATURITY_WEIGHT.at(o_application.s_maturity);
     d_score += o_application.i_popularity * 0.35;
     d_score += KIND_WEIGHT.at(o_application.s_kind);
@@ -569,7 +608,8 @@ ranked_application_o available_application(const catalog_match_o &o_match, bool 
     o_ranked.s_kind = o_application.s_kind;
     o_ranked.s_maturity = o_application.s_maturity;
     o_ranked.o_popularity = o_application.i_popularity;
-    o_ranked.s_usefulness = o_application.s_usefulness;
+    o_ranked.s_usefulness = o_application.usefulness_for(s_category);
+    o_ranked.s_scope = o_application.s_scope;
     o_ranked.b_installed = b_installed;
     o_ranked.b_usable = b_installed;
     o_ranked.o_install = o_application.o_install;
@@ -771,6 +811,10 @@ bool catalog_application_o::is_auxiliary_for(const std::string &s_category) cons
     }
     return false;
 }
+std::string catalog_application_o::usefulness_for(const std::string &s_category) const {
+    auto o_found = o_usefulness_by_category.find(util::to_lower(s_category));
+    return o_found == o_usefulness_by_category.end() ? s_usefulness : o_found->second;
+}
 json::value_c catalog_application_o::to_json() const {
     json::value_c o_value = json::value_c::make_object();
     o_value.set_member("id", json::value_c::make_string(s_id));
@@ -780,6 +824,13 @@ json::value_c catalog_application_o::to_json() const {
     o_value.set_member("maturity", json::value_c::make_string(s_maturity));
     o_value.set_member("popularity", json::value_c::make_int(i_popularity));
     o_value.set_member("usefulness", json::value_c::make_string(s_usefulness));
+    json::value_c o_usefulness_by_category_value = json::value_c::make_object();
+    for (const auto &o_pair : o_usefulness_by_category) {
+        o_usefulness_by_category_value.set_member(o_pair.first,
+                                                  json::value_c::make_string(o_pair.second));
+    }
+    o_value.set_member("usefulness_by_category", o_usefulness_by_category_value);
+    o_value.set_member("scope", json::value_c::make_string(s_scope));
     json::value_c o_roles_value = json::value_c::make_array();
     for (const std::string &s_role : o_roles) {
         o_roles_value.append_item(json::value_c::make_string(s_role));
@@ -992,7 +1043,7 @@ std::vector<std::shared_ptr<catalog_application_o>> application_catalog_c::searc
 std::vector<catalog_match_o> application_catalog_c::matches(
     const std::string &s_mime, const std::string &s_extension, const std::string &s_category,
     const mime::type_index_c *p_index, bool b_installable_only,
-    const std::vector<clues::clue_o> &o_clues) const {
+    const std::vector<clues::clue_o> &o_clues, const std::string &s_intent) const {
     const std::string s_normalized = mime::normalize_mime(s_mime);
     std::string s_clean_extension = util::to_lower(s_extension);
     while (!s_clean_extension.empty() && '.' == s_clean_extension.front()) {
@@ -1087,6 +1138,18 @@ std::vector<catalog_match_o> application_catalog_c::matches(
                                  ? "An auxiliary tool for this kind of file"
                                  : o_reason->second);
         }
+        if (!s_intent.empty()) {
+            const bool b_fits = std::find(p_application->o_roles.begin(),
+                                          p_application->o_roles.end(), s_intent) !=
+                                p_application->o_roles.end();
+            if (b_fits) {
+                i_score += 60;
+                o_reasons.push_back("Fits the " + s_intent + " intent");
+            } else {
+                i_score = std::max(1, i_score - 60);
+                o_reasons.push_back("Does not fit the " + s_intent + " intent");
+            }
+        }
         catalog_match_o o_match;
         o_match.p_application = p_application;
         o_match.i_match_score = i_score;
@@ -1094,14 +1157,18 @@ std::vector<catalog_match_o> application_catalog_c::matches(
         o_matches.push_back(o_match);
     }
     std::sort(o_matches.begin(), o_matches.end(),
-              [](const catalog_match_o &o_left, const catalog_match_o &o_right) {
+              [&s_lower_category](const catalog_match_o &o_left,
+                                  const catalog_match_o &o_right) {
                   if (o_left.i_match_score != o_right.i_match_score) {
                       return o_left.i_match_score > o_right.i_match_score;
                   }
+                  if (o_left.p_application->s_scope != o_right.p_application->s_scope) {
+                      return "focused" == o_left.p_application->s_scope;
+                  }
                   const int i_left_use =
-                      USEFULNESS_WEIGHT.at(o_left.p_application->s_usefulness);
+                      USEFULNESS_WEIGHT.at(o_left.p_application->usefulness_for(s_lower_category));
                   const int i_right_use =
-                      USEFULNESS_WEIGHT.at(o_right.p_application->s_usefulness);
+                      USEFULNESS_WEIGHT.at(o_right.p_application->usefulness_for(s_lower_category));
                   if (i_left_use != i_right_use) {
                       return i_left_use > i_right_use;
                   }
@@ -1205,6 +1272,16 @@ std::vector<std::string> application_catalog_c::validate() const {
                 o_seen_desktop_ids[s_desktop_id] = p_application->s_id;
             }
         }
+        if ("focused" != p_application->s_scope && "general" != p_application->s_scope) {
+            o_errors.push_back(p_application->s_id + ": scope must be focused or general");
+        }
+        for (const auto &o_pair : p_application->o_usefulness_by_category) {
+            if (o_pair.first.empty() || USEFULNESS_WEIGHT.count(o_pair.second) == 0) {
+                o_errors.push_back(p_application->s_id +
+                                   ": usefulness_by_category must map a category to a known "
+                                   "usefulness value");
+            }
+        }
         const std::vector<std::string> o_role_errors = role_consistency_errors(*p_application);
         o_errors.insert(o_errors.end(), o_role_errors.begin(), o_role_errors.end());
         static const std::set<std::string> INSTALL_METHODS = {"apt", "flatpak", "snap", "url"};
@@ -1273,6 +1350,7 @@ json::value_c ranked_application_o::to_json() const {
     o_value.set_member("popularity", o_popularity ? json::value_c::make_int(*o_popularity)
                                                    : json::value_c::make_null());
     o_value.set_member("usefulness", json::value_c::make_string(s_usefulness));
+    o_value.set_member("scope", json::value_c::make_string(s_scope));
     json::value_c o_roles_value = json::value_c::make_array();
     for (const std::string &s_role : o_roles) {
         o_roles_value.append_item(json::value_c::make_string(s_role));
@@ -1737,7 +1815,8 @@ group_available_applications(const std::vector<ranked_application_o> &o_availabl
 recommendation_o recommend(const identify::identification_o &o_identification,
                            const desktop::application_index_c &o_installed,
                            const application_catalog_c &o_catalog,
-                           const mime::type_index_c &o_index) {
+                           const mime::type_index_c &o_index,
+                           const std::string &s_intent) {
     recommendation_o o_recommendation;
     o_recommendation.o_identification = o_identification;
     const context::project_context_o o_context =
@@ -1749,7 +1828,8 @@ recommendation_o recommend(const identify::identification_o &o_identification,
     std::set<std::string> o_installed_names;
     for (const desktop::installed_application_o &o_application : o_installed_apps) {
         o_ranked_installed.push_back(installed_application(
-            o_application, o_catalog, o_identification.s_category, o_identification.o_clues));
+            o_application, o_catalog, o_identification.s_category, o_identification.o_clues,
+            s_intent));
         o_installed_ids.insert(o_application.s_desktop_id);
         o_installed_names.insert(util::to_lower(o_application.s_name));
     }
@@ -1799,7 +1879,7 @@ recommendation_o recommend(const identify::identification_o &o_identification,
     const std::string s_extension = o_identification.o_extension.s_suffix;
     std::vector<catalog_match_o> o_matches = o_catalog.matches(
         o_identification.s_mime, s_extension, o_identification.s_category, &o_index, false,
-        o_identification.o_clues);
+        o_identification.o_clues, s_intent);
     if (o_context.b_is_source_tree && !o_context.s_language.empty()) {
         const std::string s_context_label = o_context.language_label();
         const std::string s_marker_text =
@@ -1830,8 +1910,8 @@ recommendation_o recommend(const identify::identification_o &o_identification,
                 continue;
             }
             o_installed_ids.insert(o_desktop->s_desktop_id);
-            ranked_application_o o_ranked =
-                available_application(o_match, true, o_desktop);
+            ranked_application_o o_ranked = available_application(
+                o_match, true, o_desktop, o_identification.s_category);
             o_ranked.o_reasons.insert(
                 o_ranked.o_reasons.begin(),
                 "Installed, but not registered for this type");
@@ -1841,8 +1921,8 @@ recommendation_o recommend(const identify::identification_o &o_identification,
         if (!o_seen_available.insert(o_application.s_id).second) {
             continue;
         }
-        ranked_application_o o_ranked =
-            available_application(o_match, b_is_installed, o_desktop);
+        ranked_application_o o_ranked = available_application(
+            o_match, b_is_installed, o_desktop, o_identification.s_category);
         if (b_is_installed && !o_desktop) {
             o_ranked.b_usable = false;
             o_ranked.o_reasons.push_back("Command-line tool; run it in a terminal");

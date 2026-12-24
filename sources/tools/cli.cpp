@@ -121,7 +121,21 @@ std::vector<std::string> app_line(const catalog::ranked_application_o &o_applica
     const std::string s_popularity =
         o_application.o_popularity ? std::to_string(*o_application.o_popularity) : "?";
     return {s_status, o_application.s_name, o_application.s_maturity, s_popularity,
-            o_application.s_purpose};
+            o_application.role_label(), o_application.s_usefulness, o_application.s_purpose};
+}
+
+void print_application_why(const catalog::ranked_application_o &o_application) {
+    std::size_t u_count = 0;
+    for (const std::string &s_reason : o_application.o_reasons) {
+        if (s_reason.empty()) {
+            continue;
+        }
+        std::cout << "  Why: " << o_application.s_name << ": " << s_reason << "\n";
+        ++u_count;
+        if (2 <= u_count) {
+            break;
+        }
+    }
 }
 
 void print_recommendation(const catalog::recommendation_o &o_recommendation,
@@ -168,8 +182,12 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
             o_rows.push_back(app_line(o_application));
         }
         std::cout << "Installed applications\n";
-        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Purpose"},
-                                o_rows, {11, 28, 10, 10, 58});
+        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Role",
+                                 "Usefulness", "Purpose"},
+                                o_rows, {11, 28, 10, 10, 12, 12, 58});
+        for (const auto &o_application : o_recommendation.o_installed) {
+            print_application_why(o_application);
+        }
     } else {
         std::cout << "Installed applications: none\n";
     }
@@ -182,8 +200,12 @@ void print_recommendation(const catalog::recommendation_o &o_recommendation,
             }
             std::cout << "Applications worth installing\n";
             std::cout << table_text(
-                {"Status", "Application", "Maturity", "Popularity", "Purpose"}, o_rows,
-                {11, 28, 10, 10, 58});
+                {"Status", "Application", "Maturity", "Popularity", "Role", "Usefulness",
+                 "Purpose"},
+                o_rows, {11, 28, 10, 10, 12, 12, 58});
+            for (const auto &o_application : o_recommendation.o_available) {
+                print_application_why(o_application);
+            }
         } else {
             std::cout << "Applications worth installing: no catalog suggestion\n";
         }
@@ -265,8 +287,8 @@ struct command_options_o {
 };
 
 const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
-    {"identify", {{"--json", "--apps", "--no-apps"}, {}}},
-    {"apps", {{"--json", "--installed-only"}, {"--mime"}}},
+    {"identify", {{"--json", "--apps", "--no-apps"}, {"--intent"}}},
+    {"apps", {{"--json", "--installed-only"}, {"--mime", "--intent"}}},
     {"open", {{"--json", "--default", "--print"}, {"--app"}}},
     {"choose", {{"--json", "--self-test"}, {}}},
     {"handle", {{"--json", "--self-test"}, {}}},
@@ -333,10 +355,32 @@ std::string missing_reason(const identify::identification_o &o_identification) {
                                                                    : "no such file";
 }
 
+bool parse_intent_option(const std::vector<std::string> &o_arguments, const std::string &s_command,
+                         std::string &s_intent) {
+    bool b_present = false;
+    s_intent = option_value(o_arguments, "--intent", b_present);
+    if (!b_present) {
+        return true;
+    }
+    static const std::set<std::string> INTENTS = {"view", "edit", "run", "convert", "inspect",
+                                                  "extract", "manage"};
+    if (INTENTS.count(s_intent) == 0) {
+        std::cerr << "filetype " << s_command << ": --intent must be one of view, edit, run, "
+                     "convert, inspect, extract, or manage. Pass --intent view, for "
+                     "example.\n";
+        return false;
+    }
+    return true;
+}
+
 int command_identify(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_no_apps = parse_flag(o_arguments, "--no-apps");
     const bool b_apps = parse_flag(o_arguments, "--apps");
+    std::string s_intent;
+    if (!parse_intent_option(o_arguments, "identify", s_intent)) {
+        return EXIT_USAGE;
+    }
     if (b_apps && b_no_apps) {
         std::cerr << "filetype identify: --apps and --no-apps cannot be combined. Pass one of "
                      "them.\n";
@@ -344,10 +388,15 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     }
     std::vector<std::string> o_paths;
     bool b_options_done = false;
-    for (const std::string &s_argument : o_arguments) {
+    for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
+        const std::string &s_argument = o_arguments[u_index];
         if (!b_options_done) {
             if ("--" == s_argument) {
                 b_options_done = true;
+                continue;
+            }
+            if ("--intent" == s_argument) {
+                ++u_index;
                 continue;
             }
             if (2 <= s_argument.size() && '-' == s_argument[0]) {
@@ -377,7 +426,8 @@ int command_identify(const std::vector<std::string> &o_arguments) {
         }
         std::optional<catalog::recommendation_o> o_recommendation;
         if (!b_no_apps) {
-            o_recommendation = catalog::recommend(o_identification, o_installed, o_catalog, o_index);
+            o_recommendation = catalog::recommend(o_identification, o_installed, o_catalog,
+                                                  o_index, s_intent);
         }
         if (b_json) {
             json::value_c o_document = o_identification.to_json();
@@ -410,6 +460,10 @@ int command_identify(const std::vector<std::string> &o_arguments) {
 int command_apps(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_installed_only = parse_flag(o_arguments, "--installed-only");
+    std::string s_intent;
+    if (!parse_intent_option(o_arguments, "apps", s_intent)) {
+        return EXIT_USAGE;
+    }
     bool b_has_mime = false;
     const std::string s_mime_option = option_value(o_arguments, "--mime", b_has_mime);
     if (b_has_mime && (s_mime_option.empty() || util::starts_with(s_mime_option, "-"))) {
@@ -431,11 +485,12 @@ int command_apps(const std::vector<std::string> &o_arguments) {
                 b_options_done = true;
                 continue;
             }
-            if ("--mime" == s_argument) {
+            if ("--mime" == s_argument || "--intent" == s_argument) {
                 ++u_index;
                 continue;
             }
             if (util::starts_with(s_argument, "--mime=") ||
+                util::starts_with(s_argument, "--intent=") ||
                 util::starts_with(s_argument, "--")) {
                 continue;
             }
@@ -488,7 +543,7 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         s_description = o_identification.s_description;
     }
     const catalog::recommendation_o o_recommendation =
-        catalog::recommend(o_identification, o_installed, o_catalog, o_index);
+        catalog::recommend(o_identification, o_installed, o_catalog, o_index, s_intent);
     if (b_json) {
         json::value_c o_document = json::value_c::make_object();
         o_document.set_member("path", s_path.empty() ? json::value_c::make_null()
@@ -511,8 +566,12 @@ int command_apps(const std::vector<std::string> &o_arguments) {
             o_rows.push_back(app_line(o_application));
         }
         std::cout << "Installed applications\n";
-        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Purpose"},
-                                o_rows, {11, 28, 10, 10, 58});
+        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Role",
+                                 "Usefulness", "Purpose"},
+                                o_rows, {11, 28, 10, 10, 12, 12, 58});
+        for (const auto &o_application : o_recommendation.o_installed) {
+            print_application_why(o_application);
+        }
     } else {
         std::cout << "Installed applications: none\n\n";
         std::cout << "Attention: no installed application can open this file.\n";
@@ -520,6 +579,7 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     if (!b_installed_only && !o_recommendation.o_available.empty()) {
         std::vector<std::vector<std::string>> o_rows;
         for (const auto &o_application : o_recommendation.o_available) {
+            std::vector<std::string> o_row = app_line(o_application);
             std::vector<std::string> o_methods;
             for (const auto &o_pair : o_application.o_install) {
                 o_methods.push_back(o_pair.first);
@@ -527,15 +587,16 @@ int command_apps(const std::vector<std::string> &o_arguments) {
             std::sort(o_methods.begin(), o_methods.end());
             const std::string s_methods =
                 o_methods.empty() ? "no recorded package" : util::join(o_methods, ", ");
-            o_rows.push_back({"available", o_application.s_name, o_application.s_maturity,
-                              o_application.o_popularity
-                                  ? std::to_string(*o_application.o_popularity)
-                                  : "?",
-                              o_application.s_purpose + " [" + s_methods + "]"});
+            o_row.back() += " [" + s_methods + "]";
+            o_rows.push_back(o_row);
         }
         std::cout << "\nApplications worth installing\n";
-        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Purpose"},
-                                o_rows, {11, 28, 10, 10, 78});
+        std::cout << table_text({"Status", "Application", "Maturity", "Popularity", "Role",
+                                 "Usefulness", "Purpose"},
+                                o_rows, {11, 28, 10, 10, 12, 12, 78});
+        for (const auto &o_application : o_recommendation.o_available) {
+            print_application_why(o_application);
+        }
     }
     if (!o_recommendation.o_notes.empty()) {
         std::cout << "\n";

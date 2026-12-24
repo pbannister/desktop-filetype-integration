@@ -61,6 +61,10 @@ never a dead end.
 - `FILETYPE-R049` — After an install command completes, the install dialog must show a short "What changed" summary, including whether the new application's handler registers the file type and whether the default changed.
 - `FILETYPE-R050` — The identification clues must be tested against extensionless and renamed office, ebook, archive, script, and AppImage samples, with the results and false positives or negatives recorded in `documents/16-file-clue-samples.md`.
 - `FILETYPE-R051` — The ZIP container clue must stay bounded on very large archives, truncated headers, compressed metadata entries, and hostile member names, and must never extract or execute archive contents.
+- `FILETYPE-R052` — `identify` and `apps` must accept an `--intent` of `view`, `edit`, `run`, `convert`, `inspect`, `extract`, or `manage`, reject other values as usage errors, and re-rank installed and catalog applications so tools whose roles fit the intent rank above tools that do not.
+- `FILETYPE-R053` — Catalog entries must record per-category usefulness overrides and a `focused` or `general` scope; ranking must use the per-category usefulness when present and prefer focused tools over general ones at the same specificity, and `filetype catalog validate` must reject unknown scope or usefulness values.
+- `FILETYPE-R054` — The text output of `identify` and `apps` must show each ranked application's role, usefulness, and reasons, mirroring the chooser badges.
+- `FILETYPE-R055` — The intent ranking must be covered by a test matrix across categories for view, edit, run, convert, inspect, extract, and manage intents.
 
 ## Behavior
 

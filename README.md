@@ -118,6 +118,7 @@ publishes them.
 | `filetype identify --json FILE` | the same facts as one JSON document |
 | `filetype apps FILE` | list installed and suggested applications for a file |
 | `filetype apps --mime TYPE` | ask about a MIME type instead of a file |
+| `filetype identify --intent view\|edit\|run\|convert\|inspect\|extract\|manage FILE` | rank applications by the action you want to take with the file |
 | `filetype open FILE` | open with the default, or the best installed application |
 | `filetype open --app NAME FILE` | open with a named application |
 | `filetype open --print …` | print the exact command without starting anything |

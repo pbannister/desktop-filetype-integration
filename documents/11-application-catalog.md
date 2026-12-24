@@ -88,6 +88,13 @@ compile, and library), preserving the ranked order within each group. The
 command line, `filetype apps`, `filetype identify --apps`, and the JSON
 documents keep the single ranked list unchanged.
 
+`filetype identify` and `filetype apps` accept `--intent view|edit|run|convert|inspect|extract|manage`.
+With an intent, applications whose purpose roles fit it rank above those that
+do not, for installed applications as well as catalog matches, so a desktop
+default that only runs a script does not hide a viewer when the intent is to
+view it. The intent is added as a reason on each ranked application, and the
+text output shows each application's role, usefulness, and reasons.
+
 When a file sits in a source tree — detected by a bounded parent-directory walk
 for `.git`, `package.json`, `Cargo.toml`, `pyproject.toml`, `CMakeLists.txt`,
 or a `src` directory — language-specific editors and build tools receive a
@@ -141,6 +148,9 @@ for the hosted application's file.
 - `popularity` — 0 to 100, an editorial estimate.
 - `usefulness` — `primary`, `general`, `specialized`, `companion`, or
   `fallback`.
+- `usefulness_by_category` — optional per-category overrides of `usefulness`.
+- `scope` — optional `focused` or `general`; omitted, it defaults to `focused`
+  when the entry handles one category and `general` otherwise.
 - `roles` — optional purpose roles: `view`, `edit`, `play`, `present`,
   `manage`, `run`, `convert`, `inspect`, `extract`, `process`, `compile`, or
   `library`. When omitted, a GUI application defaults to `view` and a CLI
@@ -208,6 +218,10 @@ Usefulness is relative to the file kind, not a global rank:
 A specialized RAW developer is more useful for a `.cr2` than a general image
 viewer, even though the viewer is more popular overall. The ranking uses the
 match specificity first, then these weights.
+`usefulness_by_category` overrides `usefulness` for one kind, so an entry that
+is only `general` overall can still be `primary` for the kinds it is built for.
+At the same specificity a `focused` entry ranks above a `general` one, so a
+tool built for one kind is not buried under a suite that also handles it.
 
 ## How ranking uses the catalog
 
