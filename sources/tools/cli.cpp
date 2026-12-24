@@ -1729,7 +1729,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
                       << p_state->int_or("records") << " records)\n";
             return EXIT_OK;
         } catch (const std::exception &o_error) {
-            std::cerr << "catalog-enrich: " << o_error.what() << "\n";
+            std::cerr << "filetype catalog-enrich: " << o_error.what() << "\n";
             return EXIT_FAILURE;
         }
     }
@@ -1770,7 +1770,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         }
         return EXIT_OK;
     } catch (const std::exception &o_error) {
-        std::cerr << "catalog-enrich: " << o_error.what() << "\n";
+        std::cerr << "filetype catalog-enrich: " << o_error.what() << "\n";
         return EXIT_FAILURE;
     }
 }

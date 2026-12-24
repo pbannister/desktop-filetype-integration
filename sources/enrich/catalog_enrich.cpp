@@ -225,7 +225,9 @@ void save_checks(const std::string &s_state_path, const json::value_c &o_checks)
     o_state.set_member("version", json::value_c::make_int(1));
     o_state.set_member("checks", o_checks);
     if (!util::write_text_atomic(s_state_path, o_state.to_text() + "\n")) {
-        throw std::runtime_error("cannot write check state " + s_state_path);
+        throw std::runtime_error("Could not write the check state " + s_state_path +
+                                 ". Pass --state PATH to a writable file. Homepages from "
+                                 "earlier batches are kept.");
     }
 }
 
@@ -247,7 +249,9 @@ void write_homepages(json::value_c &o_document, const std::string &s_catalog_pat
         u_mode = static_cast<unsigned int>(o_status.st_mode & 0777);
     }
     if (!util::write_text_atomic(s_catalog_path, o_document.to_text() + "\n", u_mode)) {
-        throw std::runtime_error("cannot write catalog " + s_catalog_path);
+        throw std::runtime_error("Could not write the catalog " + s_catalog_path +
+                                 ". Check that the file and its directory are writable. The "
+                                 "catalog is unchanged; homepages from earlier batches are kept.");
     }
 }
 
@@ -263,16 +267,22 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
-        throw std::runtime_error("cannot read catalog " + s_catalog_path);
+        throw std::runtime_error("Could not read the catalog " + s_catalog_path +
+                                 ". Check that the file exists and is readable, or pass "
+                                 "--catalog PATH to another file.");
     }
     json::value_c o_document;
     std::string s_error;
     if (!json::value_c::parse(s_text, o_document, s_error) || !o_document.is_object()) {
-        throw std::runtime_error("catalog is not valid JSON: " + s_error);
+        throw std::runtime_error("Could not read the catalog " + s_catalog_path +
+                                 ". The file is not valid JSON: " + s_error +
+                                 ". Fix the file, or pass --catalog PATH to another file.");
     }
     const json::value_c *p_entries = o_document.member("applications");
     if (nullptr == p_entries || !p_entries->is_array()) {
-        throw std::runtime_error("catalog has no applications list");
+        throw std::runtime_error("The catalog " + s_catalog_path +
+                                 " has no applications list. Pass --catalog PATH to a catalog "
+                                 "file.");
     }
     const char *s_install_key = b_debian ? "apt" : "flatpak";
     const char *s_url_prefix =
@@ -315,7 +325,8 @@ json::value_c enrich_catalog(const std::string &s_catalog_path, bool b_debian,
         }
     }
     if (!o_urls.empty() && !util::command_exists("curl")) {
-        throw std::runtime_error("curl is not available");
+        throw std::runtime_error("Could not fetch homepages because curl is not installed. "
+                                 "Install curl, then run the command again.");
     }
     constexpr std::size_t u_batch_size = 25;
     std::vector<std::string> o_fetched_homepages(o_urls.size());
@@ -403,16 +414,22 @@ json::value_c catalog_status(const std::string &s_catalog_path, bool b_debian,
     bool b_ok = false;
     const std::string s_text = util::read_text_file(s_catalog_path, b_ok);
     if (!b_ok) {
-        throw std::runtime_error("cannot read catalog " + s_catalog_path);
+        throw std::runtime_error("Could not read the catalog " + s_catalog_path +
+                                 ". Check that the file exists and is readable, or pass "
+                                 "--catalog PATH to another file.");
     }
     json::value_c o_document;
     std::string s_error;
     if (!json::value_c::parse(s_text, o_document, s_error) || !o_document.is_object()) {
-        throw std::runtime_error("catalog is not valid JSON: " + s_error);
+        throw std::runtime_error("Could not read the catalog " + s_catalog_path +
+                                 ". The file is not valid JSON: " + s_error +
+                                 ". Fix the file, or pass --catalog PATH to another file.");
     }
     const json::value_c *p_entries = o_document.member("applications");
     if (nullptr == p_entries || !p_entries->is_array()) {
-        throw std::runtime_error("catalog has no applications list");
+        throw std::runtime_error("The catalog " + s_catalog_path +
+                                 " has no applications list. Pass --catalog PATH to a catalog "
+                                 "file.");
     }
     const long long i_now = static_cast<long long>(std::time(nullptr));
     struct stat o_status;

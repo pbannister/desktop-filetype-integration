@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] state the target and the fix in catalog read and write errors:
-    * [ ] reword the read and write failures as `Could not read the catalog PATH.` and `Could not write the catalog PATH.`, each followed by the fix;
-    * [ ] test in the catalog-enrich test that a missing catalog file produces the read message with `--catalog` named as the fix.
-
 * [ ] give `identify`, `apps`, `open`, and `scan` usage errors a fix:
     * [ ] add the fix to each `is required` and `cannot be combined` message in those commands, such as `Pass a FILE, for example: filetype identify notes.txt`;
     * [ ] test in the command-line test that each of those messages contains its fix.
@@ -23,6 +19,10 @@
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] state the target and the fix in catalog read and write errors (2026-12-23):
+    * [x] reword the read and write failures as `Could not read the catalog PATH.` and `Could not write the catalog PATH.`, each followed by the fix;
+    * [x] test in the catalog-enrich test that a missing catalog file produces the read message with `--catalog` named as the fix.
 
 * [x] make `catalog-enrich` usage errors name the valid values and the fix (2026-12-23):
     * [x] for `--workers`, `--limit`, `--older-than`, and `--source`, state the accepted values and an example fix in the message on standard error, keeping exit status 2;

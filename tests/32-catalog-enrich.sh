@@ -300,7 +300,8 @@ PATH="$DIRECTORY_TEST/no-curl" "$FILETYPE" catalog-enrich --catalog "$FILE_OFFLI
 status_no_curl=$?
 set -e
 [ "$status_no_curl" -eq 1 ] || fail "catalog-enrich without curl exited $status_no_curl, expected 1"
-grep -q 'curl is not available' "$DIRECTORY_TEST/no-curl.out" || fail 'the missing curl was not reported'
+grep -q 'Could not fetch homepages because curl is not installed' "$DIRECTORY_TEST/no-curl.out" \
+    || fail 'the missing curl was not reported'
 [ ! -e "$DIRECTORY_TEST/no-curl-state.json" ] || fail 'a run without curl recorded checks'
 
 DIRECTORY_FAKEBIN_NETWORK="$DIRECTORY_TEST/fakebin-network"
@@ -395,12 +396,23 @@ JSON
     set -e
     chmod 755 "$DIRECTORY_READONLY"
     [ "$status_readonly" -ne 0 ] || fail 'enrichment claimed success without writing the catalog'
-    grep -q 'cannot write catalog' "$DIRECTORY_TEST/readonly.out" \
+    grep -q 'Could not write the catalog' "$DIRECTORY_TEST/readonly.out" \
         || fail 'the write failure was not reported'
     if ! cmp -s "$FILE_RO_CATALOG" "$DIRECTORY_TEST/readonly-before.json"; then
         fail 'the catalog changed despite the write failure'
     fi
 fi
+
+set +e
+"$FILETYPE" catalog-enrich --catalog "$DIRECTORY_TEST/no-such-catalog.json" --dry-run \
+    >/dev/null 2> "$DIRECTORY_TEST/missing-error.txt"
+status_missing=$?
+set -e
+[ "$status_missing" -ne 0 ] || fail 'a missing catalog file reported success'
+grep -q 'Could not read the catalog' "$DIRECTORY_TEST/missing-error.txt" \
+    || fail 'a missing catalog file did not produce the read message'
+grep -q -- '--catalog' "$DIRECTORY_TEST/missing-error.txt" \
+    || fail 'the read message does not name --catalog as the fix'
 
 printf '{"schema": 1, "applications": []}\n' > "$HOME/tilde-catalog.json"
 "$FILETYPE" catalog-enrich --catalog "~/tilde-catalog.json" --dry-run --json \
