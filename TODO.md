@@ -2,6 +2,26 @@
 
 ## Open
 
+* [ ] surface role, usefulness, and reasons in the `apps` and `identify` text output:
+    * [ ] show the role label and usefulness for each ranked application, mirroring the chooser badges;
+    * [ ] show the first reasons for each application, as the chooser shows the first two;
+    * [ ] test in the command-line test that the role and a reason appear for a ranked application.
+
+* [ ] add an `--intent` option that re-ranks installed and available applications by the user's intent:
+    * [ ] accept `view`, `edit`, `run`, `convert`, `inspect`, `extract`, and `manage`, and reject other values as a usage error;
+    * [ ] apply the intent to installed applications as well as catalog matches, so a default or registered auxiliary tool does not outrank a tool that fits the intent;
+    * [ ] test in the command-line test that a view intent ranks a viewer above a converter and a run intent ranks a runner above a viewer.
+
+* [ ] record per-kind usefulness and a focused-versus-general scope for catalog entries:
+    * [ ] replace the single global usefulness label with usefulness that can vary by the kind an entry handles, keeping the existing values valid;
+    * [ ] record whether an entry is a focused tool for a kind or a general tool that also handles it;
+    * [ ] validate the new fields in `filetype catalog validate` and test a focused entry ranking above a general one for the same kind.
+
+* [ ] add an intent test matrix across categories:
+    * [ ] cover view, edit, run, convert, inspect, extract, and manage intents for the main categories with installed and catalog applications;
+    * [ ] assert that the top-ranked application fits the intent and that auxiliary tools stay below open-capable tools for view and edit intents;
+    * [ ] run the matrix under `make test` so a ranking change that breaks an intent is caught.
+
 ## Recently Completed
 
 * [x] give the missing-argument errors for `choose`, `handle`, `catalog search`, and `catalog show` a fix (2026-12-24):
