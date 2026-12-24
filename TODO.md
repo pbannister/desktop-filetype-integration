@@ -2,6 +2,34 @@
 
 ## Open
 
+* [ ] identify a file that cannot be read by its name:
+    * [ ] report `permission denied` from the libmagic probe instead of taking the message `regular file, no read permission` as a MIME type, and refuse any other `file` answer that is not a MIME type;
+    * [ ] test an unreadable file, with and without an extension, and a `file` program that answers with a message, in the identifier unit test.
+
+* [ ] keep the working default when a `mimeapps.list` entry names several applications:
+    * [ ] use the first listed application that is installed and runnable, across the `mimeapps.list` files, so `handler install` does not replace a default that works;
+    * [ ] test a missing first entry with a working second entry, in one file and across two files, in the desktop application unit test and the handler install test.
+
+* [ ] open the right file when its name contains `{icon}` or `{file}`:
+    * [ ] expand the icon and file placeholders of an `Exec` line in one pass, so text from the file name is never expanded again;
+    * [ ] test both names in the desktop application unit test.
+
+* [ ] keep the chooser safe when the install dialog closes during an install:
+    * [ ] forget the dialog's widgets when its window is destroyed, and let the running install finish and refresh the chooser;
+    * [ ] test a dialog closed before its install finishes in the GTK chooser test.
+
+* [ ] keep the chooser safe when an About page closes during its link checks:
+    * [ ] hold the link and status widgets from the main thread until the checks finish, and release them there;
+    * [ ] test an About page replaced during its checks in the GTK chooser test.
+
+* [ ] name the file, not an empty extension, in identification reasons:
+    * [ ] say `The name Makefile means text/x-makefile.` when the whole name matched, instead of `The name ends in .`;
+    * [ ] test both forms in the identifier unit test.
+
+* [ ] omit the double slash from `scan` paths:
+    * [ ] drop trailing slashes from a scan directory, and join names below `/` with one slash;
+    * [ ] test a directory with trailing slashes in the command-line test.
+
 ## Recently Completed
 
 * [x] normalize the discovered catalog path (2026-12-23):
