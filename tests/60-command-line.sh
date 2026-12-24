@@ -583,6 +583,13 @@ expect_usage "$FILETYPE" handler install uninstall
 expect_usage "$FILETYPE" handler uninstall extra
 expect_usage "$FILETYPE" handler status extra
 expect_usage "$FILETYPE" handler '' install
+expect_usage "$FILETYPE" apps "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" apps --mime text/plain "$FIXTURES/sample.txt" extra
+expect_usage "$FILETYPE" open "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" open --print "$FIXTURES/sample.txt" -- "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" choose "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" choose -- "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" handle "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
 find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unknown-after.txt"
 cmp -s "$DIRECTORY_TEST/unknown-before.txt" "$DIRECTORY_TEST/unknown-after.txt" \
     || fail 'a mistyped dry run installed the handler'

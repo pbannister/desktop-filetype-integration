@@ -441,6 +441,11 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         }
         if (s_path.empty()) {
             s_path = s_argument;
+        } else {
+            std::cerr << "filetype apps: unexpected argument '" << s_argument
+                      << "'. Pass one FILE, for example: filetype apps notes.txt, or pass "
+                         "--mime TYPE.\n";
+            return EXIT_USAGE;
         }
     }
     if (!s_mime_option.empty() && !s_path.empty()) {
@@ -576,8 +581,13 @@ int command_open(const std::vector<std::string> &o_arguments) {
                 continue;
             }
         }
-        s_path = s_argument;
-        break;
+        if (s_path.empty()) {
+            s_path = s_argument;
+        } else {
+            std::cerr << "filetype open: unexpected argument '" << s_argument
+                      << "'. Pass one FILE, for example: filetype open notes.txt\n";
+            return EXIT_USAGE;
+        }
     }
     if (s_path.empty()) {
         std::cerr << "filetype open: a FILE is required. Pass a file path, for example: "
@@ -715,11 +725,17 @@ int command_choose(const std::vector<std::string> &o_arguments) {
                 continue;
             }
         }
-        s_path = s_argument;
-        break;
+        if (s_path.empty()) {
+            s_path = s_argument;
+        } else {
+            std::cerr << "filetype choose: unexpected argument '" << s_argument
+                      << "'. Pass one FILE, for example: filetype choose notes.txt\n";
+            return EXIT_USAGE;
+        }
     }
     if (s_path.empty()) {
-        std::cerr << "filetype choose: a FILE is required\n";
+        std::cerr << "filetype choose: a FILE is required. Pass a file path, for example: "
+                     "filetype choose notes.txt\n";
         return EXIT_USAGE;
     }
     if (!gtk_chooser_available()) {
@@ -744,11 +760,17 @@ int command_handle(const std::vector<std::string> &o_arguments) {
                 continue;
             }
         }
-        s_path = s_argument;
-        break;
+        if (s_path.empty()) {
+            s_path = s_argument;
+        } else {
+            std::cerr << "filetype handle: unexpected argument '" << s_argument
+                      << "'. Pass one FILE, for example: filetype handle notes.txt\n";
+            return EXIT_USAGE;
+        }
     }
     if (s_path.empty()) {
-        std::cerr << "filetype handle: a FILE is required\n";
+        std::cerr << "filetype handle: a FILE is required. Pass a file path, for example: "
+                     "filetype handle notes.txt\n";
         return EXIT_USAGE;
     }
     if (gtk_chooser_available()) {
