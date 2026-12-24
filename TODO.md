@@ -2,6 +2,22 @@
 
 ## Open
 
+* [ ] let the install output be scrolled back:
+    * [ ] follow the bottom only while the view is at it, so a scroll-up survives new output and a cleared buffer follows again;
+    * [ ] test a scroll-up, new output while scrolled up, resume-following, and a cleared buffer in the chooser output scroll self-test.
+
+* [ ] omit the bare dot in the chooser name row:
+    * [ ] format the Why-page Name row through `extension_row_value`, mirroring the command-line output for extensionless glob matches;
+    * [ ] test the extensionless, known, unknown, and empty rows in the chooser name row self-test.
+
+* [ ] clamp CSI parameters in the install output writer:
+    * [ ] saturate `parse_csi_parameters` at `INT_MAX` so a long digit run cannot overflow;
+    * [ ] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
+
+* [ ] report permission-denied scan roots distinctly:
+    * [ ] tell an `EACCES` or `EPERM` stat failure of a scan root from a missing path;
+    * [ ] test an untraversable scan root in the command-line test.
+
 ## Recently Completed
 
 * [x] keep single-dash `-` as a file operand in `identify` (2026-12-23):
