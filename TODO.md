@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] decode escaped percent signs in executable names during desktop application discovery.
+
 ## Recently Completed
+
+* [x] preserve literal `{file}` and `{icon}` arguments in desktop commands (2026-12-23):
+    * [x] expand percent codes directly after splitting the command into arguments;
+    * [x] test quoted braces alongside `%%f`, `%f`, and `%i` in one command.
 
 * [x] pass the desktop entry path for `%k` in an `Exec` line (2026-12-23):
     * [x] expand the path after splitting arguments so spaces stay inside one argument;

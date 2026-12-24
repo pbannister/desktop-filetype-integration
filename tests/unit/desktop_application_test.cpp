@@ -136,6 +136,11 @@ int main() {
               util::join(desktop::command_for_file("/bin/true %x %f", "/tmp/a"), ","));
     EXPECT_EQ(std::string("/bin/true,100%"),
               util::join(desktop::command_for_file("/bin/true 100%% %z", "/tmp/a"), ","));
+    EXPECT_EQ(
+        std::string("/bin/true,{icon},--format={file},%f,/tmp/a,--icon,my-icon"),
+        util::join(desktop::command_for_file(R"(/bin/true "{icon}" "--format={file}" %%f %f %i)",
+                                             "/tmp/a", "my-icon"),
+                   ","));
     EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
               util::join(desktop::command_for_file("/bin/true %i %f", "/tmp/a", "my-icon"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/{icon}.txt"),

@@ -274,9 +274,6 @@ bool has_xml_attribute(const std::string &s_tag, const std::string &s_name,
     return o_found != o_attributes.end() && o_found->second == s_value;
 }
 
-const std::string NAME_MARKER = "\x01NAME\x01";
-const std::string SOURCE_PATH_MARKER = "\x01SOURCE_PATH\x01";
-
 using associations_t = std::map<std::string, std::vector<std::string>>;
 
 bool has_association(const associations_t &o_associations, const std::string &s_mime,
@@ -489,34 +486,6 @@ std::string executable_from_command(const std::string &s_command) {
     return "";
 }
 
-std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
-    std::string s_without = util::replace_all(s_exec_line, "%%", "\x01PERCENT\x01");
-    s_without = util::replace_all(s_without, "%i", "{icon}");
-    s_without = util::replace_all(s_without, "%c", NAME_MARKER);
-    s_without = util::replace_all(s_without, "%k", SOURCE_PATH_MARKER);
-    for (const char *s_code : {"%d", "%D", "%n", "%N", "%v", "%m"}) {
-        s_without = util::replace_all(s_without, s_code, "");
-    }
-    for (const char *s_code : {"%f", "%F", "%u", "%U"}) {
-        s_without = util::replace_all(s_without, s_code, "{file}");
-    }
-    std::string s_clean;
-    for (std::size_t u_at = 0; u_at < s_without.size(); ++u_at) {
-        if ('%' != s_without[u_at]) {
-            s_clean.push_back(s_without[u_at]);
-            continue;
-        }
-        if (u_at + 1 < s_without.size()) {
-            ++u_at;
-        }
-    }
-    std::vector<std::string> o_parts = util::shell_split(s_clean);
-    for (std::string &s_part : o_parts) {
-        s_part = util::replace_all(s_part, "\x01PERCENT\x01", "%");
-    }
-    return o_parts;
-}
-
 std::vector<std::string> command_template(const std::string &s_exec_line) {
     return command_for_file(s_exec_line, "{file}");
 }
@@ -526,10 +495,9 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
                                           const std::string &s_icon,
                                           const std::string &s_name,
                                           const std::string &s_source_path) {
-    const std::vector<std::string> o_template = split_exec_command(s_exec_line);
     std::vector<std::string> o_result;
-    for (const std::string &s_part : o_template) {
-        if ("{icon}" == s_part) {
+    for (const std::string &s_part : util::shell_split(s_exec_line)) {
+        if ("%i" == s_part) {
             if (!s_icon.empty()) {
                 o_result.push_back("--icon");
                 o_result.push_back(s_icon);
@@ -537,23 +505,34 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
             continue;
         }
         std::string s_value;
-        std::size_t u_at = 0;
-        while (u_at < s_part.size()) {
-            if (0 == s_part.compare(u_at, 6, "{file}")) {
-                s_value += s_path;
-                u_at += 6;
-            } else if (0 == s_part.compare(u_at, 6, "{icon}")) {
-                s_value += s_icon;
-                u_at += 6;
-            } else if (0 == s_part.compare(u_at, NAME_MARKER.size(), NAME_MARKER)) {
-                s_value += s_name;
-                u_at += NAME_MARKER.size();
-            } else if (0 == s_part.compare(u_at, SOURCE_PATH_MARKER.size(), SOURCE_PATH_MARKER)) {
-                s_value += s_source_path;
-                u_at += SOURCE_PATH_MARKER.size();
-            } else {
+        for (std::size_t u_at = 0; u_at < s_part.size(); ++u_at) {
+            if ('%' != s_part[u_at]) {
                 s_value.push_back(s_part[u_at]);
-                ++u_at;
+                continue;
+            }
+            ++u_at;
+            if (s_part.size() == u_at) {
+                break;
+            }
+            switch (s_part[u_at]) {
+            case '%':
+                s_value.push_back('%');
+                break;
+            case 'f':
+            case 'F':
+            case 'u':
+            case 'U':
+                s_value += s_path;
+                break;
+            case 'i':
+                s_value += s_icon;
+                break;
+            case 'c':
+                s_value += s_name;
+                break;
+            case 'k':
+                s_value += s_source_path;
+                break;
             }
         }
         if (s_value.empty() && !s_part.empty()) {
