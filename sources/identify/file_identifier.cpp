@@ -411,8 +411,11 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
         o_reasons.push_back("libmagic could not answer: " + o_magic.s_error + ".");
     }
     if (!o_hint.s_mime.empty()) {
-        o_reasons.push_back("The name ends in ." + o_hint.s_suffix + ", which means " +
-                            o_hint.s_mime + ".");
+        o_reasons.push_back(
+            o_hint.s_suffix.empty()
+                ? "The name " + util::basename(s_target) + " means " + o_hint.s_mime + "."
+                : "The name ends in ." + o_hint.s_suffix + ", which means " + o_hint.s_mime +
+                      ".");
     }
     for (const clues::clue_o &o_clue : o_clues) {
         o_reasons.push_back(o_clue.s_description);

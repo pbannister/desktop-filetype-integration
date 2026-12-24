@@ -2,6 +2,7 @@
 #include "test_harness.h"
 #include "util/text.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <sys/stat.h>
 #include <tuple>
@@ -144,6 +145,27 @@ int main() {
                                                 "application/vnd.appimage");
     EXPECT_TRUE(!o_appimage_renamed.o_clues.empty() &&
                 "signature:appimage" == o_appimage_renamed.o_clues[0].token());
+
+    // A reason names the extension, or the whole name when that is what matched.
+    auto has_reason = [](const identify::identification_o &o_id, const std::string &s_text) {
+        return std::find(o_id.o_reasons.begin(), o_id.o_reasons.end(), s_text) !=
+               o_id.o_reasons.end();
+    };
+    EXPECT_TRUE(has_reason(o_png, "The name ends in .png, which means image/png."));
+    const std::string s_makefile = filetype_test::temp_root() + "/Makefile";
+    EXPECT_TRUE(util::write_text_file(s_makefile, "all:\n\techo\n"));
+    const std::string s_name_data = filetype_test::temp_root() + "/filetype-name-data";
+    EXPECT_TRUE(util::write_text_atomic(s_name_data + "/mime/globs2",
+                                        "50:text/x-makefile:makefile\n"));
+    const char *p_data_home = std::getenv("XDG_DATA_HOME");
+    const std::string s_data_home = (nullptr == p_data_home) ? "" : p_data_home;
+    ::setenv("XDG_DATA_HOME", s_name_data.c_str(), 1);
+    const mime::type_index_c o_name_index = mime::type_index_c::load();
+    ::setenv("XDG_DATA_HOME", s_data_home.c_str(), 1);
+    const identify::identification_o o_makefile = identify::identify(s_makefile, o_name_index);
+    ::unlink(s_makefile.c_str());
+    EXPECT_EQ(std::string("text/x-makefile"), o_makefile.o_extension.s_mime);
+    EXPECT_TRUE(has_reason(o_makefile, "The name Makefile means text/x-makefile."));
 
     // Broken symlink.
     const std::string s_link =

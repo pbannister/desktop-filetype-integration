@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] name the file, not an empty extension, in identification reasons:
-    * [ ] say `The name Makefile means text/x-makefile.` when the whole name matched, instead of `The name ends in .`;
-    * [ ] test both forms in the identifier unit test.
-
 * [ ] omit the double slash from `scan` paths:
     * [ ] drop trailing slashes from a scan directory, and join names below `/` with one slash;
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] name the file, not an empty extension, in identification reasons (2026-12-23):
+    * [x] say `The name Makefile means text/x-makefile.` when the whole name matched, instead of `The name ends in .`;
+    * [x] test both forms in the identifier unit test.
 
 * [x] keep the chooser safe when an About page closes during its link checks (2026-12-23):
     * [x] hold the link and status widgets from the main thread until the checks finish, and release them there;
