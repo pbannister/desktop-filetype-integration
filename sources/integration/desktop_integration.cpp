@@ -289,15 +289,6 @@ std::string desktop_quote(const std::string &s_value) {
             case '`':
                 s_quoted += "\\`";
                 break;
-            case '\n':
-                s_quoted += "\\n";
-                break;
-            case '\r':
-                s_quoted += "\\r";
-                break;
-            case '\t':
-                s_quoted += "\\t";
-                break;
             default:
                 s_quoted.push_back(c);
                 break;
@@ -339,7 +330,7 @@ std::string desktop_entry_text(const std::string &s_executable,
         "GenericName=Choose an Application",
         "Comment=Inspect a file and choose the application that opens it",
         "Comment[en_GB]=Inspect a file and choose the application that opens it",
-        "Exec=" + desktop_quote(s_executable) + " handle %f",
+        "Exec=" + desktop_escape_value(desktop_quote(s_executable)) + " handle %f",
         "TryExec=" + desktop_escape_value(s_executable),
         "Icon=" + std::string(paths::HANDLER_ICON_NAME),
         "StartupWMClass=filetype",

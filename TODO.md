@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] write a handler entry that GNOME can load from any program path:
-    * [ ] escape the quoted `Exec` value as a desktop entry string, so a path with `$`, a backquote, a double quote, or a backslash is valid;
-    * [ ] test the value, and its round trip through the desktop entry parser, in the desktop integration unit test.
-
 * [ ] let an association in one `mimeapps.list` override the files after it:
     * [ ] keep an application the user added when a later file removes it, and hide one the user removed when a later file adds it;
     * [ ] test both orders in the desktop application unit test.
@@ -23,6 +19,10 @@
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] write a handler entry that GNOME can load from any program path (2026-12-23):
+    * [x] escape the quoted `Exec` value as a desktop entry string, so a path with `$`, a backquote, a double quote, or a backslash is valid;
+    * [x] test the value, and its round trip through the desktop entry parser, in the desktop integration unit test.
 
 * [x] restore the user's `mimeapps.list` entries exactly on uninstall (2026-12-23):
     * [x] record the whole entry that each default replaced, so a list of applications keeps every name and a system default is not copied into the user's file;

@@ -155,8 +155,8 @@ int main() {
               integration::desktop_quote("/opt/100%/filetype"));
     EXPECT_EQ(std::string("\"/opt/my app/100%%/filetype\""),
               integration::desktop_quote("/opt/my app/100%/filetype"));
-    EXPECT_EQ(std::string("\"line\\nbreak\""), integration::desktop_quote("line\nbreak"));
-    EXPECT_EQ(std::string("\"tab\\there\""), integration::desktop_quote("tab\there"));
+    EXPECT_EQ(std::string("\"line\nbreak\""), integration::desktop_quote("line\nbreak"));
+    EXPECT_EQ(std::string("\"tab\there\""), integration::desktop_quote("tab\there"));
     const std::string s_entry = integration::desktop_entry_text(
         "/opt/my app/filetype", {"text/plain"});
     EXPECT_CONTAINS(s_entry, "Exec=\"/opt/my app/filetype\" handle %f\n");
@@ -166,6 +166,22 @@ int main() {
     const std::string s_escaped_entry =
         integration::desktop_entry_text("/opt/a\\b\nc/filetype", {"text/plain"});
     EXPECT_CONTAINS(s_escaped_entry, "TryExec=/opt/a\\\\b\\nc/filetype\n");
+
+    EXPECT_CONTAINS(integration::desktop_entry_text("/opt/a$b/filetype", {"text/plain"}),
+                    "Exec=\"/opt/a\\\\$b/filetype\" handle %f\n");
+    for (const std::string s_program :
+         {"/opt/a$b/filetype", "/opt/a`b/filetype", "/opt/a\"b/filetype", "/opt/a\\b/filetype",
+          "/opt/a\nb/filetype", "/opt/a 100%/filetype"}) {
+        const std::string s_round_trip = s_base + "/round-trip.desktop";
+        EXPECT_TRUE(util::write_text_atomic(
+            s_round_trip, integration::desktop_entry_text(s_program, {"text/plain"})));
+        const auto o_values = desktop::parse_desktop_entry(s_round_trip);
+        const std::vector<std::string> o_command =
+            desktop::command_for_file(o_values.at("Exec"), "/tmp/a.txt");
+        EXPECT_EQ(3u, o_command.size());
+        EXPECT_EQ(s_program, o_command.empty() ? "" : o_command[0]);
+        EXPECT_EQ(s_program, o_values.at("TryExec"));
+    }
 
     const mime::type_index_c o_index = mime::type_index_c::load();
     const auto o_mime_types = integration::handler_mime_types(o_index);
