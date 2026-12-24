@@ -876,14 +876,20 @@ std::map<std::string, std::map<std::string, std::vector<std::string>>> read_mime
     return o_sections;
 }
 
-std::string mime_defaults_o::default_for(const std::string &s_mime) const {
+std::vector<std::string> mime_defaults_o::defaults_for(const std::string &s_mime) const {
     auto o_value = o_defaults.find(mime::normalize_mime(s_mime));
-    return (o_value == o_defaults.end()) ? "" : o_value->second;
+    return (o_value == o_defaults.end()) ? std::vector<std::string>() : o_value->second;
+}
+
+std::string mime_defaults_o::default_for(const std::string &s_mime) const {
+    const std::vector<std::string> o_listed = defaults_for(s_mime);
+    return o_listed.empty() ? "" : o_listed[0];
 }
 
 mime_defaults_o read_mime_defaults(const std::vector<std::string> &o_files) {
     mime_defaults_o o_result;
     const std::vector<std::string> o_paths = o_files.empty() ? paths::mimeapps_files() : o_files;
+    std::set<std::string> o_cleared;
     for (const std::string &s_path : o_paths) {
         const auto o_sections = read_mimeapps(s_path);
         if (o_sections.empty()) {
@@ -893,10 +899,14 @@ mime_defaults_o read_mime_defaults(const std::vector<std::string> &o_files) {
         auto o_defaults = o_sections.find("Default Applications");
         if (o_defaults != o_sections.end()) {
             for (const auto &o_pair : o_defaults->second) {
-                if (o_result.o_defaults.count(o_pair.first) == 0) {
-                    o_result.o_defaults[o_pair.first] =
-                        o_pair.second.empty() ? "" : o_pair.second[0];
+                if (o_cleared.count(o_pair.first) > 0) {
+                    continue;
                 }
+                if (o_pair.second.empty()) {
+                    o_cleared.insert(o_pair.first);
+                }
+                std::vector<std::string> &o_listed = o_result.o_defaults[o_pair.first];
+                o_listed.insert(o_listed.end(), o_pair.second.begin(), o_pair.second.end());
             }
         }
         auto o_added = o_sections.find("Added Associations");
@@ -997,17 +1007,35 @@ std::vector<std::string> application_index_c::default_candidates(
     return o_candidates;
 }
 
+std::vector<std::string> application_index_c::listed_defaults(const std::string &s_mime) const {
+    std::vector<std::string> o_result;
+    for (const std::string &s_candidate : default_candidates(s_mime)) {
+        const std::vector<std::string> o_listed = o_defaults_.defaults_for(s_candidate);
+        o_result.insert(o_result.end(), o_listed.begin(), o_listed.end());
+    }
+    return o_result;
+}
+
 const installed_application_o *application_index_c::default_for(
     const std::string &s_mime) const {
     const std::string s_normalized = mime::normalize_mime(s_mime);
-    std::string s_desktop_id;
-    for (const std::string &s_candidate : default_candidates(s_normalized)) {
-        s_desktop_id = o_defaults_.default_for(s_candidate);
-        if (!s_desktop_id.empty()) {
-            break;
+    const std::vector<std::string> o_listed = listed_defaults(s_normalized);
+    const installed_application_o *p_installed = nullptr;
+    for (const std::string &s_listed : o_listed) {
+        // The handler is not an entry, so a type it owns has no other default.
+        if (paths::HANDLER_DESKTOP_ID == s_listed) {
+            return nullptr;
+        }
+        const installed_application_o *p_application = entry(s_listed);
+        if (nullptr != p_application && p_application->b_executable_available) {
+            return p_application;
+        }
+        if (nullptr == p_installed) {
+            p_installed = p_application;
         }
     }
-    if (s_desktop_id.empty() && b_use_gio_) {
+    std::string s_desktop_id;
+    if (o_listed.empty() && b_use_gio_) {
         auto o_cached = o_gio_defaults_.find(s_normalized);
         if (o_cached == o_gio_defaults_.end()) {
             s_desktop_id = gio_default_for_mime(s_normalized);
@@ -1016,7 +1044,7 @@ const installed_application_o *application_index_c::default_for(
             s_desktop_id = o_cached->second;
         }
     }
-    return entry(s_desktop_id);
+    return o_listed.empty() ? entry(s_desktop_id) : p_installed;
 }
 
 std::string application_index_c::default_id_for(const std::string &s_mime) const {
@@ -1024,13 +1052,12 @@ std::string application_index_c::default_id_for(const std::string &s_mime) const
     if (nullptr != p_application) {
         return p_application->s_desktop_id;
     }
-    for (const std::string &s_candidate : default_candidates(s_mime)) {
-        const std::string s_desktop_id = o_defaults_.default_for(s_candidate);
-        if (!s_desktop_id.empty()) {
-            return s_desktop_id;
-        }
+    const std::vector<std::string> o_listed = listed_defaults(s_mime);
+    if (std::find(o_listed.begin(), o_listed.end(), paths::HANDLER_DESKTOP_ID) !=
+        o_listed.end()) {
+        return paths::HANDLER_DESKTOP_ID;
     }
-    return "";
+    return o_listed.empty() ? "" : o_listed[0];
 }
 
 std::vector<installed_application_o> application_index_c::for_mime(

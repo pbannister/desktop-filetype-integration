@@ -53,11 +53,12 @@ std::map<std::string, installed_application_o> discover_desktop_entries(
     const std::string &s_data_home = "");
 
 struct mime_defaults_o {
-    std::map<std::string, std::string> o_defaults;
+    std::map<std::string, std::vector<std::string>> o_defaults;
     std::map<std::string, std::vector<std::string>> o_added;
     std::map<std::string, std::vector<std::string>> o_removed;
     std::vector<std::string> o_sources;
 
+    std::vector<std::string> defaults_for(const std::string &s_mime) const;
     std::string default_for(const std::string &s_mime) const;
 };
 
@@ -92,6 +93,7 @@ public:
 
 private:
     std::vector<std::string> default_candidates(const std::string &s_mime) const;
+    std::vector<std::string> listed_defaults(const std::string &s_mime) const;
 
     const mime::type_index_c &o_types_;
     std::map<std::string, installed_application_o> o_entries_;

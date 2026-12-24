@@ -284,15 +284,38 @@ int main() {
     EXPECT_TRUE(b_has_pdf);
 
     desktop::mime_defaults_o o_alias_defaults;
-    o_alias_defaults.o_defaults["application/x-pdf"] = "missing-viewer.desktop";
+    o_alias_defaults.o_defaults["application/x-pdf"] = {"missing-viewer.desktop"};
     const desktop::application_index_c o_alias_apps(o_index, o_entries, o_alias_defaults, false);
     EXPECT_EQ(std::string("missing-viewer.desktop"), o_alias_apps.default_id_for("application/pdf"));
     desktop::mime_defaults_o o_canonical_defaults;
-    o_canonical_defaults.o_defaults["application/pdf"] = "test-editor.desktop";
+    o_canonical_defaults.o_defaults["application/pdf"] = {"test-editor.desktop"};
     const desktop::application_index_c o_canonical_apps(o_index, o_entries,
                                                         o_canonical_defaults, false);
     EXPECT_EQ(std::string("test-editor.desktop"),
               o_canonical_apps.default_id_for("application/x-pdf"));
+
+    // The default is the first listed application that can run, across the files.
+    const std::string s_list_user = s_base + "/list-user-mimeapps.list";
+    const std::string s_list_system = s_base + "/list-system-mimeapps.list";
+    util::write_text_atomic(s_list_user,
+                            "[Default Applications]\n"
+                            "text/plain=gone.desktop;test-broken.desktop;test-editor.desktop;\n"
+                            "text/x-python=gone.desktop;\n"
+                            "image/png=gone.desktop;test-broken.desktop;\n"
+                            "application/pdf=filetype-handler.desktop;\n");
+    util::write_text_atomic(s_list_system,
+                            "[Default Applications]\n"
+                            "text/x-python=test-python-editor.desktop;\n"
+                            "application/pdf=test-editor.desktop;\n");
+    const desktop::application_index_c o_list_apps(
+        o_index, o_entries, desktop::read_mime_defaults({s_list_user, s_list_system}), false);
+    EXPECT_EQ(std::string("test-editor.desktop"), o_list_apps.default_id_for("text/plain"));
+    EXPECT_EQ(std::string("test-python-editor.desktop"),
+              o_list_apps.default_id_for("text/x-python"));
+    EXPECT_EQ(std::string("test-broken.desktop"), o_list_apps.default_id_for("image/png"));
+    EXPECT_EQ(std::string("filetype-handler.desktop"),
+              o_list_apps.default_id_for("application/pdf"));
+    EXPECT_TRUE(nullptr == o_list_apps.default_for("application/pdf"));
 
     // Visible applications honor OnlyShowIn and NotShowIn for the current desktop.
     const std::string s_visibility_xdg = s_base + "/visibility-xdg";

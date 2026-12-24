@@ -671,7 +671,7 @@ install_result_o install_handler(const mime::type_index_c &o_index,
             o_defaults_to_set.emplace_back(s_mime, paths::HANDLER_DESKTOP_ID);
             o_notes.push_back("Replaced a broken default for " + s_mime + ": " + s_current +
                               " is not installed.");
-        } else if (is_unhandled(s_mime, o_app_index)) {
+        } else if (nullptr == p_current_entry && is_unhandled(s_mime, o_app_index)) {
             o_defaults_to_set.emplace_back(s_mime, paths::HANDLER_DESKTOP_ID);
         } else {
             ++i_handled_count;

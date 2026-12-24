@@ -688,7 +688,7 @@ int main() {
         o_after_entries["test-vector.desktop"] = o_vector_desktop;
         desktop::mime_defaults_o o_before_defaults;
         desktop::mime_defaults_o o_after_defaults;
-        o_after_defaults.o_defaults["image/png"] = "test-vector.desktop";
+        o_after_defaults.o_defaults["image/png"] = {"test-vector.desktop"};
         desktop::application_index_c o_before(o_index, {}, o_before_defaults, false);
         desktop::application_index_c o_after(o_index, o_after_entries, o_after_defaults, false);
         const auto o_summary = catalog::install_change_summary(

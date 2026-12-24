@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] keep the working default when a `mimeapps.list` entry names several applications:
-    * [ ] use the first listed application that is installed and runnable, across the `mimeapps.list` files, so `handler install` does not replace a default that works;
-    * [ ] test a missing first entry with a working second entry, in one file and across two files, in the desktop application unit test and the handler install test.
-
 * [ ] open the right file when its name contains `{icon}` or `{file}`:
     * [ ] expand the icon and file placeholders of an `Exec` line in one pass, so text from the file name is never expanded again;
     * [ ] test both names in the desktop application unit test.
@@ -27,6 +23,10 @@
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] keep the working default when a `mimeapps.list` entry names several applications (2026-12-23):
+    * [x] use the first listed application that is installed and runnable, across the `mimeapps.list` files, so `handler install` does not replace a default that works;
+    * [x] test a missing first entry with a working second entry, in one file and across two files, in the desktop application unit test and the handler install test.
 
 * [x] identify a file that cannot be read by its name (2026-12-23):
     * [x] report `permission denied` from the libmagic probe instead of taking the message `regular file, no read permission` as a MIME type, and refuse any other `file` answer that is not a MIME type;

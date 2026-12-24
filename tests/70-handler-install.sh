@@ -201,5 +201,28 @@ if [ "$(id -u)" -ne 0 ]; then
     "$FILETYPE" handler uninstall >/dev/null || fail 'the uninstall retry failed'
 fi
 
+# 10. A default that works is kept, even when the application before it is missing.
+filetype_cleanup
+filetype_sandbox
+cat > "$XDG_CONFIG_HOME/mimeapps.list" <<'EOF'
+[Default Applications]
+text/plain=gone.desktop;test-editor.desktop;
+application/pdf=gone.desktop;test-editor.desktop;
+image/png=gone.desktop;
+EOF
+cat > "$XDG_CONFIG_DIRS/mimeapps.list" <<'EOF'
+[Default Applications]
+image/png=test-editor.desktop;
+EOF
+"$FILETYPE" handler install --no-nautilus --json > "$DIRECTORY_TEST/lists.json" \
+    || fail 'install with application lists failed'
+grep -q '^text/plain=gone.desktop;test-editor.desktop;$' "$XDG_CONFIG_HOME/mimeapps.list" \
+    || fail 'a working second default was replaced'
+grep -q '^application/pdf=gone.desktop;test-editor.desktop;$' "$XDG_CONFIG_HOME/mimeapps.list" \
+    || fail 'a working default that does not declare the type was replaced'
+grep -q '^image/png=gone.desktop;$' "$XDG_CONFIG_HOME/mimeapps.list" \
+    || fail 'a working default in the system file was replaced'
+"$FILETYPE" handler uninstall >/dev/null || fail 'the uninstall after the list test failed'
+
 echo '70-handler-install: ok'
 exit 0

@@ -198,7 +198,7 @@ int main() {
         {"empty-handler.desktop", o_empty_handler},
         {"good-handler.desktop", o_good_handler}};
     desktop::mime_defaults_o o_handler_defaults;
-    o_handler_defaults.o_defaults["text/plain"] = "empty-handler.desktop";
+    o_handler_defaults.o_defaults["text/plain"] = {"empty-handler.desktop"};
     const desktop::application_index_c o_handler_apps(o_index, o_handlers, o_handler_defaults,
                                                       false);
     const launch::launch_result_o o_text_fallback =
