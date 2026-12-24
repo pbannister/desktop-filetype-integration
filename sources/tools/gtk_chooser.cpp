@@ -2,7 +2,10 @@
 
 #include "about/about_links.h"
 #include "catalog/application_catalog.h"
+#include "catalog/capability_actions.h"
+#include "catalog/capability_evidence.h"
 #include "desktop/desktop_application.h"
+#include "discovery/local_capabilities.h"
 #include "identify/file_identifier.h"
 #include "launch/file_launcher.h"
 #include "mime/mime_index.h"
@@ -55,7 +58,82 @@ struct chooser_state_o {
     GtkWidget *p_notice_box = nullptr;
     GtkWidget *p_installed_list = nullptr;
     GtkWidget *p_focus_row = nullptr;
+    GtkWidget *p_task_search = nullptr;
+    GtkWidget *p_task_clear = nullptr;
+    GtkWidget *p_task_no_match = nullptr;
+    std::string s_task_filter;
+    std::set<std::string> o_expanded_tasks;
+    bool b_install_from_actions = false;
+    std::string s_focus_action;
+    std::string s_focus_app;
 };
+
+GtkWidget *find_action_row(GtkWidget *p_widget, const std::string &s_app_id) {
+    if (nullptr == p_widget) {
+        return nullptr;
+    }
+    if (GTK_IS_LIST_BOX_ROW(p_widget)) {
+        const char *s_id =
+            static_cast<const char *>(g_object_get_data(G_OBJECT(p_widget), "filetype-app-id"));
+        if (nullptr != s_id && s_app_id == s_id) {
+            return p_widget;
+        }
+    }
+    for (GtkWidget *p_child = gtk_widget_get_first_child(p_widget); p_child;
+         p_child = gtk_widget_get_next_sibling(p_child)) {
+        if (GtkWidget *p_found = find_action_row(p_child, s_app_id)) {
+            return p_found;
+        }
+    }
+    return nullptr;
+}
+
+GtkWidget *find_action_expander(GtkWidget *p_page, const std::string &s_action_id) {
+    for (GtkWidget *p_child = gtk_widget_get_first_child(p_page); p_child;
+         p_child = gtk_widget_get_next_sibling(p_child)) {
+        if (!GTK_IS_EXPANDER(p_child)) {
+            continue;
+        }
+        const char *s_id = static_cast<const char *>(
+            g_object_get_data(G_OBJECT(p_child), "filetype-action-id"));
+        if (nullptr != s_id && s_action_id == s_id) {
+            return p_child;
+        }
+    }
+    return nullptr;
+}
+
+void focus_actions_target(const std::shared_ptr<chooser_state_o> &p_state) {
+    if (nullptr == p_state || nullptr == p_state->p_actions_page ||
+        nullptr == p_state->p_notebook) {
+        return;
+    }
+    if (nullptr != p_state->p_notebook) {
+        gtk_notebook_set_current_page(GTK_NOTEBOOK(p_state->p_notebook), 4);
+    }
+    GtkWidget *p_target = nullptr;
+    if (!p_state->s_focus_app.empty()) {
+        for (GtkWidget *p_child = gtk_widget_get_first_child(p_state->p_actions_page); p_child;
+             p_child = gtk_widget_get_next_sibling(p_child)) {
+            if (GTK_IS_EXPANDER(p_child)) {
+                p_target = find_action_row(gtk_expander_get_child(GTK_EXPANDER(p_child)),
+                                           p_state->s_focus_app);
+                if (nullptr != p_target) {
+                    break;
+                }
+            }
+        }
+    }
+    if (nullptr == p_target && !p_state->s_focus_action.empty()) {
+        p_target = find_action_expander(p_state->p_actions_page, p_state->s_focus_action);
+        if (nullptr != p_target) {
+            gtk_expander_set_expanded(GTK_EXPANDER(p_target), TRUE);
+        }
+    }
+    if (nullptr != p_target) {
+        gtk_widget_grab_focus(p_target);
+    }
+}
 
 void refresh_chooser_views(const std::shared_ptr<chooser_state_o> &p_state,
                            const catalog::ranked_application_o &o_target, bool b_focus);
@@ -1017,9 +1095,15 @@ void free_run_button(gpointer p_data, GClosure *p_closure) {
     delete static_cast<run_button_o *>(p_data);
 }
 
+void focus_actions_target(const std::shared_ptr<chooser_state_o> &p_state);
+
 gboolean on_focus_installed_idle(gpointer p_data) {
     auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
-    focus_installed_application(*p_holder);
+    if (nullptr != p_holder && nullptr != *p_holder && (*p_holder)->b_install_from_actions) {
+        focus_actions_target(*p_holder);
+    } else if (nullptr != p_holder && nullptr != *p_holder) {
+        focus_installed_application(*p_holder);
+    }
     delete p_holder;
     return G_SOURCE_REMOVE;
 }
@@ -1198,6 +1282,7 @@ std::shared_ptr<install_dialog_o> show_install_dialog(
 struct row_action_o {
     std::shared_ptr<chooser_state_o> p_state;
     catalog::ranked_application_o o_application;
+    std::string s_action_id;
 };
 
 void on_open_clicked(GtkButton *p_button, gpointer p_data) {
@@ -1222,6 +1307,18 @@ void on_open_clicked(GtkButton *p_button, gpointer p_data) {
 void on_install_clicked(GtkButton *p_button, gpointer p_data) {
     (void)p_button;
     auto *p_action = static_cast<row_action_o *>(p_data);
+    if (nullptr != p_action->p_state->p_notebook && nullptr != p_action->p_state->p_actions_page &&
+        4 == gtk_notebook_get_current_page(GTK_NOTEBOOK(p_action->p_state->p_notebook))) {
+        p_action->p_state->b_install_from_actions = true;
+        p_action->p_state->s_focus_action = p_action->s_action_id;
+        p_action->p_state->s_focus_app =
+            p_action->o_application.p_catalog ? p_action->o_application.p_catalog->s_id
+                                              : p_action->o_application.s_identifier;
+    } else {
+        p_action->p_state->b_install_from_actions = false;
+        p_action->p_state->s_focus_action.clear();
+        p_action->p_state->s_focus_app.clear();
+    }
     show_install_dialog(GTK_WINDOW(p_action->p_state->p_window), p_action->p_state,
                         p_action->o_application, &p_action->p_state->o_identification,
                         p_action->p_state->p_installed.get());
@@ -1439,6 +1536,95 @@ void free_about_click(gpointer p_data, GClosure *p_closure) {
     delete static_cast<about_click_o *>(p_data);
 }
 
+std::string capability_evidence_text(const std::string &s_app_id,
+                                     const std::string &s_mime,
+                                     const std::string &s_action) {
+    try {
+        const catalog::capability_evidence_c o_evidence =
+            catalog::capability_evidence_c::load();
+        std::vector<const catalog::capability_evidence_record_o *> o_records;
+        for (const auto &o_record : o_evidence.records) {
+            if (o_record.o_claim.s_application == s_app_id &&
+                o_record.o_claim.s_mime == s_mime && o_record.o_claim.s_action == s_action) {
+                o_records.push_back(&o_record);
+            }
+        }
+        if (o_records.empty()) {
+            return "No evidence record is recorded for this operation. "
+                   "This does not establish that the application lacks support.";
+        }
+        bool b_failed_check = false;
+        std::string s_text;
+        for (const auto *p_record : o_records) {
+            if (p_record->o_verification && "failed" == p_record->o_verification->s_outcome) {
+                b_failed_check = true;
+            }
+            if (!s_text.empty()) {
+                s_text += "\n";
+            }
+            s_text += p_record->s_classification + ": " + p_record->s_summary;
+            if (p_record->o_documentation) {
+                s_text += "\n  Source: " + p_record->o_documentation->s_title + " — " +
+                          p_record->o_documentation->s_publisher + " [" +
+                          p_record->o_documentation->s_section + "] " +
+                          (p_record->o_documentation->s_url.empty()
+                               ? p_record->o_documentation->s_reference
+                               : p_record->o_documentation->s_url);
+            }
+            if (p_record->o_verification) {
+                s_text += "\n  Tested: " + p_record->o_verification->s_procedure + " on " +
+                          p_record->o_verification->s_fixture + " — " +
+                          p_record->o_verification->s_outcome + " (" +
+                          p_record->o_verification->s_date + ", version " +
+                          p_record->o_verification->s_software_version + ")";
+            }
+            s_text += "\n  Review: " + p_record->o_review.s_status + " " +
+                      p_record->o_review.s_date;
+            if (!p_record->o_limitations.empty()) {
+                s_text += "\n  Limitation: " + p_record->o_limitations.front();
+            }
+            for (const std::string &s_item : p_record->o_review.o_unresolved_discrepancies) {
+                s_text += "\n  Unresolved: " + s_item;
+            }
+        }
+        if (b_failed_check && s_text.find("passed") == std::string::npos) {
+            s_text = "A recorded check did not confirm support for this operation.\n" + s_text;
+        }
+        return s_text;
+    } catch (...) {
+        return "Evidence records are unavailable for this operation.";
+    }
+}
+
+struct evidence_toggle_o {
+    GtkWidget *p_button;
+    GtkWidget *p_revealer;
+    bool b_open = false;
+};
+
+void on_evidence_toggled(GtkButton *p_button, gpointer p_data) {
+    (void)p_button;
+    auto *p_toggle = static_cast<evidence_toggle_o *>(p_data);
+    if (nullptr == p_toggle) {
+        return;
+    }
+    p_toggle->b_open = !p_toggle->b_open;
+    gtk_button_set_label(GTK_BUTTON(p_toggle->p_button),
+                         p_toggle->b_open ? "Hide evidence" : "Show evidence");
+    gtk_revealer_set_reveal_child(GTK_REVEALER(p_toggle->p_revealer),
+                                  p_toggle->b_open ? TRUE : FALSE);
+    if (p_toggle->b_open) {
+        gtk_widget_grab_focus(p_toggle->p_revealer);
+    } else {
+        gtk_widget_grab_focus(p_toggle->p_button);
+    }
+}
+
+void free_evidence_toggle(gpointer p_data, GClosure *p_closure) {
+    (void)p_closure;
+    delete static_cast<evidence_toggle_o *>(p_data);
+}
+
 GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
                                  std::shared_ptr<chooser_state_o> p_state,
                                  const catalog::ranked_application_o &o_application,
@@ -1452,7 +1638,7 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
         set_accessible_name(p_button, "Open " + o_application.s_name);
         add_css_class(p_button, "suggested-action");
         gtk_widget_set_size_request(p_button, 88, -1);
-        auto *p_action = new row_action_o{p_state, o_application};
+        auto *p_action = new row_action_o{p_state, o_application, ""};
         g_signal_connect_data(G_OBJECT(p_button), "clicked", G_CALLBACK(on_open_clicked),
                               p_action, free_row_action, static_cast<GConnectFlags>(0));
         gtk_box_append(GTK_BOX(p_box), p_button);
@@ -1467,7 +1653,8 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
         GtkWidget *p_button = gtk_button_new_with_label("Install…");
         set_accessible_name(p_button, "Install " + o_application.s_name);
         gtk_widget_set_size_request(p_button, 88, -1);
-        auto *p_action = new row_action_o{p_state, o_application};
+        auto *p_action = new row_action_o{p_state, o_application,
+                                          p_capability ? p_capability->s_action : ""};
         g_signal_connect_data(G_OBJECT(p_button), "clicked", G_CALLBACK(on_install_clicked),
                               p_action, free_row_action, static_cast<GConnectFlags>(0));
         gtk_box_append(GTK_BOX(p_box), p_button);
@@ -1537,8 +1724,59 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
         add_css_class(p_reason, "filetype-dim");
         gtk_box_append(GTK_BOX(p_text_box), p_reason);
     }
+    if (p_capability) {
+        const catalog::capability_actions_c o_actions =
+            catalog::capability_actions_c::load();
+        const catalog::capability_action_o *p_action =
+            o_actions.get(p_capability->s_action);
+        if (nullptr != p_action && !p_action->o_conversion_losses.empty()) {
+            GtkWidget *p_loss =
+                make_label("Potential loss: " + p_action->o_conversion_losses.front(), true);
+            add_css_class(p_loss, "filetype-dim");
+            gtk_box_append(GTK_BOX(p_text_box), p_loss);
+        }
+        if (o_application.p_catalog) {
+            std::vector<std::string> o_missing;
+            for (const std::string &s_command : discovery::required_commands(
+                     *o_application.p_catalog, *p_capability, o_actions)) {
+                if (util::find_in_path(s_command).empty()) {
+                    o_missing.push_back(s_command);
+                }
+            }
+            if (!o_missing.empty()) {
+                GtkWidget *p_missing = make_label(
+                    "Requires missing component: " + util::join(o_missing, ", "), true);
+                add_css_class(p_missing, "filetype-warning");
+                gtk_box_append(GTK_BOX(p_text_box), p_missing);
+            }
+            const std::string s_evidence = capability_evidence_text(
+                o_application.p_catalog->s_id, p_capability->s_mime, p_capability->s_action);
+            const std::string s_button_label = "Show evidence";
+            GtkWidget *p_evidence_button = gtk_button_new_with_label(s_button_label.c_str());
+            set_accessible_name(p_evidence_button,
+                                "Show evidence for " + o_application.s_name + " " +
+                                    p_capability->label());
+            gtk_widget_set_halign(p_evidence_button, GTK_ALIGN_START);
+            GtkWidget *p_evidence_label = make_label(s_evidence, true);
+            add_css_class(p_evidence_label, "filetype-dim");
+            GtkWidget *p_revealer = gtk_revealer_new();
+            gtk_revealer_set_transition_type(GTK_REVEALER(p_revealer),
+                                             GTK_REVEALER_TRANSITION_TYPE_NONE);
+            gtk_revealer_set_child(GTK_REVEALER(p_revealer), p_evidence_label);
+            gtk_revealer_set_reveal_child(GTK_REVEALER(p_revealer), FALSE);
+            auto *p_toggle = new evidence_toggle_o{p_evidence_button, p_revealer, false};
+            g_signal_connect_data(G_OBJECT(p_evidence_button), "clicked",
+                                  G_CALLBACK(on_evidence_toggled), p_toggle,
+                                  free_evidence_toggle, static_cast<GConnectFlags>(0));
+            gtk_box_append(GTK_BOX(p_text_box), p_evidence_button);
+            gtk_box_append(GTK_BOX(p_text_box), p_revealer);
+        }
+    }
     gtk_box_append(GTK_BOX(p_box), p_text_box);
     gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(p_row), p_box);
+    const std::string s_row_id =
+        o_application.p_catalog ? o_application.p_catalog->s_id : o_application.s_identifier;
+    g_object_set_data_full(G_OBJECT(p_row), "filetype-app-id", g_strdup(s_row_id.c_str()), g_free);
     (void)p_window;
     (void)p_parent;
     return p_row;
@@ -1755,17 +1993,85 @@ void populate_relevant_page(const std::shared_ptr<chooser_state_o> &p_state,
     }
 }
 
+void apply_task_filter(const std::shared_ptr<chooser_state_o> &p_state) {
+    if (nullptr == p_state || nullptr == p_state->p_actions_page) {
+        return;
+    }
+    const std::string s_query =
+        (p_state->p_task_search && GTK_IS_EDITABLE(p_state->p_task_search))
+            ? util::to_lower(util::trim(gtk_editable_get_text(
+                  GTK_EDITABLE(p_state->p_task_search))))
+            : "";
+    p_state->s_task_filter = s_query;
+    bool b_any_visible = false;
+    for (GtkWidget *p_child = gtk_widget_get_first_child(p_state->p_actions_page); p_child;
+         p_child = gtk_widget_get_next_sibling(p_child)) {
+        if (!GTK_IS_EXPANDER(p_child)) {
+            continue;
+        }
+        const char *s_label = gtk_expander_get_label(GTK_EXPANDER(p_child));
+        const std::string s_lower = util::to_lower(s_label ? s_label : "");
+        const bool b_visible = s_query.empty() || s_lower.find(s_query) != std::string::npos;
+        gtk_widget_set_visible(p_child, b_visible ? TRUE : FALSE);
+        if (b_visible) {
+            b_any_visible = true;
+        }
+    }
+    if (nullptr != p_state->p_task_clear) {
+        gtk_widget_set_visible(p_state->p_task_clear, s_query.empty() ? FALSE : TRUE);
+    }
+    if (nullptr != p_state->p_task_no_match) {
+        gtk_widget_set_visible(p_state->p_task_no_match,
+                               (!s_query.empty() && !b_any_visible) ? TRUE : FALSE);
+    }
+}
+
+void on_task_search_changed(GtkSearchEntry *p_entry, gpointer p_data) {
+    (void)p_entry;
+    auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
+    if (nullptr != p_holder) {
+        apply_task_filter(*p_holder);
+    }
+}
+
+void on_task_clear_clicked(GtkButton *p_button, gpointer p_data) {
+    (void)p_button;
+    auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
+    if (nullptr == p_holder || nullptr == *p_holder ||
+        nullptr == (*p_holder)->p_task_search) {
+        return;
+    }
+    gtk_editable_set_text(GTK_EDITABLE((*p_holder)->p_task_search), "");
+    apply_task_filter(*p_holder);
+    gtk_widget_grab_focus((*p_holder)->p_task_search);
+}
+
+void free_state_holder_copy(gpointer p_data, GClosure *p_closure) {
+    (void)p_closure;
+    delete static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
+}
+
 void populate_actions_page(const std::shared_ptr<chooser_state_o> &p_state,
                            const catalog::action_groups_t &o_groups) {
     GtkWidget *p_page = p_state->p_actions_page;
-    std::set<std::string> o_expanded;
-    for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+    for (GtkWidget *p_child = gtk_widget_get_first_child(p_page); p_child;
          p_child = gtk_widget_get_next_sibling(p_child)) {
-        if (GTK_IS_EXPANDER(p_child) && gtk_expander_get_expanded(GTK_EXPANDER(p_child))) {
-            o_expanded.insert(gtk_expander_get_label(GTK_EXPANDER(p_child)));
+        if (GTK_IS_EXPANDER(p_child)) {
+            const char *s_action_id = static_cast<const char *>(
+                g_object_get_data(G_OBJECT(p_child), "filetype-action-id"));
+            if (nullptr != s_action_id) {
+                if (gtk_expander_get_expanded(GTK_EXPANDER(p_child))) {
+                    p_state->o_expanded_tasks.insert(s_action_id);
+                } else {
+                    p_state->o_expanded_tasks.erase(s_action_id);
+                }
+            }
         }
     }
     clear_box(p_page);
+    p_state->p_task_search = nullptr;
+    p_state->p_task_clear = nullptr;
+    p_state->p_task_no_match = nullptr;
     if (o_groups.empty()) {
         gtk_box_append(GTK_BOX(p_page),
                        make_label("No catalog actions are available for this file."));
@@ -1777,12 +2083,45 @@ void populate_actions_page(const std::shared_ptr<chooser_state_o> &p_state,
                               "and application version. Open starts the application so you can "
                               "perform the task yourself.",
                               true));
-    std::map<std::string, const catalog::action_matches_t *> o_by_label;
+    GtkWidget *p_search_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    GtkWidget *p_search = gtk_search_entry_new();
+    gtk_widget_set_hexpand(p_search, TRUE);
+    gtk_search_entry_set_placeholder_text(GTK_SEARCH_ENTRY(p_search),
+                                          "Find a task");
+    set_accessible_name(p_search, "Find a task");
+    gtk_editable_set_text(GTK_EDITABLE(p_search), p_state->s_task_filter.c_str());
+    p_state->p_task_search = p_search;
+    g_signal_connect_data(
+        G_OBJECT(p_search), "search-changed", G_CALLBACK(on_task_search_changed),
+        new std::shared_ptr<chooser_state_o>(p_state), free_state_holder_copy,
+        static_cast<GConnectFlags>(0));
+    gtk_box_append(GTK_BOX(p_search_row), p_search);
+    GtkWidget *p_clear = gtk_button_new_with_label("Clear search");
+    set_accessible_name(p_clear, "Clear task search");
+    p_state->p_task_clear = p_clear;
+    g_signal_connect_data(
+        G_OBJECT(p_clear), "clicked", G_CALLBACK(on_task_clear_clicked),
+        new std::shared_ptr<chooser_state_o>(p_state), free_state_holder_copy,
+        static_cast<GConnectFlags>(0));
+    gtk_box_append(GTK_BOX(p_search_row), p_clear);
+    gtk_box_append(GTK_BOX(p_page), p_search_row);
+    GtkWidget *p_no_match = make_label("No task matches the search. Clear the search to see every "
+                                       "task again.",
+                                       true);
+    p_state->p_task_no_match = p_no_match;
+    gtk_box_append(GTK_BOX(p_page), p_no_match);
+    std::map<std::string, std::pair<std::string, const catalog::action_matches_t *>> o_by_action;
     for (const auto &o_group : o_groups) {
-        o_by_label.emplace(o_group.second.front().o_capability.label(), &o_group.second);
+        o_by_action.emplace(std::string(o_group.first),
+                            std::make_pair(o_group.second.front().o_capability.label(),
+                                           &o_group.second));
     }
-    for (const auto &[s_label, p_tools] : o_by_label) {
+    for (const auto &[s_id, o_entry] : o_by_action) {
+        const std::string &s_label = o_entry.first;
+        const catalog::action_matches_t *p_tools = o_entry.second;
         GtkWidget *p_expander = gtk_expander_new(s_label.c_str());
+        g_object_set_data_full(G_OBJECT(p_expander), "filetype-action-id",
+                               g_strdup(s_id.c_str()), g_free);
         GtkWidget *p_list = gtk_list_box_new();
         gtk_list_box_set_selection_mode(GTK_LIST_BOX(p_list), GTK_SELECTION_NONE);
         add_css_class(p_list, "boxed-list");
@@ -1792,9 +2131,11 @@ void populate_actions_page(const std::shared_ptr<chooser_state_o> &p_state,
                                                       o_tool.o_application, &o_tool.o_capability));
         }
         gtk_expander_set_child(GTK_EXPANDER(p_expander), p_list);
-        gtk_expander_set_expanded(GTK_EXPANDER(p_expander), 0 < o_expanded.count(s_label));
+        gtk_expander_set_expanded(GTK_EXPANDER(p_expander),
+                                  0 < p_state->o_expanded_tasks.count(s_id));
         gtk_box_append(GTK_BOX(p_page), p_expander);
     }
+    apply_task_filter(p_state);
 }
 
 void focus_installed_application(const std::shared_ptr<chooser_state_o> &p_state) {
@@ -1825,7 +2166,8 @@ void refresh_chooser_views(const std::shared_ptr<chooser_state_o> &p_state,
     } catch (...) {
         return;
     }
-    if (b_focus) {
+    const bool b_from_actions = p_state->b_install_from_actions;
+    if (b_focus && !b_from_actions) {
         select_page(*p_state, 0);
     }
     populate_notices(p_state, p_state->o_recommendation);
@@ -1834,7 +2176,9 @@ void refresh_chooser_views(const std::shared_ptr<chooser_state_o> &p_state,
     if (p_state->p_actions_page) {
         populate_actions_page(p_state, p_state->o_recommendation.actions());
     }
-    if (b_focus) {
+    if (b_from_actions) {
+        focus_actions_target(p_state);
+    } else if (b_focus) {
         focus_installed_application(p_state);
     }
 }
@@ -1884,6 +2228,63 @@ gboolean on_self_test_refresh(gpointer p_data) {
                       << i_rows << ")\n";
             gtk_expander_set_expanded(p_expander, FALSE);
         }
+        bool b_search_ok = nullptr != (*p_holder)->p_task_search &&
+                           nullptr != (*p_holder)->p_task_clear;
+        if (b_search_ok) {
+            for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+                 p_child = gtk_widget_get_next_sibling(p_child)) {
+                if (GTK_IS_EXPANDER(p_child)) {
+                    gtk_expander_set_expanded(GTK_EXPANDER(p_child), TRUE);
+                    break;
+                }
+            }
+            gtk_editable_set_text(GTK_EDITABLE((*p_holder)->p_task_search), "notes");
+            apply_task_filter(*p_holder);
+            int i_visible = 0;
+            bool b_notes_only = true;
+            for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+                 p_child = gtk_widget_get_next_sibling(p_child)) {
+                if (GTK_IS_EXPANDER(p_child) && gtk_widget_get_visible(p_child)) {
+                    ++i_visible;
+                    const std::string s_label = gtk_expander_get_label(GTK_EXPANDER(p_child));
+                    if (s_label.find("notes") == std::string::npos) {
+                        b_notes_only = false;
+                    }
+                }
+            }
+            b_search_ok = b_notes_only && 1 == i_visible;
+            gtk_editable_set_text(GTK_EDITABLE((*p_holder)->p_task_search), "zzz-no-match");
+            apply_task_filter(*p_holder);
+            b_search_ok = b_search_ok && gtk_widget_get_visible((*p_holder)->p_task_clear) &&
+                          gtk_widget_get_visible((*p_holder)->p_task_no_match);
+            gtk_editable_set_text(GTK_EDITABLE((*p_holder)->p_task_search), "");
+            apply_task_filter(*p_holder);
+            int i_visible_after = 0;
+            for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+                 p_child = gtk_widget_get_next_sibling(p_child)) {
+                if (GTK_IS_EXPANDER(p_child) && gtk_widget_get_visible(p_child)) {
+                    ++i_visible_after;
+                }
+            }
+            b_search_ok = b_search_ok && 2 <= i_visible_after &&
+                          std::string(gtk_editable_get_text(
+                              GTK_EDITABLE((*p_holder)->p_task_search))).empty();
+        }
+        if (b_search_ok) {
+            std::cerr << "filetype: chooser task search ok\n";
+        } else {
+            std::cerr << "filetype: chooser task search failed\n";
+        }
+    }
+    const std::string s_evidence =
+        capability_evidence_text("poppler-utils", "application/pdf", "extract-text");
+    const std::string s_missing =
+        capability_evidence_text("missing.tool", "application/pdf", "extract-text");
+    if (s_evidence.find("Source:") != std::string::npos &&
+        s_missing.find("No evidence record") != std::string::npos) {
+        std::cerr << "filetype: chooser evidence ok\n";
+    } else {
+        std::cerr << "filetype: chooser evidence failed\n";
     }
     return G_SOURCE_REMOVE;
 }
@@ -2419,7 +2820,7 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
             ("Open with " + o_rec.o_default->s_name).c_str());
         set_accessible_name(p_default, "Open " + o_id.name() + " with " +
                                            o_rec.o_default->s_name);
-        auto *p_action_data = new row_action_o{p_state, *o_rec.o_default};
+        auto *p_action_data = new row_action_o{p_state, *o_rec.o_default, ""};
         g_signal_connect_data(G_OBJECT(p_default), "clicked", G_CALLBACK(on_open_clicked),
                               p_action_data, free_row_action,
                               static_cast<GConnectFlags>(0));

@@ -1,0 +1,18 @@
+{
+  "id": "pdf-form",
+  "revision": 1,
+  "origin": "project-owned minimal PDF constructed by the fixture generator",
+  "construction": "Deterministic uncompressed PDF with embedded fonts and explicit page objects.",
+  "permitted_differences": [
+    "Whitespace normalization",
+    "Line endings"
+  ],
+  "expected": {
+    "pages": 1,
+    "forms": 1,
+    "field": "full_name",
+    "initial": "Ada Lovelace",
+    "width": 612,
+    "height": 792
+  }
+}

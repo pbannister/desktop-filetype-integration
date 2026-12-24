@@ -25,6 +25,8 @@ The LLM does not load these files as project rules.
 - `16-file-clue-samples.md` — the clue samples tested against real downloaded formats, with their false positives and negatives.
 - [Evidence-based capability discovery](17-capability-discovery.md) — proposed evidence records, local observations, recommendations and delivery order.
 - [PDF capability verification plan](18-capability-verification.md) — proposed fixtures, checks, review procedures and quality targets.
+- [PDF capability verification results](19-capability-verification-results.md) — fixture matrix, verification outcomes and repeatable graphical procedures.
+- [Recommendation scenarios](20-recommendation-scenarios.md) — 21 scenario results and baseline comparison against the catalog.
 - `skeleton-knowledge-graph.md` — a mermaid graph of the prompt corpus and its relations.
 
 ## Canonical Files

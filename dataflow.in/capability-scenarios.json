@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "updated": "2026-12-24",
+  "scenarios": [
+    {
+      "id": "s01",
+      "family": "text",
+      "goal": "Extract selectable text from a normal PDF",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "extract-text",
+      "expected_suitable": [
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s02",
+      "family": "scanned",
+      "goal": "Make a scanned PDF searchable",
+      "fixture": "pdf-scanned-page",
+      "mime": "application/pdf",
+      "action": "recognize-text",
+      "expected_suitable": [
+        "ocrmypdf"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s03",
+      "family": "mixed",
+      "goal": "Extract text from a mixed text-and-scan PDF",
+      "fixture": "pdf-mixed-content",
+      "mime": "application/pdf",
+      "action": "extract-text",
+      "expected_suitable": [
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": "Explain that sampled text pages do not establish full coverage."
+    },
+    {
+      "id": "s04",
+      "family": "images",
+      "goal": "Extract embedded images without rendering pages",
+      "fixture": "pdf-embedded-images",
+      "mime": "application/pdf",
+      "action": "extract-images",
+      "expected_suitable": [
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s05",
+      "family": "render",
+      "goal": "Render every page as an image",
+      "fixture": "pdf-multiple-pages",
+      "mime": "application/pdf",
+      "action": "render-pages",
+      "expected_suitable": [
+        "ghostscript",
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s06",
+      "family": "reorder",
+      "goal": "Rearrange pages in a multi-page PDF",
+      "fixture": "pdf-multiple-pages",
+      "mime": "application/pdf",
+      "action": "reorder-pages",
+      "expected_suitable": [
+        "pdfarranger"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s07",
+      "family": "rotate",
+      "goal": "Rotate pages to correct orientation",
+      "fixture": "pdf-rotated-pages",
+      "mime": "application/pdf",
+      "action": "rotate-pages",
+      "expected_suitable": [
+        "pdfarranger"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s08",
+      "family": "split",
+      "goal": "Save selected pages as a new PDF",
+      "fixture": "pdf-multiple-pages",
+      "mime": "application/pdf",
+      "action": "split-pages",
+      "expected_suitable": [
+        "pdfarranger"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s09",
+      "family": "merge",
+      "goal": "Combine pages from two PDFs",
+      "fixture": "pdf-multiple-pages",
+      "mime": "application/pdf",
+      "action": "merge-documents",
+      "expected_suitable": [
+        "pdfarranger"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s10",
+      "family": "annotate",
+      "goal": "Add notes or highlights before choosing a tool",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "annotate",
+      "expected_suitable": [
+        "org.kde.okular",
+        "com.github.xournalpp.xournalpp"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s11",
+      "family": "graphics-edit",
+      "goal": "Edit imported vector graphics in a PDF",
+      "fixture": "pdf-vector-graphics",
+      "mime": "application/pdf",
+      "action": "edit-graphics",
+      "expected_suitable": [
+        "org.libreoffice.LibreOffice",
+        "org.inkscape.Inkscape"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s12",
+      "family": "reading",
+      "goal": "Read a PDF without changing the file",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "read",
+      "expected_suitable": [
+        "org.gnome.Papers",
+        "org.gnome.Evince",
+        "org.kde.okular",
+        "zathura",
+        "org.mozilla.firefox",
+        "org.chromium.Chromium",
+        "io.github.koodo-reader.Koodo-Reader"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s13",
+      "family": "present",
+      "goal": "Present PDF pages as slides",
+      "fixture": "pdf-multiple-pages",
+      "mime": "application/pdf",
+      "action": "present",
+      "expected_suitable": [
+        "impressive",
+        "pdfpc"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s14",
+      "family": "inspect-properties",
+      "goal": "Inspect title, author, page count and page size",
+      "fixture": "pdf-document-properties",
+      "mime": "application/pdf",
+      "action": "inspect-properties",
+      "expected_suitable": [
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s15",
+      "family": "inspect-structure",
+      "goal": "Check the PDF object structure",
+      "fixture": "pdf-document-properties",
+      "mime": "application/pdf",
+      "action": "inspect-structure",
+      "expected_suitable": [
+        "qpdf"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s16",
+      "family": "repair",
+      "goal": "Try recovering a damaged PDF structure",
+      "fixture": "pdf-document-properties",
+      "mime": "application/pdf",
+      "action": "repair",
+      "expected_suitable": [
+        "qpdf"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s17",
+      "family": "missing-component",
+      "goal": "Name the missing qpdf component instead of claiming readiness",
+      "fixture": "pdf-document-properties",
+      "mime": "application/pdf",
+      "action": "inspect-structure",
+      "expected_suitable": [
+        "qpdf"
+      ],
+      "expected_empty_actions": false,
+      "notes": "Unavailable when qpdf is absent; readiness must say requires components."
+    },
+    {
+      "id": "s18",
+      "family": "no-capability",
+      "goal": "Show an honest gap for a format without recorded actions",
+      "fixture": "sample.txt",
+      "mime": "text/plain",
+      "action": "",
+      "expected_suitable": [],
+      "expected_empty_actions": true,
+      "notes": ""
+    },
+    {
+      "id": "s19",
+      "family": "single-page",
+      "goal": "Explain when page rearrangement is useful for one page",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "reorder-pages",
+      "expected_suitable": [
+        "pdfarranger"
+      ],
+      "expected_empty_actions": false,
+      "notes": ""
+    },
+    {
+      "id": "s20",
+      "family": "annotation-import",
+      "goal": "Reveal that an annotator imports the PDF before Open",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "annotate",
+      "expected_suitable": [
+        "org.kde.okular",
+        "com.github.xournalpp.xournalpp"
+      ],
+      "expected_empty_actions": false,
+      "notes": "Rows must show native versus import and any potential loss."
+    },
+    {
+      "id": "s21",
+      "family": "evidence-scope",
+      "goal": "Keep versions and conflicting evidence visible",
+      "fixture": "pdf-selectable-text",
+      "mime": "application/pdf",
+      "action": "extract-text",
+      "expected_suitable": [
+        "poppler-utils"
+      ],
+      "expected_empty_actions": false,
+      "notes": "Evidence includes documented and tested records; conflicts remain visible."
+    }
+  ]
+}

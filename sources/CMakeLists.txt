@@ -74,12 +74,21 @@ add_library(application_catalog STATIC
     catalog/application_catalog.cpp
     catalog/capability_actions.cpp
     catalog/capability_evidence.cpp
+    catalog/capability_verify.cpp
     "${CMAKE_CURRENT_BINARY_DIR}/catalog_data.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/capability_actions_data.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/capability_evidence_data.cpp")
 target_include_directories(application_catalog PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(application_catalog PUBLIC about_links desktop_application
     project_context file_identifier file_clues mime_index file_util)
+
+add_library(local_discovery STATIC discovery/local_capabilities.cpp)
+target_include_directories(local_discovery PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(local_discovery PUBLIC application_catalog file_util)
+
+add_library(pdf_inspect STATIC inspect/pdf_inspector.cpp)
+target_include_directories(pdf_inspect PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(pdf_inspect PUBLIC file_util)
 
 add_library(file_launcher STATIC launch/file_launcher.cpp)
 target_include_directories(file_launcher PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -98,9 +107,9 @@ add_executable(filetype
     tools/main.cpp
     tools/cli.cpp
     tools/gtk_chooser.cpp)
-target_link_libraries(filetype PRIVATE application_catalog desktop_integration
-    catalog_enrich file_launcher file_identifier file_clues desktop_application
-    about_links mime_index version_info file_util)
+target_link_libraries(filetype PRIVATE application_catalog local_discovery pdf_inspect
+    desktop_integration catalog_enrich file_launcher file_identifier file_clues
+    desktop_application about_links mime_index version_info file_util)
 
 if(PkgConfig_FOUND)
     pkg_check_modules(GTK4 IMPORTED_TARGET gtk4)
@@ -155,6 +164,12 @@ target_link_libraries(capability-actions-test PRIVATE application_catalog)
 
 add_executable(capability-evidence-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/capability_evidence_test.cpp")
 target_link_libraries(capability-evidence-test PRIVATE application_catalog)
+
+add_executable(pdf-inspect-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/pdf_inspect_test.cpp")
+target_link_libraries(pdf-inspect-test PRIVATE pdf_inspect)
+
+add_executable(local-discovery-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/local_discovery_test.cpp")
+target_link_libraries(local-discovery-test PRIVATE local_discovery application_catalog)
 
 add_executable(desktop-integration-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/desktop_integration_test.cpp")
 target_link_libraries(desktop-integration-test PRIVATE desktop_integration)

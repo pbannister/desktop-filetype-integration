@@ -70,6 +70,1054 @@
         "unresolved_discrepancies": [],
         "supersedes": []
       }
+    },
+    {
+      "id": "org-libreoffice-libreoffice-edit-graphics-manual",
+      "claim": {
+        "application": "org.libreoffice.LibreOffice",
+        "mime": "application/pdf",
+        "action": "edit-graphics"
+      },
+      "classification": "documented",
+      "summary": "LibreOffice Draw Guide: Editing PDF files documents edit graphics support (import).",
+      "versions": [
+        "25.8"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "LibreOffice"
+      ],
+      "limitations": [
+        "Open a PDF in Draw to edit imported objects. Fonts and layout may change."
+      ],
+      "documentation": {
+        "publisher": "The Document Foundation",
+        "title": "LibreOffice Draw Guide: Editing PDF files",
+        "url": "https://books.libreoffice.org/",
+        "section": "Editing PDF files",
+        "source_version": "25.8"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-gnome-papers-read-manual",
+      "claim": {
+        "application": "org.gnome.Papers",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Papers user help: Viewing documents documents read the document support (native).",
+      "versions": [
+        "48"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Papers"
+      ],
+      "limitations": [
+        "Read and navigate PDF pages in GNOME."
+      ],
+      "documentation": {
+        "publisher": "GNOME Project",
+        "title": "Papers user help: Viewing documents",
+        "url": "https://help.gnome.org/users/papers/stable/",
+        "section": "Viewing documents",
+        "source_version": "48"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-gnome-evince-read-manual",
+      "claim": {
+        "application": "org.gnome.Evince",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Evince user guide: PDF documents documents read the document support (native).",
+      "versions": [
+        "46"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Document Viewer"
+      ],
+      "limitations": [
+        "Read PDF and PostScript documents in the same viewer."
+      ],
+      "documentation": {
+        "publisher": "GNOME Project",
+        "title": "Evince user guide: PDF documents",
+        "url": "https://help.gnome.org/users/evince/stable/",
+        "section": "PDF documents",
+        "source_version": "46"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-kde-okular-read-manual",
+      "claim": {
+        "application": "org.kde.okular",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Okular Handbook: Viewing documents documents read the document support (native).",
+      "versions": [
+        "24.12"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Okular"
+      ],
+      "limitations": [
+        "Read documents and review annotations."
+      ],
+      "documentation": {
+        "publisher": "KDE Project",
+        "title": "Okular Handbook: Viewing documents",
+        "url": "https://docs.kde.org/stable5/en/okular/okular/",
+        "section": "Viewing documents",
+        "source_version": "24.12"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-kde-okular-annotate-manual",
+      "claim": {
+        "application": "org.kde.okular",
+        "mime": "application/pdf",
+        "action": "annotate"
+      },
+      "classification": "documented",
+      "summary": "Okular Handbook: Annotations documents add notes or highlights support (native).",
+      "versions": [
+        "24.12"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Okular"
+      ],
+      "limitations": [
+        "Highlight passages and attach notes to the document."
+      ],
+      "documentation": {
+        "publisher": "KDE Project",
+        "title": "Okular Handbook: Annotations",
+        "url": "https://docs.kde.org/stable5/en/okular/okular/",
+        "section": "Annotations",
+        "source_version": "24.12"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "zathura-read-manual",
+      "claim": {
+        "application": "zathura",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "zathura manual page documents read the document support (native).",
+      "versions": [
+        "0.5"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Zathura"
+      ],
+      "limitations": [
+        "Navigate pages with the keyboard. A PDF backend is required.",
+        "The backend package is a separate dependency from the zathura executable."
+      ],
+      "documentation": {
+        "publisher": "pwmt.org",
+        "title": "zathura manual page",
+        "url": "https://pwmt.org/projects/zathura/documentation/",
+        "section": "DESCRIPTION",
+        "source_version": "0.5"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [
+          "The PDF backend is installed separately; confirm the local backend package before relying on PDF support."
+        ],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "com-github-xournalpp-xournalpp-annotate-manual",
+      "claim": {
+        "application": "com.github.xournalpp.xournalpp",
+        "mime": "application/pdf",
+        "action": "annotate"
+      },
+      "classification": "documented",
+      "summary": "Xournal++ User Manual: PDF files documents add notes or highlights support (import).",
+      "versions": [
+        "1.2"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Xournal++"
+      ],
+      "limitations": [
+        "Write or sketch over imported pages. Export a PDF to share the annotated copy."
+      ],
+      "documentation": {
+        "publisher": "Xournal++ project",
+        "title": "Xournal++ User Manual: PDF files",
+        "url": "https://xournalpp.github.io/guide/",
+        "section": "PDF files",
+        "source_version": "1.2"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "pdfarranger-reorder-pages-manual",
+      "claim": {
+        "application": "pdfarranger",
+        "mime": "application/pdf",
+        "action": "reorder-pages"
+      },
+      "classification": "documented",
+      "summary": "PDF Arranger README: Page operations documents rearrange pages support (native).",
+      "versions": [
+        "1.11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "PDF Arranger"
+      ],
+      "limitations": [
+        "Drag page thumbnails into a new order without editing the text."
+      ],
+      "documentation": {
+        "publisher": "PDF Arranger project",
+        "title": "PDF Arranger README: Page operations",
+        "url": "https://github.com/pdfarranger/pdfarranger",
+        "section": "Page operations",
+        "source_version": "1.11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "pdfarranger-rotate-pages-manual",
+      "claim": {
+        "application": "pdfarranger",
+        "mime": "application/pdf",
+        "action": "rotate-pages"
+      },
+      "classification": "documented",
+      "summary": "PDF Arranger README: Page operations documents rotate pages support (native).",
+      "versions": [
+        "1.11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "PDF Arranger"
+      ],
+      "limitations": [
+        "Turn selected pages to correct their orientation."
+      ],
+      "documentation": {
+        "publisher": "PDF Arranger project",
+        "title": "PDF Arranger README: Page operations",
+        "url": "https://github.com/pdfarranger/pdfarranger",
+        "section": "Page operations",
+        "source_version": "1.11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "pdfarranger-split-pages-manual",
+      "claim": {
+        "application": "pdfarranger",
+        "mime": "application/pdf",
+        "action": "split-pages"
+      },
+      "classification": "documented",
+      "summary": "PDF Arranger README: Page operations documents save selected pages support (native).",
+      "versions": [
+        "1.11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "PDF Arranger"
+      ],
+      "limitations": [
+        "Save selected pages as a separate PDF."
+      ],
+      "documentation": {
+        "publisher": "PDF Arranger project",
+        "title": "PDF Arranger README: Page operations",
+        "url": "https://github.com/pdfarranger/pdfarranger",
+        "section": "Page operations",
+        "source_version": "1.11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "pdfarranger-merge-documents-manual",
+      "claim": {
+        "application": "pdfarranger",
+        "mime": "application/pdf",
+        "action": "merge-documents"
+      },
+      "classification": "documented",
+      "summary": "PDF Arranger README: Page operations documents combine documents support (native).",
+      "versions": [
+        "1.11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "PDF Arranger"
+      ],
+      "limitations": [
+        "Combine pages from multiple PDF files into one document."
+      ],
+      "documentation": {
+        "publisher": "PDF Arranger project",
+        "title": "PDF Arranger README: Page operations",
+        "url": "https://github.com/pdfarranger/pdfarranger",
+        "section": "Page operations",
+        "source_version": "1.11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "ghostscript-render-pages-manual",
+      "claim": {
+        "application": "ghostscript",
+        "mime": "application/pdf",
+        "action": "render-pages"
+      },
+      "classification": "documented",
+      "summary": "Ghostscript documentation: Render pages to raster devices documents save whole pages as images support (native).",
+      "versions": [
+        "10.06"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Ghostscript"
+      ],
+      "limitations": [
+        "Render PDF pages as images from the command line."
+      ],
+      "documentation": {
+        "publisher": "Artifex",
+        "title": "Ghostscript documentation: Render pages to raster devices",
+        "url": "https://www.ghostscript.com/doc/current/Use.htm",
+        "section": "Output devices",
+        "source_version": "10.06"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-utils-extract-images-manual",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "extract-images"
+      },
+      "classification": "documented",
+      "summary": "pdfimages(1) manual page documents extract embedded images support (native).",
+      "versions": [
+        "26.01"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Poppler utilities"
+      ],
+      "limitations": [
+        "Use pdfimages to extract embedded images rather than whole pages."
+      ],
+      "documentation": {
+        "publisher": "Poppler",
+        "title": "pdfimages(1) manual page",
+        "url": "https://poppler.freedesktop.org/",
+        "section": "DESCRIPTION",
+        "source_version": "26.01"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-utils-inspect-properties-manual",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "inspect-properties"
+      },
+      "classification": "documented",
+      "summary": "pdfinfo(1) manual page documents examine document properties support (native).",
+      "versions": [
+        "26.01"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Poppler utilities"
+      ],
+      "limitations": [
+        "Use pdfinfo to inspect page count, page size and document metadata."
+      ],
+      "documentation": {
+        "publisher": "Poppler",
+        "title": "pdfinfo(1) manual page",
+        "url": "https://poppler.freedesktop.org/",
+        "section": "DESCRIPTION",
+        "source_version": "26.01"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-utils-render-pages-manual",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "render-pages"
+      },
+      "classification": "documented",
+      "summary": "pdftoppm(1) manual page documents save whole pages as images support (native).",
+      "versions": [
+        "26.01"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Poppler utilities"
+      ],
+      "limitations": [
+        "Use pdftoppm to render entire pages as images."
+      ],
+      "documentation": {
+        "publisher": "Poppler",
+        "title": "pdftoppm(1) manual page",
+        "url": "https://poppler.freedesktop.org/",
+        "section": "DESCRIPTION",
+        "source_version": "26.01"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "qpdf-repair-manual",
+      "claim": {
+        "application": "qpdf",
+        "mime": "application/pdf",
+        "action": "repair"
+      },
+      "classification": "documented",
+      "summary": "QPDF Manual: Recovering damaged files documents repair a damaged document support (native).",
+      "versions": [
+        "11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "QPDF"
+      ],
+      "limitations": [
+        "Try to recover a damaged PDF structure. Missing page content may be lost."
+      ],
+      "documentation": {
+        "publisher": "QPDF project",
+        "title": "QPDF Manual: Recovering damaged files",
+        "url": "https://qpdf.readthedocs.io/en/stable/",
+        "section": "Recovery",
+        "source_version": "11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "qpdf-inspect-structure-manual",
+      "claim": {
+        "application": "qpdf",
+        "mime": "application/pdf",
+        "action": "inspect-structure"
+      },
+      "classification": "documented",
+      "summary": "QPDF Manual: Checking a PDF documents check document structure support (native).",
+      "versions": [
+        "11"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "QPDF"
+      ],
+      "limitations": [
+        "Check the structure of a PDF with qpdf --check."
+      ],
+      "documentation": {
+        "publisher": "QPDF project",
+        "title": "QPDF Manual: Checking a PDF",
+        "url": "https://qpdf.readthedocs.io/en/stable/",
+        "section": "Inspection",
+        "source_version": "11"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "ocrmypdf-recognize-text-manual",
+      "claim": {
+        "application": "ocrmypdf",
+        "mime": "application/pdf",
+        "action": "recognize-text"
+      },
+      "classification": "documented",
+      "summary": "OCRmyPDF documentation: Introduction documents make scanned pages searchable support (native).",
+      "versions": [
+        "16"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "OCRmyPDF"
+      ],
+      "limitations": [
+        "Add a searchable text layer to scanned pages. Recognition can make mistakes."
+      ],
+      "documentation": {
+        "publisher": "OCRmyPDF project",
+        "title": "OCRmyPDF documentation: Introduction",
+        "url": "https://ocrmypdf.readthedocs.io/en/latest/",
+        "section": "Introduction",
+        "source_version": "16"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "io-github-koodo-reader-koodo-reader-read-manual",
+      "claim": {
+        "application": "io.github.koodo-reader.Koodo-Reader",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Koodo Reader documentation: Supported formats documents read the document support (native).",
+      "versions": [
+        "2"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Koodo Reader"
+      ],
+      "limitations": [
+        "Read PDFs alongside other ebooks in a library."
+      ],
+      "documentation": {
+        "publisher": "Koodo Reader project",
+        "title": "Koodo Reader documentation: Supported formats",
+        "url": "https://www.koodoreader.com/",
+        "section": "Supported formats",
+        "source_version": "2"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-inkscape-inkscape-edit-graphics-manual",
+      "claim": {
+        "application": "org.inkscape.Inkscape",
+        "mime": "application/pdf",
+        "action": "edit-graphics"
+      },
+      "classification": "documented",
+      "summary": "Inkscape manual: Importing PDF files documents edit graphics support (import).",
+      "versions": [
+        "1.4"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Inkscape"
+      ],
+      "limitations": [
+        "Edit imported vector shapes. Text and layout may change during import."
+      ],
+      "documentation": {
+        "publisher": "Inkscape project",
+        "title": "Inkscape manual: Importing PDF files",
+        "url": "https://inkscape-manuals.readthedocs.io/en/latest/",
+        "section": "Importing PDF files",
+        "source_version": "1.4"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-mozilla-firefox-read-manual",
+      "claim": {
+        "application": "org.mozilla.firefox",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Firefox help: View PDF files in Firefox documents read the document support (native).",
+      "versions": [
+        "135"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Firefox"
+      ],
+      "limitations": [
+        "Read the PDF in a Firefox tab."
+      ],
+      "documentation": {
+        "publisher": "Mozilla",
+        "title": "Firefox help: View PDF files in Firefox",
+        "url": "https://support.mozilla.org/kb/view-pdf-files-firefox",
+        "section": "PDF viewer",
+        "source_version": "135"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "org-chromium-chromium-read-manual",
+      "claim": {
+        "application": "org.chromium.Chromium",
+        "mime": "application/pdf",
+        "action": "read"
+      },
+      "classification": "documented",
+      "summary": "Chromium documentation: PDF viewer documents read the document support (native).",
+      "versions": [
+        "135"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Chromium"
+      ],
+      "limitations": [
+        "Read the PDF in a Chromium tab."
+      ],
+      "documentation": {
+        "publisher": "Chromium project",
+        "title": "Chromium documentation: PDF viewer",
+        "url": "https://www.chromium.org/Home",
+        "section": "PDF viewer",
+        "source_version": "135"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "impressive-present-manual",
+      "claim": {
+        "application": "impressive",
+        "mime": "application/pdf",
+        "action": "present"
+      },
+      "classification": "documented",
+      "summary": "Impressive manual page documents present slides support (native).",
+      "versions": [
+        "0.13"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "Impressive"
+      ],
+      "limitations": [
+        "Present PDF pages as slides using OpenGL."
+      ],
+      "documentation": {
+        "publisher": "Impressive project",
+        "title": "Impressive manual page",
+        "url": "https://sourceforge.net/projects/impressive/",
+        "section": "Presentation mode",
+        "source_version": "0.13"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "pdfpc-present-manual",
+      "claim": {
+        "application": "pdfpc",
+        "mime": "application/pdf",
+        "action": "present"
+      },
+      "classification": "documented",
+      "summary": "pdfpc documentation: Presenter console documents present slides support (native).",
+      "versions": [
+        "4.6"
+      ],
+      "conditions": [
+        "Use the recorded application version or a compatible newer release."
+      ],
+      "dependencies": [
+        "PDF Presenter Console"
+      ],
+      "limitations": [
+        "Show slides on a second display while keeping notes and a timer on your screen."
+      ],
+      "documentation": {
+        "publisher": "pdfpc project",
+        "title": "pdfpc documentation: Presenter console",
+        "url": "https://pdfpc.github.io/",
+        "section": "Presenter console",
+        "source_version": "4.6"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-pdftotext-fixture-pass",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "extract-text"
+      },
+      "classification": "tested",
+      "summary": "pdftotext printed the expected words in reading order.",
+      "versions": [
+        "26.01.0"
+      ],
+      "conditions": [
+        "Linux x86_64",
+        "Controlled project fixture",
+        "Offline execution"
+      ],
+      "dependencies": [
+        "pdftotext"
+      ],
+      "limitations": [
+        "Result applies to the recorded fixture, version, and environment only."
+      ],
+      "verification": {
+        "procedure": "pdf-text-extraction",
+        "fixture": "pdf-selectable-text",
+        "software_version": "26.01.0",
+        "environment": "Linux x86_64",
+        "date": "2026-12-24",
+        "expected": "Known words appear in reading order.",
+        "observation": "pdftotext printed the expected words in reading order.",
+        "outcome": "passed",
+        "diagnostics": []
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-pdfimages-fixture-pass",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "extract-images"
+      },
+      "classification": "tested",
+      "summary": "pdfimages -list reported both embedded 2x2 images.",
+      "versions": [
+        "26.01.0"
+      ],
+      "conditions": [
+        "Linux x86_64",
+        "Controlled project fixture",
+        "Offline execution"
+      ],
+      "dependencies": [
+        "pdfimages"
+      ],
+      "limitations": [
+        "Result applies to the recorded fixture, version, and environment only."
+      ],
+      "verification": {
+        "procedure": "pdf-image-extraction",
+        "fixture": "pdf-embedded-images",
+        "software_version": "26.01.0",
+        "environment": "Linux x86_64",
+        "date": "2026-12-24",
+        "expected": "Two 2x2 embedded images are reported.",
+        "observation": "pdfimages -list reported both embedded 2x2 images.",
+        "outcome": "passed",
+        "diagnostics": []
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-pdfinfo-fixture-pass",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "inspect-properties"
+      },
+      "classification": "tested",
+      "summary": "pdfinfo reported the expected title, author, page count, and page size.",
+      "versions": [
+        "26.01.0"
+      ],
+      "conditions": [
+        "Linux x86_64",
+        "Controlled project fixture",
+        "Offline execution"
+      ],
+      "dependencies": [
+        "pdfinfo"
+      ],
+      "limitations": [
+        "Result applies to the recorded fixture, version, and environment only."
+      ],
+      "verification": {
+        "procedure": "pdf-property-inspection",
+        "fixture": "pdf-document-properties",
+        "software_version": "26.01.0",
+        "environment": "Linux x86_64",
+        "date": "2026-12-24",
+        "expected": "Title, author, page count, and page size match.",
+        "observation": "pdfinfo reported the expected title, author, page count, and page size.",
+        "outcome": "passed",
+        "diagnostics": []
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-pdftoppm-fixture-pass",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "render-pages"
+      },
+      "classification": "tested",
+      "summary": "pdftoppm produced three page images with the expected dimensions and distinct markers.",
+      "versions": [
+        "26.01.0"
+      ],
+      "conditions": [
+        "Linux x86_64",
+        "Controlled project fixture",
+        "Offline execution"
+      ],
+      "dependencies": [
+        "pdftoppm"
+      ],
+      "limitations": [
+        "Result applies to the recorded fixture, version, and environment only."
+      ],
+      "verification": {
+        "procedure": "pdf-page-rendering",
+        "fixture": "pdf-multiple-pages",
+        "software_version": "26.01.0",
+        "environment": "Linux x86_64",
+        "date": "2026-12-24",
+        "expected": "Three page images are produced with expected dimensions.",
+        "observation": "pdftoppm produced three page images with the expected dimensions and distinct markers.",
+        "outcome": "passed",
+        "diagnostics": []
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "ghostscript-gs-fixture-pass",
+      "claim": {
+        "application": "ghostscript",
+        "mime": "application/pdf",
+        "action": "render-pages"
+      },
+      "classification": "tested",
+      "summary": "Ghostscript produced three page images with the expected dimensions.",
+      "versions": [
+        "10.06.0"
+      ],
+      "conditions": [
+        "Linux x86_64",
+        "Controlled project fixture",
+        "Offline execution"
+      ],
+      "dependencies": [
+        "gs"
+      ],
+      "limitations": [
+        "Result applies to the recorded fixture, version, and environment only."
+      ],
+      "verification": {
+        "procedure": "ghostscript-page-rendering",
+        "fixture": "pdf-multiple-pages",
+        "software_version": "10.06.0",
+        "environment": "Linux x86_64",
+        "date": "2026-12-24",
+        "expected": "Three page images are produced with expected dimensions.",
+        "observation": "Ghostscript produced three page images with the expected dimensions.",
+        "outcome": "passed",
+        "diagnostics": []
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
     }
   ]
 }

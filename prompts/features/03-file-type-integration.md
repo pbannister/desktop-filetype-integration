@@ -66,6 +66,12 @@ never a dead end.
 - `FILETYPE-R054` — The text output of `identify` and `apps` must show each ranked application's role, usefulness, and reasons, mirroring the chooser badges.
 - `FILETYPE-R055` — The intent ranking must be covered by a test matrix across categories for view, edit, run, convert, inspect, extract, and manage intents.
 - `FILETYPE-R056` — The installation must provide a Folio plugin for Omarchy with a right-click Choose Application action and details column rows for the type, confidence, and recommendation; the plugin must require `filetype` and `jq` on `PATH` and must not be required for the handler, Open With, or command line.
+- `FILETYPE-R057` — Every PDF capability claim must have traceable documented evidence and the catalog must report evidence and coverage in text and JSON, including missing, conflicting, outdated and version-mismatched records.
+- `FILETYPE-R058` — The repository must ship deterministic PDF fixtures with independent expectations and separately verify Poppler text extraction, image extraction, property inspection and page rendering, plus Ghostscript rendering, QPDF structure checks and OCR, reporting unavailable prerequisites honestly.
+- `FILETYPE-R059` — Local capability discovery must inspect required commands for each claim and cache observations by installation identity and version, invalidating them when a component is removed or changes.
+- `FILETYPE-R060` — `filetype inspect` must report bounded PDF properties, text-layer observations, scope and incomplete work without executing embedded content or using the network.
+- `FILETYPE-R061` — The chooser must support task search with clear recovery, readiness, prerequisites, import losses and inline evidence, and preserve the comparison and focus after installation.
+- `FILETYPE-R062` — At least 20 recommendation scenarios must be recorded and reported against the baseline before ranking changes.
 
 ## Behavior
 

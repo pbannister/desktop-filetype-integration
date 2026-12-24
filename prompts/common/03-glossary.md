@@ -263,6 +263,19 @@ authoritative file; the glossary never states a rule.
 
 - The local-only summary printed by `filetype catalog-enrich --status`: catalog size and age, homepages present and missing, and check counts by age.
 
+## Local capability observation
+
+- A device-local record of whether the commands needed for one capability claim are installed, with their versions and an installation identity.
+- It is cached outside the repository and invalidated when a component is removed or changes.
+
+## PDF fixture
+
+- A deterministic, project-owned PDF under `dataflow.in/capability-fixtures/` with an independent expectation under `dataflow.in/capability-expectations/`.
+
+## Recommendation scenario
+
+- A recorded goal, input, conditions, suitable outcomes and explanation used to compare recommendation quality against a baseline.
+
 ## Claim key
 
 - The combination of an application ID, exact MIME type, and action identifier that names one capability claim.

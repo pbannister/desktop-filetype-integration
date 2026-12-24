@@ -11,6 +11,7 @@ namespace filetype::catalog {
 constexpr int CAPABILITY_EVIDENCE_SCHEMA = 1;
 
 class application_catalog_c;
+class capability_actions_c;
 
 bool is_capability_classification(const std::string &s_value);
 bool is_capability_outcome(const std::string &s_value);
@@ -81,6 +82,17 @@ class capability_evidence_c {
 
     std::vector<std::string> validate(const application_catalog_c &o_catalog) const;
     bool has_applicable_pass(const capability_claim_o &o_claim) const;
+    json::value_c evidence_report(const application_catalog_c &o_catalog,
+                                  const capability_actions_c &o_actions,
+                                  const std::string &s_application = "",
+                                  const std::string &s_mime = "",
+                                  const std::string &s_action = "",
+                                  const std::string &s_as_of = "") const;
+    json::value_c coverage_report(const application_catalog_c &o_catalog,
+                                  const capability_actions_c &o_actions,
+                                  const std::string &s_mime = "",
+                                  const std::string &s_as_of = "",
+                                  int i_review_days = 365) const;
     json::value_c to_json() const;
 
     std::vector<capability_evidence_record_o> records;

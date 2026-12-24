@@ -12,25 +12,31 @@ The first milestone is a reproducible explanation of how Poppler extracts text f
 
 * [x] A. Define and validate capability evidence records while preserving existing curated claims.
 * [x] B. Centralize action names, intents, input conditions and outputs, preserving the 15 PDF action identifiers.
-* [ ] C. Review all 25 PDF claims against authoritative documentation and record sources, limitations and unresolved questions.
-* [ ] D. Report evidence and coverage in text and JSON, including missing, conflicting and outdated records.
-* [ ] E. Create deterministic PDF fixtures, independent expectations and a repeatable verification procedure.
-* [ ] F. Verify Poppler text extraction, image extraction, property inspection and page rendering separately.
+* [x] C. Review all 25 PDF claims against authoritative documentation and record sources, limitations and unresolved questions.
+* [x] D. Report evidence and coverage in text and JSON, including missing, conflicting and outdated records.
+* [x] E. Create deterministic PDF fixtures, independent expectations and a repeatable verification procedure.
+* [x] F. Verify Poppler text extraction, image extraction, property inspection and page rendering separately.
 
 #### Second milestone: recommendations for the selected file
 
-* [ ] G. Verify Ghostscript, QPDF and OCRmyPDF operations and write four repeatable graphical verification procedures.
-* [ ] H. Discover installed capabilities and dependencies locally and invalidate observations when components change.
-* [ ] I. Inspect PDF properties within resource limits and distinguish incomplete observations from confirmed absences.
-* [ ] J. Capture baseline scenarios before changing rankings, then explain recommendations using evidence, availability and file properties.
-* [ ] K. Improve the [GTK chooser](documents/17-capability-discovery.md#k-present-a-decision-the-user-can-check) and run the [chooser checks](documents/18-capability-verification.md#k-check-the-gtk-chooser).
-    * [ ] K1. Help users find a task and recover from an empty search while keeping ordinary file opening available.
-    * [ ] K2. Compare tools by readiness, prerequisites and import losses using the assessment from J.
-    * [ ] K3. Show local evidence for each recommendation and return keyboard focus to the comparison.
-    * [ ] K4. Preserve the comparison after installation and test recovery, keyboard navigation and enlarged text.
-* [ ] L. Run at least 20 recommendation scenarios and report changes in suitability, coverage and explanations against the baseline.
+* [x] G. Verify Ghostscript, QPDF and OCRmyPDF operations and write four repeatable graphical verification procedures.
+* [x] H. Discover installed capabilities and dependencies locally and invalidate observations when components change.
+* [x] I. Inspect PDF properties within resource limits and distinguish incomplete observations from confirmed absences.
+* [x] J. Capture baseline scenarios before changing rankings, then explain recommendations using evidence, availability and file properties.
+* [x] K. Improve the [GTK chooser](documents/17-capability-discovery.md#k-present-a-decision-the-user-can-check) and run the [chooser checks](documents/18-capability-verification.md#k-check-the-gtk-chooser).
+    * [x] K1. Help users find a task and recover from an empty search while keeping ordinary file opening available.
+    * [x] K2. Compare tools by readiness, prerequisites and import losses using the assessment from J.
+    * [x] K3. Show local evidence for each recommendation and return keyboard focus to the comparison.
+    * [x] K4. Preserve the comparison after installation and test recovery, keyboard navigation and enlarged text.
+* [x] L. Run at least 20 recommendation scenarios and report changes in suitability, coverage and explanations against the baseline.
 
 ## Recently Completed
+
+* [x] complete evidence-based PDF capability discovery (2026-12-24):
+    * [x] add documented records for all 25 PDF claims, tested records for verified operations, and `catalog evidence`, `catalog coverage`, and `catalog research` text/JSON reports;
+    * [x] add 11 deterministic PDF fixtures with independent expectations and a bounded `capabilities verify` check for Poppler, Ghostscript, QPDF, and OCRmyPDF;
+    * [x] add local capability discovery with XDG cache invalidation on component changes and bounded PDF inspection with honest partial observations;
+    * [x] add recommendation comparisons and assessments, the GTK task search, readiness/loss rows, inline evidence, install-return focus, and a 21-scenario baseline report.
 
 * [x] centralize capability actions and intents (2026-12-24):
     * [x] add `sources/data/capability-actions.json` with the seven intents and 15 PDF actions, including labels, inputs, outputs, dependencies, conversion losses, and separate-output markers;

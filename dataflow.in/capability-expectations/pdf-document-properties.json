@@ -1,0 +1,17 @@
+{
+  "id": "pdf-document-properties",
+  "revision": 1,
+  "origin": "project-owned minimal PDF constructed by the fixture generator",
+  "construction": "Deterministic uncompressed PDF with embedded fonts and explicit page objects.",
+  "permitted_differences": [
+    "Whitespace normalization",
+    "Line endings"
+  ],
+  "expected": {
+    "pages": 1,
+    "title": "Document Properties Fixture",
+    "author": "Ada Lovelace",
+    "width": 612,
+    "height": 792
+  }
+}

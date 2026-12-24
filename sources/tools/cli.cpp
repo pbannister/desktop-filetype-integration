@@ -1,9 +1,12 @@
 #include "catalog/application_catalog.h"
 #include "catalog/capability_actions.h"
 #include "catalog/capability_evidence.h"
+#include "catalog/capability_verify.h"
 #include "desktop/desktop_application.h"
+#include "discovery/local_capabilities.h"
 #include "enrich/catalog_enrich.h"
 #include "identify/file_identifier.h"
+#include "inspect/pdf_inspector.h"
 #include "integration/desktop_integration.h"
 #include "launch/file_launcher.h"
 #include "mime/mime_index.h"
@@ -290,7 +293,11 @@ struct command_options_o {
 
 const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
     {"identify", {{"--json", "--apps", "--no-apps"}, {"--intent"}}},
-    {"apps", {{"--json", "--installed-only", "--actions"}, {"--mime", "--intent", "--action"}}},
+    {"apps", {{"--json", "--installed-only", "--actions"},
+              {"--mime", "--intent", "--action", "--compare"}}},
+    {"inspect", {{"--json"}, {"--max-pages", "--max-bytes"}}},
+    {"capabilities", {{"--json", "--refresh", "--write-results"},
+                      {"--mime", "--results", "--fixtures", "--expectations"}}},
     {"open", {{"--json", "--default", "--print"}, {"--app"}}},
     {"choose", {{"--json", "--self-test"}, {}}},
     {"handle", {{"--json", "--self-test"}, {}}},
@@ -298,7 +305,9 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
      {{"--json", "--unhandled-only", "--include-hidden", "--fail-on-unhandled"},
       {"--depth", "--limit"}}},
     {"handler", {{"--json", "--dry-run", "--no-defaults", "--no-nautilus"}, {}}},
-    {"catalog", {{"--json"}, {}}},
+    {"catalog",
+     {{"--json", "--missing-evidence"},
+      {"--application", "--mime", "--action", "--as-of", "--review-days"}}},
     {"catalog-enrich",
      {{"--json", "--dry-run", "--no-limit", "--status", "--help", "-h"},
       {"--source", "--catalog", "--workers", "--limit", "--older-than", "--state"},
@@ -465,8 +474,11 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     return i_status;
 }
 
-int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_action,
-                  bool b_installed_only, bool b_json) {
+int print_actions(const catalog::recommendation_o &o_rec,
+                  const catalog::application_catalog_c &o_catalog,
+                  const catalog::capability_actions_c &o_actions,
+                  const catalog::capability_evidence_c &o_evidence,
+                  const std::string &s_action, bool b_installed_only, bool b_json) {
     const auto o_groups = o_rec.actions();
     const auto &s_mime = o_rec.o_identification.s_mime;
     if (!s_action.empty() && 0 == o_groups.count(s_action)) {
@@ -474,7 +486,7 @@ int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_a
                   << ". Pass --actions to list recorded actions.\n";
         return EXIT_USAGE;
     }
-    auto o_actions = json::value_c::make_array();
+    auto o_actions_value = json::value_c::make_array();
     bool b_found = false;
     if (!b_json) {
         std::cout << "Catalog actions for " << s_mime << "\n"
@@ -494,6 +506,24 @@ int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_a
                 continue;
             }
             b_found = true;
+            const discovery::local_observation_o o_observation =
+                discovery::observe_claim(*o_app.p_catalog, o_cap, o_actions);
+            std::string s_readiness = "other possibilities";
+            if (o_app.b_installed && "available" == o_observation.s_status) {
+                s_readiness = "ready to use";
+            } else if (o_app.b_installed && "unavailable" == o_observation.s_status) {
+                s_readiness = "requires components";
+            } else if (!o_app.b_installed) {
+                s_readiness = "available to install";
+            }
+            const json::value_c o_evidence_detail =
+                o_evidence.evidence_report(o_catalog, o_actions, o_app.p_catalog->s_id, s_mime,
+                                           s_id);
+            const json::value_c *p_claims = o_evidence_detail.member("claims");
+            json::value_c o_claim_evidence = json::value_c::make_object();
+            if (nullptr != p_claims && p_claims->is_array() && !p_claims->items().empty()) {
+                o_claim_evidence = p_claims->items().front();
+            }
             if (!b_json) {
                 if (!b_heading) {
                     std::cout << "\n" << s_label << "  (--action " << s_id << ")\n";
@@ -503,7 +533,27 @@ int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_a
                           << (o_app.b_installed ? "installed" : "catalog suggestion")
                           << ("cli" == o_app.s_kind ? " · terminal" : "")
                           << ("import" == o_cap.s_support ? " · imports a copy" : " · native")
-                          << "\n    " << o_cap.s_detail << "\n";
+                          << " · " << s_readiness << "\n    " << o_cap.s_detail << "\n";
+                if (!o_observation.o_missing_components.empty()) {
+                    std::cout << "    Missing components: "
+                              << util::join(o_observation.o_missing_components, ", ") << "\n";
+                }
+                const catalog::capability_action_o *p_action = o_actions.get(s_id);
+                if (nullptr != p_action && !p_action->o_conversion_losses.empty()) {
+                    std::cout << "    Potential loss: "
+                              << p_action->o_conversion_losses.front() << "\n";
+                }
+                std::cout << "    Evidence: "
+                          << o_claim_evidence.int_or("record_count") << " record(s)";
+                if (o_claim_evidence.boolean_or("has_tested_pass", false)) {
+                    std::cout << ", tested pass";
+                }
+                if (o_claim_evidence.member("conflict") &&
+                    o_claim_evidence.member("conflict")->is_boolean() &&
+                    o_claim_evidence.member("conflict")->as_boolean()) {
+                    std::cout << ", conflicting results";
+                }
+                std::cout << "\n";
                 continue;
             }
             auto o_tool = o_cap.to_json();
@@ -511,24 +561,142 @@ int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_a
             o_tool.set_member("name", json::value_c::make_string(o_app.s_name));
             o_tool.set_member("installed", json::value_c::make_boolean(o_app.b_installed));
             o_tool.set_member("kind", json::value_c::make_string(o_app.s_kind));
+            o_tool.set_member("readiness", json::value_c::make_string(s_readiness));
+            o_tool.set_member("local", o_observation.to_json());
+            o_tool.set_member("evidence_report", o_claim_evidence);
+            if (const catalog::capability_action_o *p_action = o_actions.get(s_id)) {
+                auto o_requires = json::value_c::make_array();
+                for (const std::string &s_dep : p_action->o_dependencies) {
+                    o_requires.append_item(json::value_c::make_string(s_dep));
+                }
+                auto o_losses = json::value_c::make_array();
+                for (const std::string &s_loss : p_action->o_conversion_losses) {
+                    o_losses.append_item(json::value_c::make_string(s_loss));
+                }
+                o_tool.set_member("requires", o_requires);
+                o_tool.set_member("conversion_losses", o_losses);
+                o_tool.set_member("produces_separate_output",
+                                  json::value_c::make_boolean(p_action->b_separate_output));
+            }
             o_tools.append_item(o_tool);
         }
         if (!o_tools.items().empty()) {
             auto o_group = json::value_c::make_object();
             o_group.set_member("action", json::value_c::make_string(s_id));
             o_group.set_member("label", json::value_c::make_string(s_label));
+            if (const catalog::capability_action_o *p_action = o_actions.get(s_id)) {
+                o_group.set_member("action_definition", p_action->to_json());
+            }
             o_group.set_member("tools", o_tools);
-            o_actions.append_item(o_group);
+            o_actions_value.append_item(o_group);
         }
     }
     if (b_json) {
         auto o_document = json::value_c::make_object();
         o_document.set_member("mime", json::value_c::make_string(s_mime));
-        o_document.set_member("actions", o_actions);
+        o_document.set_member("actions", o_actions_value);
         print_json_document(o_document);
     } else if (!b_found) {
         std::cout << "No matching actions recorded. Run filetype apps without the action filter to "
                      "list applications.\n";
+    }
+    return EXIT_OK;
+}
+
+int print_compare(const catalog::recommendation_o &o_rec,
+                  const catalog::application_catalog_c &o_catalog,
+                  const catalog::capability_actions_c &o_actions,
+                  const catalog::capability_evidence_c &o_evidence,
+                  const std::string &s_compare, bool b_json) {
+    std::vector<std::string> o_requested;
+    for (const std::string &s_raw : util::split(s_compare, ',')) {
+        const std::string s_id = util::trim(s_raw);
+        if (!s_id.empty()) {
+            o_requested.push_back(s_id);
+        }
+    }
+    if (o_requested.empty()) {
+        std::cerr << "filetype apps: --compare needs one or more comma-separated application IDs.\n";
+        return EXIT_USAGE;
+    }
+    const std::string s_mime = o_rec.o_identification.s_mime;
+    auto o_document = json::value_c::make_object();
+    o_document.set_member("mime", json::value_c::make_string(s_mime));
+    auto o_apps = json::value_c::make_array();
+    for (const std::string &s_wanted : o_requested) {
+        const std::string s_lower = util::to_lower(s_wanted);
+        const catalog::ranked_application_o *p_match = nullptr;
+        const std::vector<catalog::ranked_application_o> o_all = o_rec.all();
+        for (const auto &o_app : o_all) {
+            if (util::to_lower(o_app.s_identifier) == s_lower ||
+                util::to_lower(o_app.s_name) == s_lower ||
+                (o_app.p_catalog && util::to_lower(o_app.p_catalog->s_id) == s_lower)) {
+                p_match = &o_app;
+                break;
+            }
+        }
+        if (nullptr == p_match) {
+            std::cerr << "filetype apps: no application '" << s_wanted << "' matches this file.\n";
+            return EXIT_USAGE;
+        }
+        auto o_entry = p_match->to_json();
+        auto o_caps = json::value_c::make_array();
+        if (p_match->p_catalog) {
+            for (const auto &o_cap : p_match->p_catalog->o_capabilities) {
+                if (o_cap.s_mime != s_mime) {
+                    continue;
+                }
+                auto o_cap_value = o_cap.to_json();
+                const discovery::local_observation_o o_local =
+                    discovery::observe_claim(*p_match->p_catalog, o_cap, o_actions);
+                const json::value_c o_ev = o_evidence.evidence_report(
+                    o_catalog, o_actions, p_match->p_catalog->s_id, s_mime, o_cap.s_action);
+                o_cap_value.set_member("local", o_local.to_json());
+                std::string s_readiness = "other possibilities";
+                if (p_match->b_installed && "available" == o_local.s_status) {
+                    s_readiness = "ready to use";
+                } else if (p_match->b_installed && "unavailable" == o_local.s_status) {
+                    s_readiness = "requires components";
+                } else if (!p_match->b_installed) {
+                    s_readiness = "available to install";
+                }
+                o_cap_value.set_member("readiness", json::value_c::make_string(s_readiness));
+                if (const json::value_c *p_claims = o_ev.member("claims")) {
+                    if (p_claims->is_array() && !p_claims->items().empty()) {
+                        o_cap_value.set_member("evidence_report", p_claims->items().front());
+                    }
+                }
+                o_caps.append_item(o_cap_value);
+            }
+        }
+        o_entry.set_member("capabilities", o_caps);
+        o_apps.append_item(o_entry);
+    }
+    o_document.set_member("applications", o_apps);
+    if (b_json) {
+        print_json_document(o_document);
+    } else {
+        std::cout << "Compare for " << s_mime << "\n";
+        for (const auto &o_app : o_apps.items()) {
+            std::cout << "\n" << o_app.string_or("name") << " (" << o_app.string_or("id") << ") · "
+                      << (o_app.boolean_or("installed", false) ? "installed" : "available") << "\n";
+            if (const json::value_c *p_caps = o_app.member("capabilities")) {
+                for (const auto &o_cap : p_caps->items()) {
+                    std::cout << "  " << o_cap.string_or("label") << " · "
+                              << (o_cap.string_or("support") == "import" ? "imports a copy"
+                                                                        : "native")
+                              << " · evidence " << o_cap.string_or("evidence") << "\n";
+                    if (const json::value_c *p_local = o_cap.member("local")) {
+                        std::cout << "    Local: " << p_local->string_or("status") << " — "
+                                  << p_local->string_or("summary") << "\n";
+                    }
+                    if (const json::value_c *p_ev = o_cap.member("evidence_report")) {
+                        std::cout << "    Evidence records: " << p_ev->int_or("record_count")
+                                  << "\n";
+                    }
+                }
+            }
+        }
     }
     return EXIT_OK;
 }
@@ -543,12 +711,20 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     const bool b_actions = parse_flag(o_arguments, "--actions");
     bool b_action = false;
     const std::string s_action = option_value(o_arguments, "--action", b_action);
+    bool b_compare = false;
+    const std::string s_compare = option_value(o_arguments, "--compare", b_compare);
+    if (b_compare && s_compare.empty()) {
+        std::cerr << "filetype apps: --compare needs comma-separated application IDs. "
+                     "Pass --compare okular,xournalpp.\n";
+        return EXIT_USAGE;
+    }
     if (b_action && (s_action.empty() || '-' == s_action.front())) {
         std::cerr << "filetype apps: --action needs a name. Pass --actions to list names.\n";
         return EXIT_USAGE;
     }
-    if ((b_action && b_actions) || ((b_action || b_actions) && !s_intent.empty())) {
-        std::cerr << "filetype apps: choose one of --action, --actions or --intent.\n";
+    if ((b_action && b_actions) || ((b_action || b_actions) && !s_intent.empty()) ||
+        (b_compare && (b_action || b_actions))) {
+        std::cerr << "filetype apps: choose one of --action, --actions, --compare or --intent.\n";
         return EXIT_USAGE;
     }
     bool b_has_mime = false;
@@ -572,7 +748,8 @@ int command_apps(const std::vector<std::string> &o_arguments) {
                 b_options_done = true;
                 continue;
             }
-            if ("--mime" == s_argument || "--intent" == s_argument || "--action" == s_argument) {
+            if ("--mime" == s_argument || "--intent" == s_argument ||
+                "--action" == s_argument || "--compare" == s_argument) {
                 ++u_index;
                 continue;
             }
@@ -631,8 +808,15 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     }
     const catalog::recommendation_o o_recommendation =
         catalog::recommend(o_identification, o_installed, o_catalog, o_index, s_intent);
+    const catalog::capability_actions_c o_actions = catalog::capability_actions_c::load();
+    const catalog::capability_evidence_c o_evidence = catalog::capability_evidence_c::load();
+    if (b_compare) {
+        return print_compare(o_recommendation, o_catalog, o_actions, o_evidence, s_compare,
+                             b_json);
+    }
     if (b_actions || b_action) {
-        return print_actions(o_recommendation, s_action, b_installed_only, b_json);
+        return print_actions(o_recommendation, o_catalog, o_actions, o_evidence, s_action,
+                             b_installed_only, b_json);
     }
     if (b_json) {
         json::value_c o_document = json::value_c::make_object();
@@ -1310,22 +1494,49 @@ int command_handler(const std::vector<std::string> &o_arguments) {
 
 int command_catalog(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
+    const bool b_missing_evidence = parse_flag(o_arguments, "--missing-evidence");
+    bool b_application = false;
+    bool b_mime = false;
+    bool b_action = false;
+    bool b_as_of = false;
+    bool b_review_days = false;
+    const std::string s_application_opt =
+        option_value(o_arguments, "--application", b_application);
+    const std::string s_mime_opt = option_value(o_arguments, "--mime", b_mime);
+    const std::string s_action_opt = option_value(o_arguments, "--action", b_action);
+    const std::string s_as_of = option_value(o_arguments, "--as-of", b_as_of);
+    long long i_review_days = 365;
+    if (!parse_int_option(o_arguments, "--review-days", i_review_days, b_review_days) ||
+        (b_review_days && 1 > i_review_days)) {
+        std::cerr << "filetype catalog: --review-days needs a positive number of days.\n";
+        return EXIT_USAGE;
+    }
     std::vector<std::string> o_positional;
     bool b_options_done = false;
-    for (const std::string &s_argument : o_arguments) {
+    for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
+        const std::string &s_argument = o_arguments[u_index];
         if (!b_options_done) {
             if ("--" == s_argument) {
                 b_options_done = true;
                 continue;
             }
             if (util::starts_with(s_argument, "--")) {
+                if (std::string::npos == s_argument.find('=') &&
+                    ("--application" == s_argument || "--mime" == s_argument ||
+                     "--action" == s_argument || "--as-of" == s_argument ||
+                     "--review-days" == s_argument) &&
+                    u_index + 1 < o_arguments.size()) {
+                    ++u_index;
+                }
                 continue;
             }
         }
         o_positional.push_back(s_argument);
     }
     const std::string s_action = o_positional.empty() ? "" : o_positional[0];
-    if (("stats" == s_action || "validate" == s_action) && 1 < o_positional.size()) {
+    if (("stats" == s_action || "validate" == s_action || "coverage" == s_action ||
+         "research" == s_action) &&
+        1 < o_positional.size()) {
         std::cerr << "filetype catalog " << s_action << ": unexpected argument '" << o_positional[1]
                   << "'. Run filetype catalog " << s_action << " without a target.\n";
         return EXIT_USAGE;
@@ -1337,6 +1548,11 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
                           ? "Quote a multiword query, for example: \"image editor\"."
                           : "Pass one application ID, for example: org.gimp.GIMP.")
                   << "\n";
+        return EXIT_USAGE;
+    }
+    if ("evidence" == s_action && 2 < o_positional.size()) {
+        std::cerr << "filetype catalog evidence: unexpected argument '" << o_positional[2]
+                  << "'. Pass one application ID or use --application ID.\n";
         return EXIT_USAGE;
     }
     const std::string s_target = 1 < o_positional.size() ? o_positional[1] : "";
@@ -1446,6 +1662,134 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
         }
         return EXIT_OK;
     }
+    if ("evidence" == s_action) {
+        try {
+            const catalog::capability_actions_c o_actions = catalog::capability_actions_c::load();
+            const catalog::capability_evidence_c o_evidence =
+                catalog::capability_evidence_c::load();
+            const std::string s_application =
+                b_application ? s_application_opt : s_target;
+            const json::value_c o_report = o_evidence.evidence_report(
+                o_catalog, o_actions, s_application, s_mime_opt, s_action_opt, s_as_of);
+            if (b_json) {
+                print_json_document(o_report);
+            } else {
+                const json::value_c *p_claims = o_report.member("claims");
+                if (nullptr == p_claims || !p_claims->is_array() || p_claims->items().empty()) {
+                    std::cout << "No matching evidence claims.\n";
+                    return EXIT_OK;
+                }
+                for (const auto &o_claim : p_claims->items()) {
+                    std::cout << o_claim.string_or("application") << " · "
+                              << o_claim.string_or("mime") << " · "
+                              << o_claim.string_or("action") << " — "
+                              << o_claim.string_or("label") << "\n";
+                    std::cout << "  Classification: " << o_claim.string_or("evidence")
+                              << "; records: " << o_claim.int_or("record_count") << "\n";
+                    if (const json::value_c *p_records = o_claim.member("records")) {
+                        for (const auto &o_record : p_records->items()) {
+                            std::cout << "  - " << o_record.string_or("id") << " ("
+                                      << o_record.string_or("classification") << ", review "
+                                      << o_record.string_or("review_status") << "): "
+                                      << o_record.string_or("summary") << "\n";
+                            if (const json::value_c *p_doc = o_record.member("documentation")) {
+                                std::cout << "    Source: " << p_doc->string_or("title") << " — "
+                                          << p_doc->string_or("publisher") << " ["
+                                          << p_doc->string_or("section") << "] "
+                                          << p_doc->string_or("url")
+                                          << p_doc->string_or("reference") << "\n";
+                            }
+                            if (const json::value_c *p_ver = o_record.member("verification")) {
+                                std::cout << "    Tested: " << p_ver->string_or("procedure")
+                                          << " on " << p_ver->string_or("fixture") << " ("
+                                          << p_ver->string_or("outcome") << ", "
+                                          << p_ver->string_or("software_version") << ", "
+                                          << p_ver->string_or("date") << ")\n";
+                            }
+                        }
+                    }
+                    if (o_claim.boolean_or("conflict", false)) {
+                        std::cout << "  Flag: conflicting results\n";
+                    }
+                    if (o_claim.boolean_or("outdated", false)) {
+                        std::cout << "  Flag: overdue review\n";
+                    }
+                    if (const json::value_c *p_missing = o_claim.member("missing_references")) {
+                        if (!p_missing->items().empty()) {
+                            std::cout << "  Flag: missing references\n";
+                        }
+                    }
+                }
+            }
+        } catch (const catalog::catalog_error_c &o_error) {
+            std::cerr << "filetype catalog evidence: " << o_error.what() << "\n";
+            return EXIT_FAILURE;
+        }
+        return EXIT_OK;
+    }
+    if ("coverage" == s_action || "research" == s_action) {
+        try {
+            const catalog::capability_actions_c o_actions = catalog::capability_actions_c::load();
+            const catalog::capability_evidence_c o_evidence =
+                catalog::capability_evidence_c::load();
+            const json::value_c o_report = o_evidence.coverage_report(
+                o_catalog, o_actions, s_mime_opt, s_as_of,
+                static_cast<int>(i_review_days));
+            if ("research" == s_action) {
+                auto o_research = json::value_c::make_object();
+                o_research.set_member("mode", json::value_c::make_string("missing-evidence"));
+                o_research.set_member("missing_evidence",
+                                      *o_report.member("missing_evidence"));
+                o_research.set_member("mime", json::value_c::make_string(s_mime_opt));
+                if (b_missing_evidence) {
+                    o_research.set_member("requested", json::value_c::make_string("missing-evidence"));
+                }
+                if (b_json) {
+                    print_json_document(o_research);
+                } else {
+                    const json::value_c *p_missing = o_report.member("missing_evidence");
+                    if (nullptr == p_missing || p_missing->items().empty()) {
+                        std::cout << "No claims are missing recorded evidence.\n";
+                    } else {
+                        std::cout << "Claims needing evidence records:\n";
+                        for (const auto &o_item : p_missing->items()) {
+                            std::cout << "  - " << o_item.as_string() << "\n";
+                        }
+                    }
+                }
+                return EXIT_OK;
+            }
+            if (b_json) {
+                print_json_document(o_report);
+            } else {
+                std::cout << "Evidence coverage for "
+                          << (s_mime_opt.empty() ? "all MIME types" : s_mime_opt) << "\n";
+                std::cout << "  Distinct claims:   " << o_report.int_or("distinct_claims") << "\n";
+                std::cout << "  Records:           " << o_report.int_or("records") << "\n";
+                std::cout << "  Documented claims: " << o_report.int_or("claims_with_documented_evidence")
+                          << "\n";
+                std::cout << "  Tested claims:     " << o_report.int_or("claims_with_tested_evidence")
+                          << "\n";
+                std::cout << "  Curated only:      " << o_report.int_or("curated_only_claims") << "\n";
+                for (const char *s_key : {"missing_evidence", "conflicting_claims",
+                                          "outdated_claims", "missing_references",
+                                          "version_mismatches"}) {
+                    const json::value_c *p_list = o_report.member(s_key);
+                    std::cout << "  " << s_key << ": "
+                              << (nullptr != p_list ? p_list->items().size() : 0) << "\n";
+                    if (nullptr != p_list) {
+                        for (const auto &o_item : p_list->items()) {
+                            std::cout << "    - " << o_item.as_string() << "\n";
+                        }
+                    }
+                }
+            }
+        } catch (const catalog::catalog_error_c &o_error) {
+            std::cerr << "filetype catalog " << s_action << ": " << o_error.what() << "\n";
+            return EXIT_FAILURE;
+        }
+        return EXIT_OK;
+    }
     if ("validate" == s_action) {
         std::vector<std::string> o_errors = o_catalog.validate();
         try {
@@ -1491,6 +1835,234 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
     }
     std::cerr << "filetype catalog: unknown action " << s_action << "\n";
     return EXIT_USAGE;
+}
+
+int command_inspect(const std::vector<std::string> &o_arguments) {
+    const bool b_json = parse_flag(o_arguments, "--json");
+    long long i_max_pages = inspect::PDF_INSPECT_DEFAULT_MAX_PAGES;
+    bool b_max_pages = false;
+    if (!parse_int_option(o_arguments, "--max-pages", i_max_pages, b_max_pages) ||
+        (b_max_pages && 0 > i_max_pages)) {
+        std::cerr << "filetype inspect: --max-pages needs a non-negative number. "
+                     "Pass --max-pages 3, for example.\n";
+        return EXIT_USAGE;
+    }
+    long long i_max_bytes = static_cast<long long>(inspect::PDF_INSPECT_DEFAULT_MAX_BYTES);
+    bool b_max_bytes = false;
+    if (!parse_int_option(o_arguments, "--max-bytes", i_max_bytes, b_max_bytes) ||
+        (b_max_bytes && 0 >= i_max_bytes)) {
+        std::cerr << "filetype inspect: --max-bytes needs a positive number.\n";
+        return EXIT_USAGE;
+    }
+    std::string s_path;
+    bool b_options_done = false;
+    for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
+        const std::string &s_argument = o_arguments[u_index];
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if ("--max-pages" == s_argument || "--max-bytes" == s_argument) {
+                ++u_index;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                continue;
+            }
+        }
+        if (!s_path.empty()) {
+            std::cerr << "filetype inspect: unexpected argument '" << s_argument
+                      << "'. Pass one FILE, for example: filetype inspect report.pdf\n";
+            return EXIT_USAGE;
+        }
+        s_path = s_argument;
+    }
+    if (s_path.empty()) {
+        std::cerr << "filetype inspect: a FILE is required. Pass a PDF file, for example: "
+                     "filetype inspect report.pdf\n";
+        return EXIT_USAGE;
+    }
+    const identify::identification_o o_identification =
+        identify::identify(s_path, mime::type_index_c::load());
+    if (!o_identification.b_exists) {
+        std::cerr << "filetype inspect: " << missing_reason(o_identification) << ": " << s_path
+                  << "\n";
+        return EXIT_FAILURE;
+    }
+    const inspect::inspection_o o_result =
+        inspect::inspect_pdf(s_path, static_cast<int>(i_max_pages),
+                             static_cast<std::size_t>(i_max_bytes));
+    if (b_json) {
+        json::value_c o_document = o_result.to_json();
+        if ("application/pdf" != o_identification.s_mime && o_result.b_ok) {
+            o_document.set_member("mime", json::value_c::make_string(o_identification.s_mime));
+        }
+        print_json_document(o_document);
+    } else {
+        std::cout << o_result.s_path << " (" << o_result.s_mime << ")\n";
+        std::cout << "  Status:       " << o_result.s_status << "\n";
+        std::cout << "  Pages:        " << o_result.i_pages << " total, "
+                  << o_result.i_sampled_pages << " examined\n";
+        if (!o_result.s_title.empty()) {
+            std::cout << "  Title:        " << o_result.s_title << "\n";
+        }
+        if (!o_result.s_author.empty()) {
+            std::cout << "  Author:       " << o_result.s_author << "\n";
+        }
+        if (!o_result.s_page_size.empty()) {
+            std::cout << "  Page size:    " << o_result.s_page_size << "\n";
+        }
+        std::cout << "  Text layer:   " << o_result.s_text_layer << " (" << o_result.s_text_scope
+                  << ")\n";
+        std::cout << "  Text pages:   " << o_result.i_text_pages << ", image pages: "
+                  << o_result.i_image_pages << "\n";
+        std::cout << "  Forms:        " << (o_result.b_has_forms ? "present" : "absent") << "\n";
+        std::cout << "  Annotations:  " << o_result.i_annotations << "\n";
+        std::cout << "  Images:       " << o_result.i_images << " embedded image(s)\n";
+        for (const std::string &s_note : o_result.o_notes) {
+            std::cout << "  Note:         " << s_note << "\n";
+        }
+        if (!o_result.s_error.empty()) {
+            std::cout << "  Error:        " << o_result.s_error << "\n";
+        }
+    }
+    if (!o_result.b_ok || "error" == o_result.s_status) {
+        return EXIT_FAILURE;
+    }
+    return EXIT_OK;
+}
+
+int command_capabilities(const std::vector<std::string> &o_arguments) {
+    const bool b_json = parse_flag(o_arguments, "--json");
+    const bool b_refresh = parse_flag(o_arguments, "--refresh");
+    (void)b_refresh;
+    const bool b_write_results = parse_flag(o_arguments, "--write-results");
+    bool b_mime = false;
+    bool b_results = false;
+    bool b_fixtures = false;
+    bool b_expectations = false;
+    const std::string s_mime = option_value(o_arguments, "--mime", b_mime);
+    const std::string s_results = option_value(o_arguments, "--results", b_results);
+    const std::string s_fixtures = option_value(o_arguments, "--fixtures", b_fixtures);
+    const std::string s_expectations = option_value(o_arguments, "--expectations", b_expectations);
+    if (b_mime && !mime::is_valid_mime(s_mime)) {
+        std::cerr << "filetype capabilities: invalid MIME type. Pass --mime application/pdf.\n";
+        return EXIT_USAGE;
+    }
+    std::vector<std::string> o_positional;
+    bool b_options_done = false;
+    for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
+        const std::string &s_argument = o_arguments[u_index];
+        if (!b_options_done) {
+            if ("--" == s_argument) {
+                b_options_done = true;
+                continue;
+            }
+            if (util::starts_with(s_argument, "--")) {
+                if (std::string::npos == s_argument.find('=') &&
+                    ("--mime" == s_argument || "--results" == s_argument ||
+                     "--fixtures" == s_argument || "--expectations" == s_argument) &&
+                    u_index + 1 < o_arguments.size()) {
+                    ++u_index;
+                }
+                continue;
+            }
+        }
+        o_positional.push_back(s_argument);
+    }
+    const std::string s_action = o_positional.empty() ? "" : o_positional[0];
+    if (1 < o_positional.size()) {
+        std::cerr << "filetype capabilities: unexpected argument '" << o_positional[1]
+                  << "'. Pass one action: discover, status, or verify.\n";
+        return EXIT_USAGE;
+    }
+    if ("discover" != s_action && "status" != s_action && "verify" != s_action) {
+        std::cerr << "filetype capabilities: an action is required. Pass discover, status, or "
+                     "verify.\n";
+        return EXIT_USAGE;
+    }
+    const catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
+    const catalog::capability_actions_c o_actions = catalog::capability_actions_c::load();
+    auto write_report = [](const std::string &s_path, const json::value_c &o_report) {
+        const std::string s_parent = util::dirname(s_path);
+        if (!s_parent.empty()) {
+            ::mkdir(s_parent.c_str(), 0755);
+        }
+        return util::write_text_atomic(s_path, o_report.to_text() + "\n", 0644);
+    };
+    if ("discover" == s_action || "status" == s_action) {
+        const json::value_c o_report =
+            "discover" == s_action
+                ? discovery::discover_capabilities(o_catalog, o_actions, s_mime, true)
+                : discovery::capability_status(o_catalog, o_actions, s_mime);
+        const std::string s_file = b_results ? s_results : (b_write_results
+                                                                 ? std::string("dataflow.out/capability-results/local-observations.json")
+                                                                 : std::string());
+        json::value_c o_output = o_report;
+        if (!s_file.empty()) {
+            write_report(s_file, o_report);
+            o_output.set_member("results_file", json::value_c::make_string(s_file));
+        }
+        if (b_json) {
+            print_json_document(o_output);
+        } else {
+            std::cout << "Local capabilities"
+                      << (s_mime.empty() ? "" : " for " + s_mime) << " (" << s_action << ")\n";
+            std::cout << "  Available:   " << o_output.int_or("available") << "\n";
+            std::cout << "  Unavailable: " << o_output.int_or("unavailable") << "\n";
+            std::cout << "  Unknown:     " << o_output.int_or("unknown") << "\n";
+            if (o_output.member("not_discovered")) {
+                std::cout << "  Not yet discovered: " << o_output.int_or("not_discovered") << "\n";
+            }
+            if (const json::value_c *p_observations = o_output.member("observations")) {
+                for (const auto &o_item : p_observations->items()) {
+                    std::cout << "  - " << o_item.string_or("application") << " · "
+                              << o_item.string_or("action") << ": "
+                              << o_item.string_or("status") << " — "
+                              << o_item.string_or("summary") << "\n";
+                }
+            }
+        }
+        return EXIT_OK;
+    }
+    // verify
+    if (!s_mime.empty() && "application/pdf" != s_mime) {
+        std::cerr << "filetype capabilities verify: only application/pdf fixtures are recorded. "
+                     "Pass --mime application/pdf or omit --mime.\n";
+        return EXIT_USAGE;
+    }
+    const std::string s_file =
+        b_results ? s_results
+                  : (b_write_results
+                         ? std::string("dataflow.out/capability-results/verification-report.json")
+                         : std::string());
+    const json::value_c o_report = catalog::verify_pdf_capabilities(
+        o_catalog, o_actions, s_fixtures, s_expectations, s_file);
+    if (b_json) {
+        print_json_document(o_report);
+    } else {
+        std::cout << "PDF capability verification\n";
+        std::cout << "  Passed:       " << o_report.int_or("passed") << "\n";
+        std::cout << "  Partial:      " << o_report.int_or("partial") << "\n";
+        std::cout << "  Failed:       " << o_report.int_or("failed") << "\n";
+        std::cout << "  Unavailable:  " << o_report.int_or("unavailable") << "\n";
+        std::cout << "  Inconclusive: " << o_report.int_or("inconclusive") << "\n";
+        if (const json::value_c *p_checks = o_report.member("checks")) {
+            for (const auto &o_check : p_checks->items()) {
+                std::cout << "  - " << o_check.string_or("application") << " · "
+                          << o_check.string_or("action") << " · "
+                          << o_check.string_or("utility") << " · "
+                          << o_check.string_or("fixture") << ": "
+                          << o_check.string_or("outcome") << " — "
+                          << o_check.string_or("observation") << "\n";
+            }
+        }
+    }
+    if (0 < o_report.int_or("failed")) {
+        return EXIT_FAILURE;
+    }
+    return EXIT_OK;
 }
 
 int command_about_history(const std::vector<std::string> &o_arguments) {
@@ -2122,13 +2694,16 @@ void print_help() {
                  "  identify       identify files and list the applications that can open them\n"
                  "  apps           list installed and suggested applications for a file or type\n"
                  "                 --actions lists tasks; --action NAME compares matching tools\n"
+                 "                 --compare IDS compares selected tools for a file\n"
+                 "  inspect        inspect a PDF's properties and text-layer scope\n"
+                 "  capabilities   discover, show, or verify local capabilities\n"
                  "  open           open a file with the default or a named application\n"
                  "  choose         open the graphical chooser\n"
                  "  handle         the desktop entry point; what double-click runs\n"
                  "  scan           find files no installed application can open\n"
                  "  handler        show, install, or remove the file type handler\n"
                  "  types          describe an extension or MIME type\n"
-                 "  catalog        show, search, or validate the application catalog\n"
+                 "  catalog        show, search, validate, or report evidence/coverage\n"
                  "  catalog-enrich fill missing catalog homepages (see catalog-enrich --help)\n"
                  "  catalog-export export the catalog for other tools\n"
                  "  about-history  list the About sites visited\n"
@@ -2233,6 +2808,12 @@ int run_cli(int i_argc, char **p_argv) {
         }
         if ("handler" == s_command) {
             return command_handler(o_rest);
+        }
+        if ("inspect" == s_command) {
+            return command_inspect(o_rest);
+        }
+        if ("capabilities" == s_command) {
+            return command_capabilities(o_rest);
         }
         if ("catalog" == s_command) {
             const command_options_o &o_enrich_options = COMMAND_OPTIONS.at("catalog-enrich");

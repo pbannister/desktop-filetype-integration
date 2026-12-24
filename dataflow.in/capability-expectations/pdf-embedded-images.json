@@ -1,0 +1,26 @@
+{
+  "id": "pdf-embedded-images",
+  "revision": 1,
+  "origin": "project-owned minimal PDF constructed by the fixture generator",
+  "construction": "Deterministic uncompressed PDF with embedded fonts and explicit page objects.",
+  "permitted_differences": [
+    "Whitespace normalization",
+    "Line endings"
+  ],
+  "expected": {
+    "pages": 1,
+    "images": 2,
+    "image_dimensions": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "width": 612,
+    "height": 792
+  }
+}
