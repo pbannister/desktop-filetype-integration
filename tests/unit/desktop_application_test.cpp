@@ -152,6 +152,12 @@ int main() {
     o_with_icon.s_icon = "my-icon";
     EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
               util::join(o_with_icon.command_for("/tmp/a"), ","));
+    o_with_icon.s_name = "My {file} App";
+    o_with_icon.s_exec_line = "/bin/true --name %c --title=%c %f";
+    EXPECT_EQ(std::string("/bin/true,--name,My {file} App,--title=My {file} App,/tmp/a"),
+              util::join(o_with_icon.command_for("/tmp/a"), ","));
+    EXPECT_EQ(std::string("/bin/true,{file}"),
+              util::join(desktop::command_template("/bin/true %c %f"), ","));
     std::map<std::string, std::string> o_visible;
     EXPECT_TRUE(desktop::entry_is_visible(o_visible));
     o_visible["NoDisplay"] = "true";

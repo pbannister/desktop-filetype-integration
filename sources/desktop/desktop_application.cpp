@@ -274,6 +274,8 @@ bool has_xml_attribute(const std::string &s_tag, const std::string &s_name,
     return o_found != o_attributes.end() && o_found->second == s_value;
 }
 
+const std::string NAME_MARKER = "\x01NAME\x01";
+
 using associations_t = std::map<std::string, std::vector<std::string>>;
 
 bool has_association(const associations_t &o_associations, const std::string &s_mime,
@@ -337,7 +339,7 @@ std::string installed_application_o::visibility() const {
 
 std::vector<std::string> installed_application_o::command_for(
     const std::string &s_path) const {
-    return command_for_file(s_exec_line, s_path, s_icon);
+    return command_for_file(s_exec_line, s_path, s_icon, s_name);
 }
 
 json::value_c installed_application_o::to_json() const {
@@ -489,7 +491,8 @@ std::string executable_from_command(const std::string &s_command) {
 std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
     std::string s_without = util::replace_all(s_exec_line, "%%", "\x01PERCENT\x01");
     s_without = util::replace_all(s_without, "%i", "{icon}");
-    for (const char *s_code : {"%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m"}) {
+    s_without = util::replace_all(s_without, "%c", NAME_MARKER);
+    for (const char *s_code : {"%k", "%d", "%D", "%n", "%N", "%v", "%m"}) {
         s_without = util::replace_all(s_without, s_code, "");
     }
     for (const char *s_code : {"%f", "%F", "%u", "%U"}) {
@@ -518,8 +521,9 @@ std::vector<std::string> command_template(const std::string &s_exec_line) {
         if ("{icon}" == s_part) {
             continue;
         }
-        std::string s_value = util::replace_all(s_part, "{icon}", "");
-        if (s_value.empty() && std::string::npos != s_part.find("{icon}")) {
+        const std::string s_value =
+            util::replace_all(util::replace_all(s_part, "{icon}", ""), NAME_MARKER, "");
+        if (s_value.empty() && !s_part.empty()) {
             continue;
         }
         o_result.push_back(s_value);
@@ -529,7 +533,8 @@ std::vector<std::string> command_template(const std::string &s_exec_line) {
 
 std::vector<std::string> command_for_file(const std::string &s_exec_line,
                                           const std::string &s_path,
-                                          const std::string &s_icon) {
+                                          const std::string &s_icon,
+                                          const std::string &s_name) {
     const std::vector<std::string> o_template = split_exec_command(s_exec_line);
     std::vector<std::string> o_result;
     for (const std::string &s_part : o_template) {
@@ -541,7 +546,6 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
             continue;
         }
         std::string s_value;
-        bool b_has_icon = false;
         std::size_t u_at = 0;
         while (u_at < s_part.size()) {
             if (0 == s_part.compare(u_at, 6, "{file}")) {
@@ -549,14 +553,16 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
                 u_at += 6;
             } else if (0 == s_part.compare(u_at, 6, "{icon}")) {
                 s_value += s_icon;
-                b_has_icon = true;
                 u_at += 6;
+            } else if (0 == s_part.compare(u_at, NAME_MARKER.size(), NAME_MARKER)) {
+                s_value += s_name;
+                u_at += NAME_MARKER.size();
             } else {
                 s_value.push_back(s_part[u_at]);
                 ++u_at;
             }
         }
-        if (b_has_icon && s_value.empty()) {
+        if (s_value.empty() && !s_part.empty()) {
             continue;
         }
         o_result.push_back(s_value);

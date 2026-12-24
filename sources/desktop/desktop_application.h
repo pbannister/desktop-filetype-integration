@@ -42,7 +42,8 @@ std::string executable_from_command(const std::string &s_command);
 std::vector<std::string> command_template(const std::string &s_exec_line);
 std::vector<std::string> command_for_file(const std::string &s_exec_line,
                                           const std::string &s_path,
-                                          const std::string &s_icon = "");
+                                          const std::string &s_icon = "",
+                                          const std::string &s_name = "");
 std::set<std::string> current_desktop_names();
 std::map<std::string, std::string> appstream_homepages();
 std::string application_homepage(const installed_application_o &o_application);

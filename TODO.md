@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] pass the application name for `%c` in an `Exec` line:
-    * [ ] expand `%c` to the name as one argument, so the option before it does not take the file name instead;
-    * [ ] test a name with a space in the desktop application unit test.
-
 ## Recently Completed
+
+* [x] pass the application name for `%c` in an `Exec` line (2026-12-23):
+    * [x] expand `%c` to the name as one argument, so the option before it does not take the file name instead;
+    * [x] test a name with a space in the desktop application unit test.
 
 * [x] report `permission denied` from `apps` and `open` (2026-12-23):
     * [x] name the real cause when the directory of a file cannot be searched, instead of `no such file`;
