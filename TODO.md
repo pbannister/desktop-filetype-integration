@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] add a “What can I do?” chooser page with actions, limitations, and matching tools.
-
 ## Recently Completed
+
+* [x] add “What can I do?” to the chooser for formats with recorded actions (2026-12-24):
+    * [x] compare tools by task, show import requirements, and keep expanded tasks open after refreshing;
+    * [x] test the annotation and text recognition groups for a PDF and their absence for a PNG under Xvfb.
 
 * [x] list actions and compare tools with `filetype apps` (2026-12-24):
     * [x] group exact format matches by action, with installed tools first and direct support ahead of imports within each group;

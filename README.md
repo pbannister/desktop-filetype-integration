@@ -24,8 +24,11 @@ The same work is available in four places:
   handler already exists.
 - **`filetype`** on the command line carries every capability, with stable JSON.
 
-The chooser window has four tabs: **Installed**, **Relevant**, **Why**, and
-**About**. **Installed** lists applications already on the machine and marks the
+The chooser has four standard tabs: **Installed**, **Relevant**, **Why**, and **About**.
+For files with catalog actions, **What can I do?** lets you expand several tasks and compare tools.
+Each tool explains how it handles the task and whether it imports the document.
+**Open** starts the application and leaves the operation to you.
+**Installed** lists applications already on the machine and marks the
 desktop default. **Relevant** groups applications worth installing into open
 and edit tools and auxiliary tools, shows twelve suggestions at first, and
 offers **Show all** for the rest. **Why** shows the identification evidence and

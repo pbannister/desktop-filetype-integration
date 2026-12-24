@@ -15,7 +15,9 @@
 #include <cstring>
 #include <future>
 #include <iostream>
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <thread>
 #include <unistd.h>
@@ -49,6 +51,7 @@ struct chooser_state_o {
     GtkWidget *p_about_holder = nullptr;
     GtkWidget *p_installed_page = nullptr;
     GtkWidget *p_relevant_page = nullptr;
+    GtkWidget *p_actions_page = nullptr;
     GtkWidget *p_notice_box = nullptr;
     GtkWidget *p_installed_list = nullptr;
     GtkWidget *p_focus_row = nullptr;
@@ -1438,7 +1441,8 @@ void free_about_click(gpointer p_data, GClosure *p_closure) {
 
 GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
                                  std::shared_ptr<chooser_state_o> p_state,
-                                 const catalog::ranked_application_o &o_application) {
+                                 const catalog::ranked_application_o &o_application,
+                                 const catalog::capability_o *p_capability = nullptr) {
     GtkWidget *p_row = gtk_list_box_row_new();
     gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(p_row), TRUE);
     GtkWidget *p_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
@@ -1506,7 +1510,10 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
         }
         gtk_box_append(GTK_BOX(p_name_row), make_badge(s_maturity));
     }
-    if (!o_application.role_label().empty()) {
+    if (p_capability) {
+        const char *s_support = "import" == p_capability->s_support ? "Import" : "Native";
+        gtk_box_append(GTK_BOX(p_name_row), make_badge(s_support, "filetype-role"));
+    } else if (!o_application.role_label().empty()) {
         gtk_box_append(GTK_BOX(p_name_row),
                        make_badge(o_application.role_label(), "filetype-role"));
     }
@@ -1514,7 +1521,8 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
         gtk_box_append(GTK_BOX(p_name_row), make_badge("Terminal", "filetype-cli"));
     }
     gtk_box_append(GTK_BOX(p_text_box), p_name_row);
-    GtkWidget *p_purpose = make_label(o_application.s_purpose, true);
+    GtkWidget *p_purpose =
+        make_label(p_capability ? p_capability->s_detail : o_application.s_purpose, true);
     add_css_class(p_purpose, "filetype-dim");
     gtk_box_append(GTK_BOX(p_text_box), p_purpose);
     std::vector<std::string> o_reasons;
@@ -1524,7 +1532,7 @@ GtkWidget *build_application_row(GtkWidget *p_window, GtkWidget *p_parent,
             o_reasons.push_back(o_application.o_reasons[u_index]);
         }
     }
-    if (!o_reasons.empty()) {
+    if (!p_capability && !o_reasons.empty()) {
         GtkWidget *p_reason = make_label("Why: " + util::join(o_reasons, " · "), true);
         add_css_class(p_reason, "filetype-dim");
         gtk_box_append(GTK_BOX(p_text_box), p_reason);
@@ -1747,6 +1755,48 @@ void populate_relevant_page(const std::shared_ptr<chooser_state_o> &p_state,
     }
 }
 
+void populate_actions_page(const std::shared_ptr<chooser_state_o> &p_state,
+                           const catalog::action_groups_t &o_groups) {
+    GtkWidget *p_page = p_state->p_actions_page;
+    std::set<std::string> o_expanded;
+    for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+         p_child = gtk_widget_get_next_sibling(p_child)) {
+        if (GTK_IS_EXPANDER(p_child) && gtk_expander_get_expanded(GTK_EXPANDER(p_child))) {
+            o_expanded.insert(gtk_expander_get_label(GTK_EXPANDER(p_child)));
+        }
+    }
+    clear_box(p_page);
+    if (o_groups.empty()) {
+        gtk_box_append(GTK_BOX(p_page),
+                       make_label("No catalog actions are available for this file."));
+        return;
+    }
+    gtk_box_append(GTK_BOX(p_page), make_label("Choose a task to compare tools", false));
+    gtk_box_append(GTK_BOX(p_page),
+                   make_label("These suggestions come from the catalog. Features may vary by file "
+                              "and application version. Open starts the application so you can "
+                              "perform the task yourself.",
+                              true));
+    std::map<std::string, const catalog::action_matches_t *> o_by_label;
+    for (const auto &o_group : o_groups) {
+        o_by_label.emplace(o_group.second.front().o_capability.label(), &o_group.second);
+    }
+    for (const auto &[s_label, p_tools] : o_by_label) {
+        GtkWidget *p_expander = gtk_expander_new(s_label.c_str());
+        GtkWidget *p_list = gtk_list_box_new();
+        gtk_list_box_set_selection_mode(GTK_LIST_BOX(p_list), GTK_SELECTION_NONE);
+        add_css_class(p_list, "boxed-list");
+        for (const auto &o_tool : *p_tools) {
+            gtk_list_box_append(GTK_LIST_BOX(p_list),
+                                build_application_row(p_state->p_window, p_state->p_window, p_state,
+                                                      o_tool.o_application, &o_tool.o_capability));
+        }
+        gtk_expander_set_child(GTK_EXPANDER(p_expander), p_list);
+        gtk_expander_set_expanded(GTK_EXPANDER(p_expander), 0 < o_expanded.count(s_label));
+        gtk_box_append(GTK_BOX(p_page), p_expander);
+    }
+}
+
 void focus_installed_application(const std::shared_ptr<chooser_state_o> &p_state) {
     if (nullptr == p_state || nullptr == p_state->p_window ||
         !GTK_IS_WINDOW(p_state->p_window) || nullptr == p_state->p_installed_list ||
@@ -1781,6 +1831,9 @@ void refresh_chooser_views(const std::shared_ptr<chooser_state_o> &p_state,
     populate_notices(p_state, p_state->o_recommendation);
     populate_installed_page(p_state, p_state->o_recommendation, b_focus ? &o_target : nullptr);
     populate_relevant_page(p_state, p_state->o_recommendation);
+    if (p_state->p_actions_page) {
+        populate_actions_page(p_state, p_state->o_recommendation.actions());
+    }
     if (b_focus) {
         focus_installed_application(p_state);
     }
@@ -1813,6 +1866,24 @@ gboolean on_self_test_refresh(gpointer p_data) {
         std::cerr << "filetype: chooser view refresh ok\n";
     } else {
         std::cerr << "filetype: chooser view refresh failed\n";
+    }
+    if (GtkWidget *p_page = (*p_holder)->p_actions_page) {
+        for (auto *p_child = gtk_widget_get_first_child(p_page); p_child;
+             p_child = gtk_widget_get_next_sibling(p_child)) {
+            if (!GTK_IS_EXPANDER(p_child)) {
+                continue;
+            }
+            auto *p_expander = GTK_EXPANDER(p_child);
+            gtk_expander_set_expanded(p_expander, TRUE);
+            auto *p_list = GTK_LIST_BOX(gtk_expander_get_child(p_expander));
+            int i_rows = 0;
+            while (gtk_list_box_get_row_at_index(p_list, i_rows)) {
+                ++i_rows;
+            }
+            std::cerr << "filetype: chooser action: " << gtk_expander_get_label(p_expander) << " ("
+                      << i_rows << ")\n";
+            gtk_expander_set_expanded(p_expander, FALSE);
+        }
     }
     return G_SOURCE_REMOVE;
 }
@@ -2107,6 +2178,7 @@ void free_state_holder(gpointer p_data) {
         o_state.p_about_holder = nullptr;
         o_state.p_installed_page = nullptr;
         o_state.p_relevant_page = nullptr;
+        o_state.p_actions_page = nullptr;
         o_state.p_notice_box = nullptr;
         o_state.p_installed_list = nullptr;
         o_state.p_focus_row = nullptr;
@@ -2252,6 +2324,12 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
     add_page(p_relevant_page, "Relevant");
     add_page(p_why_page, "Why");
     add_page(p_about_holder, "About");
+    const auto o_actions = o_rec.actions();
+    if (!o_actions.empty()) {
+        p_state->p_actions_page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+        add_page(p_state->p_actions_page, "What can I do?");
+        populate_actions_page(p_state, o_actions);
+    }
     p_state->p_installed_page = p_installed_page;
     p_state->p_relevant_page = p_relevant_page;
     g_fn_show_project = [p_state]() {

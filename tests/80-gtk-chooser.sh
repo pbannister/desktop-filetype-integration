@@ -42,7 +42,15 @@ run_chooser() {
         || fail "the view refresh check failed for $1: $output"
 }
 
+run_chooser "$FIXTURES/sample.pdf"
+printf '%s' "$output" | grep -q 'chooser action: Add notes or highlights (2)' \
+    || fail "the PDF chooser did not compare annotation tools: $output"
+printf '%s' "$output" | grep -q 'chooser action: Make scanned pages searchable (1)' \
+    || fail 'the PDF chooser did not offer OCR'
 run_chooser "$FIXTURES/sample.png"
+if printf '%s' "$output" | grep -q 'chooser action:'; then
+    fail 'the PDF actions appeared for a PNG'
+fi
 run_chooser "$FIXTURES/sample.custom"
 run_chooser "$FIXTURES/sample-renamed.txt"
 run_chooser "$FIXTURES/sample.gguf"
