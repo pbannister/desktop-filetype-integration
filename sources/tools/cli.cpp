@@ -279,7 +279,8 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
      {{"--json", "--dry-run", "--no-limit", "--status", "--help", "-h"},
       {"--source", "--catalog", "--workers", "--limit", "--older-than", "--state"},
       "Pass --catalog PATH to select a catalog. Put all options before --."}},
-    {"catalog-export", {{"--json", "--fail-on-missing"}, {}}},
+    {"catalog-export", {{"--json", "--fail-on-missing"}, {},
+                        "Run filetype catalog-export without a target."}},
     {"about-history",
      {{"--json", "--clear"},
       {"--limit"},
@@ -288,8 +289,8 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
      {{"--json"},
       {"--mime", "--ext", "--extension", "--limit"},
       "Pass --ext txt or --mime text/plain."}},
-    {"doctor", {{"--json"}, {}}},
-    {"version", {{"--json"}, {}}}};
+    {"doctor", {{"--json"}, {}, "Run filetype doctor without a target."}},
+    {"version", {{"--json"}, {}, "Run filetype version without a target."}}};
 
 // Reject what the option parsers would silently ignore: a mistyped --dry-run
 // must not perform the real operation.

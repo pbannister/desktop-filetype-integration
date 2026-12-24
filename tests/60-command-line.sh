@@ -590,6 +590,12 @@ expect_usage "$FILETYPE" open --print "$FIXTURES/sample.txt" -- "$FIXTURES/sampl
 expect_usage "$FILETYPE" choose "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
 expect_usage "$FILETYPE" choose -- "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
 expect_usage "$FILETYPE" handle "$FIXTURES/sample.txt" "$FIXTURES/sample.custom"
+expect_usage "$FILETYPE" doctor extra
+expect_usage "$FILETYPE" doctor -- extra
+expect_usage "$FILETYPE" version extra
+expect_usage "$FILETYPE" version --json extra
+expect_usage "$FILETYPE" catalog-export extra
+expect_usage "$FILETYPE" catalog-export -- extra
 find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unknown-after.txt"
 cmp -s "$DIRECTORY_TEST/unknown-before.txt" "$DIRECTORY_TEST/unknown-after.txt" \
     || fail 'a mistyped dry run installed the handler'
