@@ -764,7 +764,7 @@ void collect_scan_files(const std::string &s_root, const std::string &s_director
     std::sort(o_names.begin(), o_names.end());
     std::vector<std::string> o_subdirectories;
     for (const std::string &s_name : o_names) {
-        const std::string s_path = s_directory + "/" + s_name;
+        const std::string s_path = ("/" == s_directory ? "" : s_directory) + "/" + s_name;
         struct stat o_status;
         if (0 != ::lstat(s_path.c_str(), &o_status)) {
             ++i_errors;
@@ -870,8 +870,12 @@ int command_scan(const std::vector<std::string> &o_arguments) {
         if (S_ISREG(o_root_status.st_mode)) {
             o_candidates.push_back(s_root);
         } else if (S_ISDIR(o_root_status.st_mode)) {
-            collect_scan_files(s_root, s_root, 0, static_cast<int>(i_depth), b_include_hidden,
-                               o_candidates, i_errors);
+            std::string s_directory = s_root;
+            while (1 < s_directory.size() && '/' == s_directory.back()) {
+                s_directory.pop_back();
+            }
+            collect_scan_files(s_root, s_directory, 0, static_cast<int>(i_depth),
+                               b_include_hidden, o_candidates, i_errors);
         } else {
             ++i_skipped;
         }

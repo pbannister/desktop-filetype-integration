@@ -254,6 +254,15 @@ grep -q '^filetype scan: checked 100 files$' "$DIRECTORY_TEST/progress.txt" \
 jq -e '.summary.files == 150' "$DIRECTORY_TEST/progress.json" >/dev/null \
     || fail 'the progress scan did not count every file'
 
+# 7.1.0.1 A trailing slash on a scan directory does not double in the paths.
+DIRECTORY_SLASH="$DIRECTORY_TEST/slash"
+mkdir -p "$DIRECTORY_SLASH/sub"
+printf 'text\n' > "$DIRECTORY_SLASH/sub/a.txt"
+"$FILETYPE" scan --json "$DIRECTORY_SLASH//" > "$DIRECTORY_TEST/slash.json" \
+    || fail 'scan with trailing slashes failed'
+jq -e --arg path "$DIRECTORY_SLASH/sub/a.txt" '[.files[].path] == [$path]' \
+    "$DIRECTORY_TEST/slash.json" >/dev/null || fail 'a scan path has a double slash'
+
 # 7.1.1 A non-regular scan root is counted as skipped.
 if command -v mkfifo >/dev/null 2>&1; then
     mkfifo "$DIRECTORY_TEST/scan-fifo"

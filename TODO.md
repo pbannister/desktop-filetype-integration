@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] omit the double slash from `scan` paths:
-    * [ ] drop trailing slashes from a scan directory, and join names below `/` with one slash;
-    * [ ] test a directory with trailing slashes in the command-line test.
-
 ## Recently Completed
+
+* [x] omit the double slash from `scan` paths (2026-12-23):
+    * [x] drop trailing slashes from a scan directory, and join names below `/` with one slash;
+    * [x] test a directory with trailing slashes in the command-line test.
 
 * [x] name the file, not an empty extension, in identification reasons (2026-12-23):
     * [x] say `The name Makefile means text/x-makefile.` when the whole name matched, instead of `The name ends in .`;
