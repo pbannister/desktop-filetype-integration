@@ -2,6 +2,34 @@
 
 ## Open
 
+* [ ] give `catalog-enrich` its own help text:
+    * [ ] print the usage, every option with its default, and one example for `filetype catalog-enrich --help`, instead of the global usage line;
+    * [ ] test in the catalog-enrich test that `--help` exits 0 and names `--status`, `--limit`, `--older-than`, `--workers`, and `--state`.
+
+* [ ] make `catalog-enrich` usage errors name the valid values and the fix:
+    * [ ] for `--workers`, `--limit`, `--older-than`, and `--source`, state the accepted values and an example fix in the message on standard error, keeping exit status 2;
+    * [ ] test in the catalog-enrich test that the `--older-than` error lists day, week, month, and any, and that the `--limit 0` error names `--limit 50` as a fix.
+
+* [ ] state the target and the fix in catalog read and write errors:
+    * [ ] reword the read and write failures as `Could not read the catalog PATH.` and `Could not write the catalog PATH.`, each followed by the fix;
+    * [ ] test in the catalog-enrich test that a missing catalog file produces the read message with `--catalog` named as the fix.
+
+* [ ] give `identify`, `apps`, `open`, and `scan` usage errors a fix:
+    * [ ] add the fix to each `is required` and `cannot be combined` message in those commands, such as `Pass a FILE, for example: filetype identify notes.txt`;
+    * [ ] test in the command-line test that each of those messages contains its fix.
+
+* [ ] show the catalog size and age in `make status`:
+    * [ ] add one line to `scripts/status.sh` from `catalog-enrich --status`, and print `catalog: not built` when the binary is absent;
+    * [ ] test in the status test that the catalog line appears in both states.
+
+* [ ] define the enrichment terms in the glossary:
+    * [ ] add enrichment, batch, check state, and status report to `prompts/common/03-glossary.md`, in the same change that uses them;
+    * [ ] no test applies: the glossary is descriptive and states no rule.
+
+* [ ] list each top-level command on its own line in `filetype --help`:
+    * [ ] print one command per line with its one-line purpose, and print an example after the list;
+    * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
+
 ## Recently Completed
 
 * [x] clamp CSI parameters in the install output writer (2026-12-23):
