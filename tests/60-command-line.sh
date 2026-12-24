@@ -511,6 +511,10 @@ expect_usage_fix 'Pass --ext txt' "$FILETYPE" types txt
 expect_usage "$FILETYPE" types --mime=text/plain extra
 expect_usage "$FILETYPE" types --limit 1 -- --json
 expect_usage "$FILETYPE" types -
+expect_usage_fix 'Pass --catalog' "$FILETYPE" catalog-enrich --dry-run \
+    --catalog "$DIRECTORY_TEST/empty-catalog.json" other.json
+expect_usage "$FILETYPE" catalog --source debian enrich --dry-run \
+    --catalog="$DIRECTORY_TEST/empty-catalog.json" -- extra
 expect_usage "$FILETYPE" apps --mime --json
 expect_usage "$FILETYPE" apps --mime= --json
 expect_usage "$FILETYPE" apps --mime not-a-mime --json

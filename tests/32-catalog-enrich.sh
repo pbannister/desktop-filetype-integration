@@ -73,6 +73,18 @@ FILE_CATALOG="$DIRECTORY_TEST/catalog.json"
     printf '  ]\n}\n'
 } > "$FILE_CATALOG"
 
+cp "$FILE_CATALOG" "$DIRECTORY_TEST/original.json"
+set +e
+PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
+    -- --dry-run > "$DIRECTORY_TEST/rejected.txt" 2>&1
+status=$?
+set -e
+[ -z "$(find "$DIRECTORY_FAKE_STATE/requests" -type f -print -quit)" ] \
+    || fail 'a misplaced --dry-run triggered requests'
+cmp -s "$FILE_CATALOG" "$DIRECTORY_TEST/original.json" \
+    || fail 'a misplaced --dry-run changed the catalog'
+[ "$status" -eq 2 ] || fail "a misplaced --dry-run exited $status, expected 2"
+
 PATH="$DIRECTORY_FAKEBIN:$PATH" "$FILETYPE" catalog-enrich --catalog "$FILE_CATALOG" \
     --workers 2 --dry-run --json > "$DIRECTORY_TEST/report.json" 2> "$DIRECTORY_TEST/progress.txt" \
     || fail 'catalog-enrich dry run failed'

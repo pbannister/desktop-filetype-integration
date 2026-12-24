@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] report extra arguments to `catalog stats`, `validate`, `show`, and `search`.
+
 ## Recently Completed
+
+* [x] reject stray arguments to `catalog-enrich` and its `catalog enrich` alias (2026-12-23):
+    * [x] show how to select a catalog and where to put options;
+    * [x] verify that a misplaced `--dry-run` triggers no requests and leaves the catalog unchanged.
 
 * [x] distinguish a handler installation preview from an actual change (2026-12-23):
     * [x] describe planned defaults in text and JSON and confirm that a dry run made no changes;
