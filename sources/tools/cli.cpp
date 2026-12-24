@@ -261,6 +261,7 @@ bool parse_int_option(const std::vector<std::string> &o_arguments, const std::st
 struct command_options_o {
     std::set<std::string> o_flags;
     std::set<std::string> o_values;
+    const char *p_operand_error = nullptr;
 };
 
 const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
@@ -278,8 +279,14 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
      {{"--json", "--dry-run", "--no-limit", "--status", "--help", "-h"},
       {"--source", "--catalog", "--workers", "--limit", "--older-than", "--state"}}},
     {"catalog-export", {{"--json", "--fail-on-missing"}, {}}},
-    {"about-history", {{"--json", "--clear"}, {"--limit"}}},
-    {"types", {{"--json"}, {"--mime", "--ext", "--extension", "--limit"}}},
+    {"about-history",
+     {{"--json", "--clear"},
+      {"--limit"},
+      "History unchanged. Run filetype about-history to list entries."}},
+    {"types",
+     {{"--json"},
+      {"--mime", "--ext", "--extension", "--limit"},
+      "Pass --ext txt or --mime text/plain."}},
     {"doctor", {{"--json"}, {}}},
     {"version", {{"--json"}, {}}}};
 
@@ -288,13 +295,22 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
 bool options_are_known(const std::string &s_command,
                        const std::vector<std::string> &o_arguments) {
     const command_options_o &o_options = COMMAND_OPTIONS.at(s_command);
+    bool b_options_done = false;
     for (std::size_t u_index = 0; u_index < o_arguments.size(); ++u_index) {
         const std::string &s_argument = o_arguments[u_index];
-        if ("--" == s_argument) {
-            break;
+        if (!b_options_done && "--" == s_argument) {
+            b_options_done = true;
+            continue;
         }
-        if (2 > s_argument.size() || '-' != s_argument[0] ||
-            0 < o_options.o_flags.count(s_argument)) {
+        if (b_options_done || s_argument.size() < 2 || '-' != s_argument[0]) {
+            if (nullptr != o_options.p_operand_error) {
+                std::cerr << "filetype " << s_command << ": unexpected argument '" << s_argument
+                          << "'. " << o_options.p_operand_error << "\n";
+                return false;
+            }
+            continue;
+        }
+        if (0 < o_options.o_flags.count(s_argument)) {
             continue;
         }
         const std::size_t u_equals = s_argument.find('=');

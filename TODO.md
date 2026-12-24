@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] reject unexpected positional arguments to `about-history` and `types`.
-
 ## Recently Completed
+
+* [x] reject unexpected positional arguments to `about-history` and `types` (2026-12-23):
+    * [x] report the argument and show a valid command before reading types or clearing history;
+    * [x] test extra arguments before and after `--` and verify that rejected commands preserve history.
 
 * [x] reject `about-history --clear` with `--limit` (2026-12-23):
     * [x] explain that clearing removes every entry and that the rejected command left history unchanged;

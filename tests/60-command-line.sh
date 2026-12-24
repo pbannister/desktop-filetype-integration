@@ -507,6 +507,10 @@ expect_usage_fix 'Pass a file path' "$FILETYPE" open
 expect_usage_fix 'Pass --mime text/plain' "$FILETYPE" apps --mime
 expect_usage_fix 'Pass --depth' "$FILETYPE" scan --depth x "$FIXTURES"
 expect_usage_fix 'Pass --limit 0' "$FILETYPE" scan --limit -5 "$FIXTURES"
+expect_usage_fix 'Pass --ext txt' "$FILETYPE" types txt
+expect_usage "$FILETYPE" types --mime=text/plain extra
+expect_usage "$FILETYPE" types --limit 1 -- --json
+expect_usage "$FILETYPE" types -
 expect_usage "$FILETYPE" apps --mime --json
 expect_usage "$FILETYPE" apps --mime= --json
 expect_usage "$FILETYPE" apps --mime not-a-mime --json

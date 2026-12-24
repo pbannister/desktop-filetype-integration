@@ -53,6 +53,11 @@ expect_history_preserved --clear --limit 1
 expect_history_preserved --limit=0 --clear --json
 grep -q -- '--clear removes all entries' "$DIRECTORY_TEST/error.txt" \
     || fail_test 41-about-history 'the error did not explain the scope of --clear'
+expect_history_preserved --clear example.org
+expect_history_preserved --clear -- --limit
+expect_history_preserved --limit 1 extra
+grep -q -- 'unexpected argument' "$DIRECTORY_TEST/error.txt" \
+    || fail_test 41-about-history 'the error did not identify the unexpected argument'
 
 "$FILETYPE" about-history --clear --json > "$DIRECTORY_TEST/clear.json"
 jq -e '.cleared == true and .history == []' "$DIRECTORY_TEST/clear.json" >/dev/null \
