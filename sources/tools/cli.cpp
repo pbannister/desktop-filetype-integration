@@ -1220,7 +1220,8 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
     }
     if ("search" == s_action) {
         if (s_target.empty()) {
-            std::cerr << "filetype catalog search: a QUERY is required\n";
+            std::cerr << "filetype catalog search: a QUERY is required. Pass a search query, "
+                         "for example: filetype catalog search \"image editor\"\n";
             return EXIT_USAGE;
         }
         const auto o_results = o_catalog.search(s_target);
@@ -1248,7 +1249,8 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
     }
     if ("show" == s_action) {
         if (s_target.empty()) {
-            std::cerr << "filetype catalog show: an ID is required\n";
+            std::cerr << "filetype catalog show: an ID is required. Pass an application ID, "
+                         "for example: filetype catalog show org.gimp.GIMP\n";
             return EXIT_USAGE;
         }
         const auto p_application = o_catalog.get(s_target);

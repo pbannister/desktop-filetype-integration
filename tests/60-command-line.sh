@@ -507,6 +507,10 @@ expect_usage_fix() {
         || fail "$* did not name the fix: $expected_fix"
 }
 expect_usage_fix 'Pass a file path' "$FILETYPE" identify
+expect_usage_fix 'filetype choose notes.txt' "$FILETYPE" choose
+expect_usage_fix 'filetype handle notes.txt' "$FILETYPE" handle
+expect_usage_fix 'filetype catalog search' "$FILETYPE" catalog search
+expect_usage_fix 'filetype catalog show' "$FILETYPE" catalog show
 expect_usage_fix 'Pass a file path' "$FILETYPE" open
 expect_usage_fix 'Pass --mime text/plain' "$FILETYPE" apps --mime
 expect_usage_fix 'Pass --depth' "$FILETYPE" scan --depth x "$FIXTURES"

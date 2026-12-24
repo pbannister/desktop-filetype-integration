@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] give the missing-argument errors for `choose`, `handle`, `catalog search`, and `catalog show` a fix:
-    * [ ] add an example command to each `a FILE is required`, `a QUERY is required`, and `an ID is required` message;
-    * [ ] test each message names its fix in the command-line test.
-
 ## Recently Completed
+
+* [x] give the missing-argument errors for `choose`, `handle`, `catalog search`, and `catalog show` a fix (2026-12-24):
+    * [x] add an example command to each `a FILE is required`, `a QUERY is required`, and `an ID is required` message;
+    * [x] test each message names its fix in the command-line test.
 
 * [x] reject stray positional arguments to `doctor`, `version`, and `catalog-export` (2026-12-24):
     * [x] name the stray argument and show the command's valid form, as `types` and `about-history` already do;
