@@ -19,12 +19,19 @@ fail() {
     exit 1
 }
 
+check_plugin_modes() { # <plugin-directory>
+    if find "$1" \( -perm -002 -o -perm -020 \) -print | grep -q .; then
+        fail "the Folio plugin at $1 is writable by group or others"
+    fi
+}
+
 PLUGIN_SOURCE="$REPOSITORY_ROOT/sources/data/folio"
 PLUGIN_STAGED="$REPOSITORY_ROOT/dataflow.out/build/program/share/folio/plugins/filetype"
 
 [ -f "$PLUGIN_SOURCE/manifest.json" ] || fail 'the Folio manifest source is missing'
 [ -f "$PLUGIN_STAGED/manifest.json" ] || fail 'the Folio manifest was not staged'
 [ -x "$PLUGIN_STAGED/details" ] || fail 'the Folio details command is not executable'
+check_plugin_modes "$PLUGIN_STAGED"
 
 jq -e '
     .folio == 1 and
@@ -56,6 +63,7 @@ jq -e 'type == "array" and
 [ "$(jq -c . "$DIRECTORY_TEST/missing.json")" = '[]' ] \
     || fail 'the Folio details command did not return an empty array for a missing file'
 
+umask 002
 DESTDIR="$DIRECTORY_TEST/stage" PREFIX=/usr \
     sh "$REPOSITORY_ROOT/scripts/program-install.sh" >/dev/null \
     || fail 'program-install.sh failed'
@@ -63,6 +71,21 @@ STAGE_PLUGIN="$DIRECTORY_TEST/stage/usr/share/folio/plugins/filetype"
 [ -f "$STAGE_PLUGIN/manifest.json" ] || fail 'the Folio manifest was not installed'
 [ -x "$STAGE_PLUGIN/details" ] || fail 'the Folio details command was not installed executable'
 [ -f "$STAGE_PLUGIN/i18n/en.json" ] || fail 'the Folio translations were not installed'
+check_plugin_modes "$STAGE_PLUGIN"
+
+DIRECTORY_USER_HOME="$DIRECTORY_TEST/user-home"
+DIRECTORY_USER_DATA="$DIRECTORY_TEST/user-data"
+mkdir -p "$DIRECTORY_USER_HOME" "$DIRECTORY_USER_DATA"
+HOME="$DIRECTORY_USER_HOME" XDG_DATA_HOME="$DIRECTORY_USER_DATA" \
+    XDG_CONFIG_HOME="$DIRECTORY_TEST/user-config" \
+    FILETYPE_INTEGRATION_NO_HANDLER=1 PREFIX="$DIRECTORY_USER_HOME/.local" \
+    sh "$REPOSITORY_ROOT/scripts/program-install.sh" >/dev/null \
+    || fail 'program-install.sh failed for the default user prefix'
+USER_PLUGIN="$DIRECTORY_USER_DATA/folio/plugins/filetype"
+[ -f "$USER_PLUGIN/manifest.json" ] || fail 'the Folio plugin did not honor XDG_DATA_HOME'
+[ -x "$USER_PLUGIN/details" ] || fail 'the user Folio details command is not executable'
+[ -f "$USER_PLUGIN/i18n/en.json" ] || fail 'the user Folio translations were not installed'
+check_plugin_modes "$USER_PLUGIN"
 
 echo '75-omarchy-integration: ok'
 exit 0

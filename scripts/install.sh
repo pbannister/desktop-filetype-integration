@@ -35,6 +35,10 @@ set -eu
 
 REPOSITORY=${REPOSITORY:-pbannister/gnome-filetype-integration-cpp}
 PREFIX=${PREFIX:-$HOME/.local}
+DIRECTORY_FOLIO_PLUGIN="$PREFIX/share/folio/plugins/filetype"
+if [ "$PREFIX" = "$HOME/.local" ]; then
+    DIRECTORY_FOLIO_PLUGIN="${XDG_DATA_HOME:-$HOME/.local/share}/folio/plugins/filetype"
+fi
 VERSION=${VERSION:-latest}
 PROGRAM_NAME=${PROJECT_NAME:-${PROGRAM_NAME:-gnome-filetype-integration-cpp}}
 FILE_TARBALL_LOCAL=${FILETYPE_INTEGRATION_TARBALL:-${TARBALL:-}}
@@ -148,6 +152,15 @@ install_tarball() { # <tarball>
     # meant to have; extracting it there is the install.
     tar --extract --file "$file_tarball" --directory "$PREFIX" --no-same-owner
     chmod 755 "$PREFIX/bin"/* 2>/dev/null || true
+    if [ -d "$PREFIX/share/folio/plugins/filetype" ]; then
+        chmod -R go-w "$PREFIX/share/folio/plugins/filetype"
+        if [ "$PREFIX/share/folio/plugins/filetype" != "$DIRECTORY_FOLIO_PLUGIN" ]; then
+            (umask 022 && mkdir -p "$DIRECTORY_FOLIO_PLUGIN")
+            cp -R "$PREFIX/share/folio/plugins/filetype/." "$DIRECTORY_FOLIO_PLUGIN/"
+            chmod -R go-w "$DIRECTORY_FOLIO_PLUGIN"
+            chmod 755 "$DIRECTORY_FOLIO_PLUGIN/details"
+        fi
+    fi
     say "installed into $PREFIX"
 }
 
@@ -259,8 +272,8 @@ fi
 if [ -f "$PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg" ]; then
     echo "  $PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg"
 fi
-if [ -d "$PREFIX/share/folio/plugins/filetype" ]; then
-    echo "  $PREFIX/share/folio/plugins/filetype"
+if [ -d "$DIRECTORY_FOLIO_PLUGIN" ]; then
+    echo "  $DIRECTORY_FOLIO_PLUGIN"
 fi
 
 case ":$PATH:" in
