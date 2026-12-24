@@ -513,19 +513,24 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
             }
             continue;
         }
-        std::string s_value = s_part;
-        if (std::string::npos != s_value.find("{file}")) {
-            s_value = util::replace_all(s_value, "{file}", s_path);
-        }
-        if (std::string::npos != s_value.find("{icon}")) {
-            if (!s_icon.empty()) {
-                s_value = util::replace_all(s_value, "{icon}", s_icon);
+        std::string s_value;
+        bool b_has_icon = false;
+        std::size_t u_at = 0;
+        while (u_at < s_part.size()) {
+            if (0 == s_part.compare(u_at, 6, "{file}")) {
+                s_value += s_path;
+                u_at += 6;
+            } else if (0 == s_part.compare(u_at, 6, "{icon}")) {
+                s_value += s_icon;
+                b_has_icon = true;
+                u_at += 6;
             } else {
-                s_value = util::replace_all(s_value, "{icon}", "");
-                if (s_value.empty()) {
-                    continue;
-                }
+                s_value.push_back(s_part[u_at]);
+                ++u_at;
             }
+        }
+        if (b_has_icon && s_value.empty()) {
+            continue;
         }
         o_result.push_back(s_value);
     }

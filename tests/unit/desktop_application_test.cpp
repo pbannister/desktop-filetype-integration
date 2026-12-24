@@ -137,6 +137,15 @@ int main() {
               util::join(desktop::command_for_file("/bin/true 100%% %z", "/tmp/a"), ","));
     EXPECT_EQ(std::string("/bin/true,--icon,my-icon,/tmp/a"),
               util::join(desktop::command_for_file("/bin/true %i %f", "/tmp/a", "my-icon"), ","));
+    EXPECT_EQ(std::string("/bin/true,/tmp/{icon}.txt"),
+              util::join(desktop::command_for_file("/bin/true %f", "/tmp/{icon}.txt", "my-icon"),
+                         ","));
+    EXPECT_EQ(std::string("/bin/true,/tmp/{icon}.txt"),
+              util::join(desktop::command_for_file("/bin/true %f", "/tmp/{icon}.txt"), ","));
+    EXPECT_EQ(std::string("/bin/true,--open=/tmp/{file}.txt"),
+              util::join(desktop::command_for_file("/bin/true --open=%f", "/tmp/{file}.txt",
+                                                   "my-icon"),
+                         ","));
     desktop::installed_application_o o_with_icon;
     o_with_icon.s_exec_line = "/bin/true %i %f";
     o_with_icon.s_icon = "my-icon";

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] open the right file when its name contains `{icon}` or `{file}`:
-    * [ ] expand the icon and file placeholders of an `Exec` line in one pass, so text from the file name is never expanded again;
-    * [ ] test both names in the desktop application unit test.
-
 * [ ] keep the chooser safe when the install dialog closes during an install:
     * [ ] forget the dialog's widgets when its window is destroyed, and let the running install finish and refresh the chooser;
     * [ ] test a dialog closed before its install finishes in the GTK chooser test.
@@ -23,6 +19,10 @@
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] open the right file when its name contains `{icon}` or `{file}` (2026-12-23):
+    * [x] expand the icon and file placeholders of an `Exec` line in one pass, so text from the file name is never expanded again;
+    * [x] test both names in the desktop application unit test.
 
 * [x] keep the working default when a `mimeapps.list` entry names several applications (2026-12-23):
     * [x] use the first listed application that is installed and runnable, across the `mimeapps.list` files, so `handler install` does not replace a default that works;
