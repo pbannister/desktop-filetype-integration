@@ -237,3 +237,22 @@ authoritative file; the glossary never states a rule.
 
 - The versioned archive of shared rules pinned in `rules.lock` and unpacked into `common.in/` by `scripts/rules-import.sh`.
 - Rules: `common.in/prompts/01-contract.md` section 7.
+
+## Enrichment
+
+- Filling a catalog application's missing `homepage` from its Flathub or Debian page, run explicitly by `filetype catalog-enrich`.
+- Described in `documents/11-application-catalog.md`.
+
+## Batch
+
+- The group of up to 25 candidate catalog entries that one enrichment run fetches, records, and, when it found homepages, writes to the catalog as one step.
+- Described in `documents/11-application-catalog.md`.
+
+## Check state
+
+- The per-user record of when each catalog entry was last enrichment-checked and whether the check found a homepage.
+- It lives outside the catalog, so a run that finds nothing leaves the catalog unchanged.
+
+## Status report
+
+- The local-only summary printed by `filetype catalog-enrich --status`: catalog size and age, homepages present and missing, and check counts by age.

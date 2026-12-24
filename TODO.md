@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] define the enrichment terms in the glossary:
-    * [ ] add enrichment, batch, check state, and status report to `prompts/common/03-glossary.md`, in the same change that uses them;
-    * [ ] no test applies: the glossary is descriptive and states no rule.
-
 * [ ] list each top-level command on its own line in `filetype --help`:
     * [ ] print one command per line with its one-line purpose, and print an example after the list;
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] define the enrichment terms in the glossary (2026-12-23):
+    * [x] add enrichment, batch, check state, and status report to `prompts/common/03-glossary.md`, in the same change that uses them;
+    * [x] no test applies: the glossary is descriptive and states no rule.
 
 * [x] show the catalog size and age in `make status` (2026-12-23):
     * [x] add one block to `scripts/status.sh` from `catalog-enrich --status`, and print `catalog: not built` when the binary is absent;
