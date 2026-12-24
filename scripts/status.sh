@@ -49,4 +49,16 @@ else
     echo "== git: not a repository"
 fi
 
+catalog_binary="$PROJECT_ROOT/dataflow.out/build/program/bin/filetype"
+if [ -x "$catalog_binary" ]; then
+    echo "== catalog:"
+    if output_catalog=$("$catalog_binary" catalog-enrich --status 2>/dev/null); then
+        printf '%s\n' "$output_catalog" | sed 's/^/   /'
+    else
+        echo '   unavailable: catalog-enrich --status failed'
+    fi
+else
+    echo "== catalog: not built (run make build)"
+fi
+
 exit 0

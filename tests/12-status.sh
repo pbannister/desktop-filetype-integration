@@ -65,6 +65,23 @@ if command -v git >/dev/null 2>&1; then
         || fail "a clean tree was not reported: $output_status"
 fi
 
+# 3.1 The catalog line reports the size and age when the program is built, and says so when it is not.
+output_status=$(sh "$SCRIPT_STATUS" "$DIRECTORY_ROOT" </dev/null)
+printf '%s\n' "$output_status" | grep -qF 'catalog: not built' \
+    || fail "an unbuilt catalog was not reported: $output_status"
+mkdir -p "$DIRECTORY_ROOT/dataflow.out/build/program/bin"
+cat > "$DIRECTORY_ROOT/dataflow.out/build/program/bin/filetype" <<'SH'
+#!/bin/sh
+echo 'catalog: /fake/catalog.json (123 bytes, 4 entries)'
+echo 'catalog age: 2 days'
+SH
+chmod 755 "$DIRECTORY_ROOT/dataflow.out/build/program/bin/filetype"
+output_status=$(sh "$SCRIPT_STATUS" "$DIRECTORY_ROOT" </dev/null)
+printf '%s\n' "$output_status" | grep -qF 'catalog: /fake/catalog.json (123 bytes, 4 entries)' \
+    || fail "the catalog size line is missing: $output_status"
+printf '%s\n' "$output_status" | grep -qF 'catalog age: 2 days' \
+    || fail "the catalog age line is missing: $output_status"
+
 # 4. This repository orients.
 output_status=$(cd "$REPOSITORY_ROOT" && sh "$SCRIPT_STATUS" </dev/null)
 printf '%s\n' "$output_status" | grep -qF '== project:' \

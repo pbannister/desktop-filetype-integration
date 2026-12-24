@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] show the catalog size and age in `make status`:
-    * [ ] add one line to `scripts/status.sh` from `catalog-enrich --status`, and print `catalog: not built` when the binary is absent;
-    * [ ] test in the status test that the catalog line appears in both states.
-
 * [ ] define the enrichment terms in the glossary:
     * [ ] add enrichment, batch, check state, and status report to `prompts/common/03-glossary.md`, in the same change that uses them;
     * [ ] no test applies: the glossary is descriptive and states no rule.
@@ -15,6 +11,10 @@
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] show the catalog size and age in `make status` (2026-12-23):
+    * [x] add one block to `scripts/status.sh` from `catalog-enrich --status`, and print `catalog: not built` when the binary is absent;
+    * [x] test in the status test that the catalog block appears in both states.
 
 * [x] give `identify`, `apps`, `open`, and `scan` usage errors a fix (2026-12-23):
     * [x] add the fix to each `is required` and `cannot be combined` message in those commands, such as `Pass a FILE, for example: filetype identify notes.txt`;
