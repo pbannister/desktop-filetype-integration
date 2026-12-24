@@ -633,6 +633,19 @@ void pump_main_context(int i_iterations) {
     }
 }
 
+std::string extension_row_value(const identify::extension_hint_o &o_extension) {
+    if (!o_extension.s_mime.empty() && !o_extension.s_suffix.empty()) {
+        return "." + o_extension.s_suffix + " → " + o_extension.s_mime;
+    }
+    if (!o_extension.s_mime.empty()) {
+        return o_extension.s_mime;
+    }
+    if (!o_extension.s_suffix.empty()) {
+        return "." + o_extension.s_suffix + " is not a known extension";
+    }
+    return "No extension";
+}
+
 bool self_test_output_scroll() {
     GtkWidget *p_window = gtk_window_new();
     gtk_window_set_default_size(GTK_WINDOW(p_window), 320, 120);
@@ -755,6 +768,20 @@ bool self_test_output_overwrite() {
                g_object_unref(p_buffer);
                return "bad\xef\xbf\xbd" == s_text;
            })();
+}
+
+bool self_test_extension_row() {
+    identify::extension_hint_o o_known;
+    o_known.s_suffix = "txt";
+    o_known.s_mime = "text/plain";
+    identify::extension_hint_o o_extensionless;
+    o_extensionless.s_mime = "text/x-makefile";
+    identify::extension_hint_o o_unknown;
+    o_unknown.s_suffix = "qq";
+    return extension_row_value(o_known) == ".txt → text/plain" &&
+           extension_row_value(o_extensionless) == "text/x-makefile" &&
+           extension_row_value(o_unknown) == ".qq is not a known extension" &&
+           extension_row_value(identify::extension_hint_o()) == "No extension";
 }
 
 struct output_update_o {
@@ -2156,15 +2183,7 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
                        " — " +
                        (o_id.o_magic.s_description.empty() ? "no description"
                                                            : o_id.o_magic.s_description));
-    if (!o_id.o_extension.s_mime.empty()) {
-        add_detail_row(p_grid, i_row++, "Name",
-                       "." + o_id.o_extension.s_suffix + " → " + o_id.o_extension.s_mime);
-    } else if (!o_id.o_extension.s_suffix.empty()) {
-        add_detail_row(p_grid, i_row++, "Name",
-                       "." + o_id.o_extension.s_suffix + " is not a known extension");
-    } else {
-        add_detail_row(p_grid, i_row++, "Name", "No extension");
-    }
+    add_detail_row(p_grid, i_row++, "Name", extension_row_value(o_id.o_extension));
     add_detail_row(p_grid, i_row++, "Category", o_id.s_category_label);
     add_detail_row(p_grid, i_row++, "Path", o_id.s_path, true);
     for (const clues::clue_o &o_clue : o_id.o_clues) {
@@ -2272,6 +2291,11 @@ GtkWidget *build_window(GtkApplication *p_application, std::shared_ptr<chooser_s
             std::cerr << "filetype: chooser output overwrite ok\n";
         } else {
             std::cerr << "filetype: chooser output overwrite failed\n";
+        }
+        if (self_test_extension_row()) {
+            std::cerr << "filetype: chooser name row ok\n";
+        } else {
+            std::cerr << "filetype: chooser name row failed\n";
         }
         g_timeout_add_full(
             G_PRIORITY_DEFAULT, 100, on_self_test_refresh,

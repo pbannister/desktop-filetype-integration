@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] omit the bare dot in the chooser name row:
-    * [ ] format the Why-page Name row through `extension_row_value`, mirroring the command-line output for extensionless glob matches;
-    * [ ] test the extensionless, known, unknown, and empty rows in the chooser name row self-test.
-
 * [ ] clamp CSI parameters in the install output writer:
     * [ ] saturate `parse_csi_parameters` at `INT_MAX` so a long digit run cannot overflow;
     * [ ] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
 
 ## Recently Completed
+
+* [x] omit the bare dot in the chooser name row (2026-12-23):
+    * [x] format the Why-page Name row through `extension_row_value`, mirroring the command-line output for extensionless glob matches;
+    * [x] test the extensionless, known, unknown, and empty rows in the chooser name row self-test.
 
 * [x] let the install output be scrolled back (2026-12-23):
     * [x] follow the bottom only while the view is at it, so a scroll-up survives new output and a cleared buffer follows again;

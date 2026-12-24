@@ -36,6 +36,8 @@ run_chooser() {
         || fail "the install output scroll check failed for $1: $output"
     printf '%s' "$output" | grep -q 'chooser output overwrite ok' \
         || fail "the install output overwrite check failed for $1: $output"
+    printf '%s' "$output" | grep -q 'chooser name row ok' \
+        || fail "the name row check failed for $1: $output"
     printf '%s' "$output" | grep -q 'chooser view refresh ok' \
         || fail "the view refresh check failed for $1: $output"
 }
