@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "updated": "2026-12-24",
+  "note": "Evidence records linked to exact application, MIME type, and action claims in application-catalog.json.",
+  "records": [
+    {
+      "id": "poppler-pdftotext-manual",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "extract-text"
+      },
+      "classification": "documented",
+      "summary": "The pdftotext manual page says pdftotext converts PDF files to plain text.",
+      "versions": [
+        "all"
+      ],
+      "conditions": [
+        "The PDF contains text that pdftotext can decode without OCR."
+      ],
+      "dependencies": [
+        "pdftotext from poppler-utils"
+      ],
+      "limitations": [
+        "Fonts with unusable encodings may not extract. The manual says OCR is the only remedy for such files."
+      ],
+      "documentation": {
+        "publisher": "Poppler",
+        "title": "pdftotext(1)",
+        "reference": "pdftotext(1) manual page",
+        "section": "DESCRIPTION",
+        "source_version": "26.01.0-2ubuntu0.3"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    },
+    {
+      "id": "poppler-utils-package-description",
+      "claim": {
+        "application": "poppler-utils",
+        "mime": "application/pdf",
+        "action": "extract-text"
+      },
+      "classification": "advertised",
+      "summary": "The poppler-utils package description lists pdftotext as a text extractor.",
+      "versions": [
+        "26.01.0-2ubuntu0.3"
+      ],
+      "conditions": [],
+      "dependencies": [
+        "poppler-utils package"
+      ],
+      "limitations": [
+        "A package description declares an operation. It does not show that extraction succeeds on a particular PDF."
+      ],
+      "documentation": {
+        "publisher": "Ubuntu Developers",
+        "title": "poppler-utils package description",
+        "reference": "Package: poppler-utils; Description field",
+        "section": "Description",
+        "source_version": "26.01.0-2ubuntu0.3"
+      },
+      "review": {
+        "status": "reviewed",
+        "date": "2026-12-24",
+        "unresolved_discrepancies": [],
+        "supersedes": []
+      }
+    }
+  ]
+}

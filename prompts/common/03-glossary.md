@@ -262,3 +262,12 @@ authoritative file; the glossary never states a rule.
 ## Status report
 
 - The local-only summary printed by `filetype catalog-enrich --status`: catalog size and age, homepages present and missing, and check counts by age.
+
+## Claim key
+
+- The combination of an application ID, exact MIME type, and action identifier that names one capability claim.
+
+## Capability evidence record
+
+- A record that links a source or verification result to one claim key.
+- It carries a stable ID, classification, evidence fields, and review state.

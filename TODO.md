@@ -9,7 +9,7 @@ The first milestone is a reproducible explanation of how Poppler extracts text f
 
 #### First milestone: evidence for PDF tools
 
-* [ ] A. Define and validate capability evidence records while preserving existing curated claims.
+* [x] A. Define and validate capability evidence records while preserving existing curated claims.
 * [ ] B. Centralize action names, intents, input conditions and outputs, preserving the 15 PDF action identifiers.
 * [ ] C. Review all 25 PDF claims against authoritative documentation and record sources, limitations and unresolved questions.
 * [ ] D. Report evidence and coverage in text and JSON, including missing, conflicting and outdated records.
@@ -26,6 +26,11 @@ The first milestone is a reproducible explanation of how Poppler extracts text f
 * [ ] L. Run at least 20 recommendation scenarios and report changes in suitability, coverage and explanations against the baseline.
 
 ## Recently Completed
+
+* [x] define and validate capability evidence records (2026-12-24):
+    * [x] add `sources/data/capability-evidence.json` with two sources for Poppler text extraction and schema validation in `sources/catalog/capability_evidence.cpp`;
+    * [x] reject duplicate record IDs, orphaned claims, invalid outcomes, missing fields, and unsupported test badges while keeping curated claims valid;
+    * [x] test evidence parsing and validation in the capability evidence unit test and `filetype catalog validate`.
 
 * [x] add “What can I do?” to the chooser for formats with recorded actions (2026-12-24):
     * [x] compare tools by task, show import requirements, and keep expanded tasks open after refreshing;

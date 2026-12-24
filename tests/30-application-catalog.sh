@@ -16,6 +16,7 @@ filetype_sandbox
 trap filetype_cleanup EXIT HUP INT TERM
 
 "$REPOSITORY_ROOT/dataflow.out/build/application-catalog-test" >/dev/null
+"$REPOSITORY_ROOT/dataflow.out/build/capability-evidence-test" >/dev/null
 
 "$FILETYPE" catalog validate | grep -q 'Catalog valid' \
     || { echo '30-application-catalog: catalog validate failed' >&2; exit 1; }
@@ -61,6 +62,36 @@ for change in '.action = "unknown"' '.mime = "image/png"' '.support = "probably"
     fi
     grep -q 'capabilities' "$DIRECTORY_TEST/bad.out" || fail_test 30-application-catalog 'wrong error'
 done
+
+# Evidence records are validated against the catalog and can be overridden.
+cat > "$DIRECTORY_TEST/evidence-orphan.json" <<'JSON'
+{"schema": 1, "records": [{
+  "id": "orphan-record",
+  "claim": {
+    "application": "missing.app",
+    "mime": "application/pdf",
+    "action": "extract-text"
+  },
+  "classification": "curated",
+  "summary": "A claim with no catalog application.",
+  "versions": ["all"],
+  "conditions": [],
+  "dependencies": [],
+  "limitations": [],
+  "review": {
+    "status": "reviewed",
+    "date": "2026-12-24",
+    "unresolved_discrepancies": [],
+    "supersedes": []
+  }
+}]}
+JSON
+if FILETYPE_CAPABILITY_EVIDENCE_FILE="$DIRECTORY_TEST/evidence-orphan.json" \
+    "$FILETYPE" catalog validate > "$DIRECTORY_TEST/evidence.out" 2>&1; then
+    fail_test 30-application-catalog 'accepted an orphaned evidence claim'
+fi
+grep -q 'orphan' "$DIRECTORY_TEST/evidence.out" \
+    || fail_test 30-application-catalog 'orphan evidence error did not name the claim'
 
 echo '30-application-catalog: ok'
 exit 0

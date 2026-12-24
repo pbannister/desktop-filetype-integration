@@ -230,6 +230,8 @@ These commands describe operations; they never run them or change your default a
 The pilot covers PDF documents.
 The catalog records each capability against an exact MIME type and distinguishes direct support (`native`) from importing content (`import`).
 The `curated` evidence label means the description is an editorial assessment.
+`sources/data/capability-evidence.json` links documentation sources, package metadata, and verification results to the same claim key.
+`filetype catalog validate` checks those records against the catalog.
 The chooser does not test your installed version or inspect the document for features such as selectable text.
 An empty list means the catalog has no matching record.
 

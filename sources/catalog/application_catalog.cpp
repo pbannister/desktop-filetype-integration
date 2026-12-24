@@ -1,5 +1,7 @@
 #include "catalog/application_catalog.h"
 
+#include "catalog/capability_evidence.h"
+
 #include "util/paths.h"
 #include "util/process.h"
 #include "util/text.h"
@@ -353,8 +355,9 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
             if ("native" != o_cap.s_support && "import" != o_cap.s_support) {
                 throw catalog_error_c(s_entry + ": support must be native or import");
             }
-            if ("curated" != o_cap.s_evidence) {
-                throw catalog_error_c(s_entry + ": evidence must be curated");
+            if (!is_capability_classification(o_cap.s_evidence)) {
+                throw catalog_error_c(s_entry + ": unknown evidence classification " +
+                                      o_cap.s_evidence);
             }
             if (!o_seen.emplace(o_cap.s_mime, o_cap.s_action).second) {
                 throw catalog_error_c(s_entry + ": duplicate action for this MIME type");

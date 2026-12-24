@@ -18,7 +18,8 @@ filetype apps --actions --mime application/pdf
 filetype apps --action extract-text --mime application/pdf --json
 ```
 
-The current validator accepts `curated` as the only evidence value.
+The catalog capability carries a claim label, and the 25 PDF capabilities still use `curated`.
+The validator also reads [capability-evidence.json](../sources/data/capability-evidence.json), which links evidence records to a claim key.
 The application has no test result for the selected file or installed software version simply because a catalog entry matches.
 
 ## Keep four kinds of information separate
@@ -54,19 +55,23 @@ Missing dependencies mean `unavailable`.
 An incomplete check may be `inconclusive`.
 Neither outcome establishes that the application lacks a feature.
 
-Proposed record fields:
+The shipped file is `sources/data/capability-evidence.json`, and `filetype catalog validate` checks it with the catalog.
+The root object has `schema: 1` and a `records` array.
+Each record has these fields:
 
 | Scope | Fields |
 |---|---|
-| All records | Record ID, claim key, classification, summary, applicable versions, conditions, dependencies and limitations |
-| Documentation | Publisher, title, URL or manual reference, section, source version where known and review date |
-| Verification | Procedure ID, fixture ID, software version, environment, date, expected result, observation, outcome and diagnostics |
-| Review | Review status, date, unresolved discrepancies and references to superseded records |
+| All records | `id`, `claim` (`application`, `mime`, `action`), `classification`, `summary`, `versions`, `conditions`, `dependencies`, `limitations` |
+| Documentation | `documentation`: `publisher`, `title`, `url` or `reference`, `section`, optional `source_version` |
+| Verification | `verification`: `procedure`, `fixture`, `software_version`, `environment`, `date`, `expected`, `observation`, `outcome`, `diagnostics` |
+| Review | `review`: `status`, `date`, `unresolved_discrepancies`, `supersedes` |
 
-Preserve old curated entries when no separate record exists.
-Reject duplicate record IDs, orphaned claims, invalid outcomes and missing evidence fields.
-Derive a successful verification badge only from an applicable passing result.
-Retain contradictory results and show the versions, conditions and dates that distinguish them.
+A review status is `reviewed`, `pending`, `disputed`, or `superseded`.
+The validator preserves old curated claims when no separate record exists.
+It rejects duplicate record IDs, orphaned claims, invalid outcomes, unknown classifications or review statuses, and missing record fields.
+A claim with any other label needs a reviewed record of the same classification, and `tested` needs a reviewed passing verification result.
+A failed, pending, unavailable, or inconclusive result stays visible without producing a test badge.
+The record list can hold contradictory results. Each result keeps its own versions, conditions, and dates.
 
 **Acceptance:** Can a reviewer trace two independent sources to one action and reject a fabricated test badge without breaking existing catalogs?
 
@@ -188,7 +193,7 @@ The following commands are design candidates pending implementation:
 | `filetype apps --compare okular,xournalpp report.pdf` | Compare selected tools. |
 
 Keep application identities and capability claims in `sources/data/application-catalog.json`.
-Proposed companion data files are `sources/data/capability-actions.json` and `sources/data/capability-evidence.json`.
+The capability evidence companion file is `sources/data/capability-evidence.json`, and the proposed action companion file is `sources/data/capability-actions.json`.
 Place evidence validation and assessment in `sources/catalog/`, local adapters in `sources/discovery/` and PDF inspection in `sources/inspect/`.
 The CLI and GTK chooser consume the shared result.
 

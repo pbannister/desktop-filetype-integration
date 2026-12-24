@@ -1,4 +1,5 @@
 #include "catalog/application_catalog.h"
+#include "catalog/capability_evidence.h"
 #include "desktop/desktop_application.h"
 #include "enrich/catalog_enrich.h"
 #include "identify/file_identifier.h"
@@ -1439,7 +1440,17 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
         return EXIT_OK;
     }
     if ("validate" == s_action) {
-        const std::vector<std::string> o_errors = o_catalog.validate();
+        std::vector<std::string> o_errors = o_catalog.validate();
+        try {
+            const catalog::capability_evidence_c o_evidence =
+                catalog::capability_evidence_c::load();
+            const std::vector<std::string> o_evidence_errors =
+                o_evidence.validate(o_catalog);
+            o_errors.insert(o_errors.end(), o_evidence_errors.begin(),
+                            o_evidence_errors.end());
+        } catch (const catalog::catalog_error_c &o_error) {
+            o_errors.push_back(o_error.what());
+        }
         if (!o_errors.empty()) {
             if (b_json) {
                 json::value_c o_document = json::value_c::make_object();
