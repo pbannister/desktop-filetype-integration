@@ -282,6 +282,21 @@ if [ "$(id -u)" -ne 0 ]; then
         || fail 'an unreadable scan directory was not counted as an error'
 fi
 
+# 7.1.3 A scan root that cannot be traversed reports the permission denial.
+if [ "$(id -u)" -ne 0 ]; then
+    DIRECTORY_HIDDEN="$DIRECTORY_TEST/hidden-parent"
+    mkdir -p "$DIRECTORY_HIDDEN/inner"
+    chmod 000 "$DIRECTORY_HIDDEN"
+    set +e
+    output=$("$FILETYPE" scan "$DIRECTORY_HIDDEN/inner" 2>&1)
+    status=$?
+    set -e
+    chmod 755 "$DIRECTORY_HIDDEN"
+    [ "$status" -eq 1 ] || fail "scan on an untraversable root exited $status, expected 1"
+    printf '%s' "$output" | grep -q 'permission denied' \
+        || fail 'scan did not report the permission denial'
+fi
+
 # 7.2 Scanning calls `file` once per file (no prose description probe).
 DIRECTORY_COUNTBIN="$DIRECTORY_TEST/countbin"
 FILE_COUNT="$DIRECTORY_TEST/file-calls.log"

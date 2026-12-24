@@ -14,11 +14,11 @@
     * [ ] saturate `parse_csi_parameters` at `INT_MAX` so a long digit run cannot overflow;
     * [ ] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
 
-* [ ] report permission-denied scan roots distinctly:
-    * [ ] tell an `EACCES` or `EPERM` stat failure of a scan root from a missing path;
-    * [ ] test an untraversable scan root in the command-line test.
-
 ## Recently Completed
+
+* [x] report permission-denied scan roots distinctly (2026-12-23):
+    * [x] tell an `EACCES` or `EPERM` stat failure of a scan root from a missing path;
+    * [x] test an untraversable scan root in the command-line test.
 
 * [x] keep single-dash `-` as a file operand in `identify` (2026-12-23):
     * [x] only skip dash-prefixed arguments of length 2 or more before `--` in `command_identify`, matching `options_are_known`;

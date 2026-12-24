@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -838,10 +839,16 @@ int command_scan(const std::vector<std::string> &o_arguments) {
             break;
         }
         struct stat o_root_status;
+        errno = 0;
         if (0 != ::stat(s_root.c_str(), &o_root_status)) {
+            const int i_stat_error = errno;
             ++i_errors;
             if (!b_json) {
-                std::cerr << "filetype scan: no such directory: " << s_root << "\n";
+                std::cerr << "filetype scan: "
+                          << ((EACCES == i_stat_error || EPERM == i_stat_error)
+                                  ? "permission denied: "
+                                  : "no such directory: ")
+                          << s_root << "\n";
             }
             continue;
         }
