@@ -18,6 +18,17 @@ namespace filetype::catalog {
 
 constexpr int CATALOG_SCHEMA = 1;
 
+struct capability_o {
+    std::string s_mime;
+    std::string s_action;
+    std::string s_support;
+    std::string s_evidence;
+    std::string s_detail;
+
+    const std::string &label() const;
+    json::value_c to_json() const;
+};
+
 struct catalog_application_o {
     std::string s_id;
     std::string s_name;
@@ -35,6 +46,7 @@ struct catalog_application_o {
     std::vector<std::string> o_desktop_ids;
     std::string s_binary;
     std::string s_notes;
+    std::vector<capability_o> o_capabilities;
     std::vector<std::string> o_roles;
 
     std::vector<std::string> mime_patterns() const;

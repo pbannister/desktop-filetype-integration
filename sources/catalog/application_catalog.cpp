@@ -54,6 +54,23 @@ bool is_http_url(const std::string &s_url) {
 
 namespace {
 
+const std::map<std::string, std::string> ACTION_LABELS = {
+    {"read", "Read the document"},
+    {"annotate", "Add notes or highlights"},
+    {"edit-graphics", "Edit graphics"},
+    {"reorder-pages", "Rearrange pages"},
+    {"rotate-pages", "Rotate pages"},
+    {"split-pages", "Save selected pages"},
+    {"merge-documents", "Combine documents"},
+    {"extract-text", "Extract text"},
+    {"extract-images", "Extract embedded images"},
+    {"render-pages", "Save whole pages as images"},
+    {"recognize-text", "Make scanned pages searchable"},
+    {"inspect-properties", "Examine document properties"},
+    {"inspect-structure", "Check document structure"},
+    {"repair", "Repair a damaged document"},
+    {"present", "Present slides"}};
+
 const std::map<std::string, int> MATURITY_WEIGHT = {
     {"mature", 18}, {"stable", 14}, {"beta", 6}, {"experimental", 2}, {"legacy", 4},
     {"unknown", 8}};
@@ -311,6 +328,39 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
     auto o_flatpak = p_app->o_install.find("flatpak");
     if (o_flatpak != p_app->o_install.end() && !validate_flatpak_id(o_flatpak->second)) {
         throw catalog_error_c(s_label + ": invalid Flatpak application id: " + o_flatpak->second);
+    }
+    if (const auto *p_items = o_raw.member("capabilities")) {
+        const std::string s_field = s_label + ".capabilities";
+        if (!p_items->is_array()) {
+            throw catalog_error_c(s_field + " must be an array");
+        }
+        const auto &o_types = p_app->o_handles.at("mime");
+        std::set<std::pair<std::string, std::string>> o_seen;
+        for (const auto &o_item : p_items->items()) {
+            const std::string s_entry = s_field + "[" + std::to_string(o_seen.size()) + "]";
+            capability_o o_cap{require_string(o_item, "mime", s_entry),
+                               require_string(o_item, "action", s_entry),
+                               require_string(o_item, "support", s_entry),
+                               require_string(o_item, "evidence", s_entry),
+                               require_string(o_item, "detail", s_entry)};
+            if (!mime::is_valid_mime(o_cap.s_mime) || std::string::npos != o_cap.s_mime.find('*') ||
+                o_types.end() == std::find(o_types.begin(), o_types.end(), o_cap.s_mime)) {
+                throw catalog_error_c(s_entry + ": list the exact MIME type in handles.mime");
+            }
+            if (0 == ACTION_LABELS.count(o_cap.s_action)) {
+                throw catalog_error_c(s_entry + ": unknown action " + o_cap.s_action);
+            }
+            if ("native" != o_cap.s_support && "import" != o_cap.s_support) {
+                throw catalog_error_c(s_entry + ": support must be native or import");
+            }
+            if ("curated" != o_cap.s_evidence) {
+                throw catalog_error_c(s_entry + ": evidence must be curated");
+            }
+            if (!o_seen.emplace(o_cap.s_mime, o_cap.s_action).second) {
+                throw catalog_error_c(s_entry + ": duplicate action for this MIME type");
+            }
+            p_app->o_capabilities.push_back(o_cap);
+        }
     }
     return p_app;
 }
@@ -815,8 +865,28 @@ std::string catalog_application_o::usefulness_for(const std::string &s_category)
     auto o_found = o_usefulness_by_category.find(util::to_lower(s_category));
     return o_found == o_usefulness_by_category.end() ? s_usefulness : o_found->second;
 }
+const std::string &capability_o::label() const {
+    return ACTION_LABELS.at(s_action);
+}
+
+json::value_c capability_o::to_json() const {
+    auto o_value = json::value_c::make_object();
+    o_value.set_member("mime", json::value_c::make_string(s_mime));
+    o_value.set_member("action", json::value_c::make_string(s_action));
+    o_value.set_member("label", json::value_c::make_string(label()));
+    o_value.set_member("support", json::value_c::make_string(s_support));
+    o_value.set_member("evidence", json::value_c::make_string(s_evidence));
+    o_value.set_member("detail", json::value_c::make_string(s_detail));
+    return o_value;
+}
+
 json::value_c catalog_application_o::to_json() const {
     json::value_c o_value = json::value_c::make_object();
+    auto o_actions = json::value_c::make_array();
+    for (const auto &o_cap : o_capabilities) {
+        o_actions.append_item(o_cap.to_json());
+    }
+    o_value.set_member("capabilities", o_actions);
     o_value.set_member("id", json::value_c::make_string(s_id));
     o_value.set_member("name", json::value_c::make_string(s_name));
     o_value.set_member("purpose", json::value_c::make_string(s_purpose));

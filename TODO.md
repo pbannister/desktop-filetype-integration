@@ -2,7 +2,14 @@
 
 ## Open
 
+* [ ] let `filetype apps` list actions and compare tools for a selected action in text and JSON.
+* [ ] add a “What can I do?” chooser page with actions, limitations, and matching tools.
+
 ## Recently Completed
+
+* [x] record 25 capabilities across 17 PDF tools (2026-12-24):
+    * [x] describe direct support, import steps, and limitations for 15 actions;
+    * [x] validate the MIME type, action, support, evidence and description in each catalog record.
 
 * [x] surface role, usefulness, and reasons in the `apps` and `identify` text output (2026-12-24):
     * [x] show the role label and usefulness for each ranked application, mirroring the chooser badges;

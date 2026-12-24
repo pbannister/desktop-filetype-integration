@@ -806,6 +806,15 @@
         "edit",
         "view"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "edit-graphics",
+          "support": "import",
+          "evidence": "curated",
+          "detail": "Open a PDF in Draw to edit imported objects. Fonts and layout may change."
+        }
+      ],
       "handles": {
         "mime": [
           "application/msword",
@@ -994,6 +1003,15 @@
       "maturity": "stable",
       "popularity": 75,
       "usefulness": "primary",
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read and navigate PDF pages in GNOME."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf",
@@ -1029,6 +1047,15 @@
       "maturity": "mature",
       "popularity": 70,
       "usefulness": "general",
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read PDF and PostScript documents in the same viewer."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf",
@@ -1059,6 +1086,22 @@
       "maturity": "mature",
       "popularity": 75,
       "usefulness": "general",
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read documents and review annotations."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "annotate",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Highlight passages and attach notes to the document."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf",
@@ -1091,6 +1134,15 @@
       "maturity": "mature",
       "popularity": 55,
       "usefulness": "specialized",
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Navigate pages with the keyboard. A PDF backend is required."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf"
@@ -1126,6 +1178,15 @@
         "edit",
         "view"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "annotate",
+          "support": "import",
+          "evidence": "curated",
+          "detail": "Write or sketch over imported pages. Export a PDF to share the annotated copy."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf"
@@ -1159,6 +1220,36 @@
       "roles": [
         "edit",
         "manage"
+      ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "reorder-pages",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Drag page thumbnails into a new order without editing the text."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "rotate-pages",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Turn selected pages to correct their orientation."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "split-pages",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Save selected pages as a separate PDF."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "merge-documents",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Combine pages from multiple PDF files into one document."
+        }
       ],
       "handles": {
         "mime": [
@@ -1278,6 +1369,15 @@
       "roles": [
         "convert"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "render-pages",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Render PDF pages as images from the command line."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf",
@@ -1306,6 +1406,36 @@
         "convert",
         "extract"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "extract-text",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Use pdftotext for selectable text. Scanned images need OCR first."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "extract-images",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Use pdfimages to extract embedded images rather than whole pages."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "inspect-properties",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Use pdfinfo to inspect page count, page size and document metadata."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "render-pages",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Use pdftoppm to render entire pages as images."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf"
@@ -1332,6 +1462,22 @@
         "convert",
         "inspect"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "repair",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Try to recover a damaged PDF structure. Missing page content may be lost."
+        },
+        {
+          "mime": "application/pdf",
+          "action": "inspect-structure",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Check the structure of a PDF with qpdf --check."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf"
@@ -1356,6 +1502,15 @@
       "usefulness": "specialized",
       "roles": [
         "convert"
+      ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "recognize-text",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Add a searchable text layer to scanned pages. Recognition can make mistakes."
+        }
       ],
       "handles": {
         "mime": [
@@ -1514,7 +1669,19 @@
       "maturity": "stable",
       "popularity": 45,
       "usefulness": "general",
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read PDFs alongside other ebooks in a library."
+        }
+      ],
       "handles": {
+        "mime": [
+          "application/pdf"
+        ],
         "extensions": [
           "azw3",
           "epub",
@@ -1774,6 +1941,15 @@
       "roles": [
         "edit",
         "view"
+      ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "edit-graphics",
+          "support": "import",
+          "evidence": "curated",
+          "detail": "Edit imported vector shapes. Text and layout may change during import."
+        }
       ],
       "handles": {
         "mime": [
@@ -5132,6 +5308,15 @@
       "roles": [
         "view"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read the PDF in a Firefox tab."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf",
@@ -5170,6 +5355,15 @@
       "usefulness": "general",
       "roles": [
         "view"
+      ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "read",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Read the PDF in a Chromium tab."
+        }
       ],
       "handles": {
         "mime": [
@@ -6120,6 +6314,15 @@
         "present",
         "view"
       ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "present",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Present PDF pages as slides using OpenGL."
+        }
+      ],
       "handles": {
         "mime": [
           "application/pdf"
@@ -6143,6 +6346,15 @@
       "usefulness": "specialized",
       "roles": [
         "present"
+      ],
+      "capabilities": [
+        {
+          "mime": "application/pdf",
+          "action": "present",
+          "support": "native",
+          "evidence": "curated",
+          "detail": "Show slides on a second display while keeping notes and a timer on your screen."
+        }
       ],
       "handles": {
         "mime": [

@@ -47,5 +47,20 @@ set -e
 grep -q 'maturity' "$DIRECTORY_TEST/bad.out" \
     || { echo '30-application-catalog: error did not name maturity' >&2; exit 1; }
 
+"$FILETYPE" catalog show pdfarranger --json > "$DIRECTORY_TEST/arranger.json"
+jq -e '.application.capabilities | any(.mime == "application/pdf" and .action == "reorder-pages"
+    and .evidence == "curated" and .support == "native" and (.detail | length > 0))' \
+    "$DIRECTORY_TEST/arranger.json" >/dev/null || fail_test 30-application-catalog 'missing page operation'
+for change in '.action = "unknown"' '.mime = "image/png"' '.support = "probably"' \
+    '.detail = " "' '.evidence = "tested"'; do
+    jq "{schema:1, applications:[.application]} | .applications[0].capabilities[0] |= ($change)" \
+        "$DIRECTORY_TEST/arranger.json" > "$DIRECTORY_TEST/bad.json"
+    if FILETYPE_CATALOG_FILE="$DIRECTORY_TEST/bad.json" "$FILETYPE" catalog validate \
+        > "$DIRECTORY_TEST/bad.out" 2>&1; then
+        fail_test 30-application-catalog "accepted capability: $change"
+    fi
+    grep -q 'capabilities' "$DIRECTORY_TEST/bad.out" || fail_test 30-application-catalog 'wrong error'
+done
+
 echo '30-application-catalog: ok'
 exit 0
