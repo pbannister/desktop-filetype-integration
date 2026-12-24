@@ -94,6 +94,35 @@ Use a separate output file and confirm the original is unchanged.
 
 **Acceptance:** Can a reviewer distinguish a successful operation, a partial result and a missing prerequisite using the recorded evidence alone?
 
+## K. Check the GTK chooser
+
+Extend `tests/80-gtk-chooser.sh` and the self-test in `sources/tools/gtk_chooser.cpp` for the [proposed chooser changes](17-capability-discovery.md#k-present-a-decision-the-user-can-check).
+Use the virtual display, sandboxed application inventory and fake installer already used by the test.
+Supply fixed evidence and component observations so the results are independent of the host.
+
+| Step | Exercise | Expected result |
+|---|---|---|
+| K1 | Expand both annotation and text recognition for `sample.pdf`, search for `notes`, then enter an unmatched term. | Only annotation matches `notes`; **Clear search** restores both expanded tasks. |
+| K1 | Open `sample.png` with no recorded actions. | The four standard tabs remain usable and no task search appears. |
+| K2 | Compare two annotators and simulate an installed tool with a missing component. | The rows identify the import step, any known loss and the missing component before the user acts. |
+| K3 | Expand evidence for a sampled PDF with network access disabled and record attempted link checks. | The details name the sampled pages and distinguish tested and local versions; no link check starts. |
+| K3 | Repeat with missing evidence and then with confirmed lack of support. | The two explanations differ and closing details returns focus to the same tool’s **Show evidence** control. |
+| K4 | Install from a filtered task and reorder the refreshed rows. | The same task stays expanded, the filter remains and focus follows the tool. |
+| K4 | Simulate a failed install, a disappearing tool and a successful install from **Relevant** separately. | The user can retry, focus returns to the task heading, or **Installed** selects the new tool, respectively. |
+
+### Review with a keyboard and screen reader
+
+1. Narrow the chooser to 640 pixels and double the text size.
+2. Use the keyboard to find **Add notes or highlights**, compare both tools and inspect their evidence.
+3. Check that the screen reader announces the task, application, control name and expanded state.
+4. Return to the search field using the keyboard.
+
+Record the display settings, focus order and any clipped text, unreachable controls or missing announcements.
+Check that the import warning remains readable without relying on color or a tooltip.
+Report this manual review separately from the automated test results.
+
+**Acceptance:** Can a reviewer explain the choice offline and resume the same comparison after an install using only the keyboard?
+
 ## Measure recommendation quality
 
 Draft and run the baseline before episode J changes ranking.

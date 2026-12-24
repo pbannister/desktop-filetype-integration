@@ -175,9 +175,38 @@ For example, a focused page arranger may be the best choice for reordering pages
 
 ## K. Present a decision the user can check
 
-Lead with the operation and the reason for the recommendation.
-Show the prerequisite or limitation that could change the choice.
-Offer source details, observed version, verification date and test scope on demand through **Why** or **About**.
+The proposed changes follow a user from finding a task to choosing a tool and returning after installation.
+K1 can use the existing catalog while J is in progress.
+K2 and K3 need the shared assessment from J.
+
+### K1. Find a task
+
+Keep **Installed** and the desktop default available for users who just want to open the file.
+On **What can I do?**, add a **Find a task** field above the task list.
+Filter task labels as the user types and retain expanded tasks when the filter clears.
+If nothing matches, offer **Clear search** and keep the other tabs available.
+For a format without recorded actions, keep the existing four tabs.
+
+### K2. Compare tools for one task
+
+Use the same reading order for every tool under an expanded task:
+
+1. Name the application, its interface and whether it is installed.
+2. Explain why it suits this file or what prevents the task.
+3. Show any required component, import step or potential loss beside the action.
+
+For **Add notes or highlights**, let users see which tool imports the PDF before they choose **Open**.
+Keep the explanation that **Open** starts the application and leaves the task to the user.
+An installed application may still lack a component for the chosen task.
+Describe partial support, unknown support and confirmed lack of support in words.
+
+### K3. Check the evidence offline
+
+Add **Show evidence** to each task row for an application.
+Expand the details in place so the user can compare two tools without switching tabs.
+Show the source, tested operation, verification date and tested version alongside any version detected locally.
+Identify missing observations and limit conclusions to the pages examined.
+Keep **Why** for file identification and **About** for external links.
 
 For example, a sampled document might produce this explanation:
 
@@ -186,10 +215,17 @@ For example, a sampled document might produce this explanation:
 > OCRmyPDF can add a searchable text layer.
 > Review the recognized text for errors.
 
-Let users compare several applications by operation, interface, availability, required components and import losses.
-Distinguish partial, unknown and confirmed unsupported results in words.
-Provide keyboard access, accessible labels and a usable offline view.
-Refresh after installation without losing the selected task.
+### K4. Resume the comparison after installation
+
+Today, a successful installation switches to **Installed**.
+For installs started from **What can I do?**, return to that tab when the dialog closes.
+Keep the filter and expanded tasks, then focus the updated tool within its task.
+Track the task and application by stable identifiers so changes in labels or ranking cannot move focus to another tool.
+If the tool disappears, focus its task heading and explain the change.
+If installation fails, keep the comparison available and offer the install action again.
+Preserve the existing success path for installs started from **Relevant**.
+
+Apply the [chooser checks](18-capability-verification.md#k-check-the-gtk-chooser) as each change lands.
 
 **Acceptance:** Can a user choose between annotators, understand an import requirement and inspect the evidence without visiting a website?
 

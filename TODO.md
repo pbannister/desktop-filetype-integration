@@ -23,7 +23,11 @@ The first milestone is a reproducible explanation of how Poppler extracts text f
 * [ ] H. Discover installed capabilities and dependencies locally and invalidate observations when components change.
 * [ ] I. Inspect PDF properties within resource limits and distinguish incomplete observations from confirmed absences.
 * [ ] J. Capture baseline scenarios before changing rankings, then explain recommendations using evidence, availability and file properties.
-* [ ] K. Show evidence, limitations and comparisons in the GTK chooser and test accessibility and refresh behavior.
+* [ ] K. Improve the [GTK chooser](documents/17-capability-discovery.md#k-present-a-decision-the-user-can-check) and run the [chooser checks](documents/18-capability-verification.md#k-check-the-gtk-chooser).
+    * [ ] K1. Help users find a task and recover from an empty search while keeping ordinary file opening available.
+    * [ ] K2. Compare tools by readiness, prerequisites and import losses using the assessment from J.
+    * [ ] K3. Show local evidence for each recommendation and return keyboard focus to the comparison.
+    * [ ] K4. Preserve the comparison after installation and test recovery, keyboard navigation and enlarged text.
 * [ ] L. Run at least 20 recommendation scenarios and report changes in suitability, coverage and explanations against the baseline.
 
 ## Recently Completed
