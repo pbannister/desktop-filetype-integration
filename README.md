@@ -20,6 +20,9 @@ The same work is available in four places:
 - **Right-click** any file in Nautilus offers *Choose Application…* and
   *Inspect File Type* when the optional Nautilus C extension is built and
   installed.
+- **Right-click** any file in Omarchy's Folio offers *Choose Application…*,
+  and the details column shows the file type, confidence, and recommendation
+  when the installed Folio plugin is active.
 - **Open With** lists the chooser for every known type, even when a working
   handler already exists.
 - **`filetype`** on the command line carries every capability, with stable JSON.
@@ -104,7 +107,10 @@ curl -fsSL https://raw.githubusercontent.com/pbannister/gnome-filetype-integrati
 The installer checks the download against the release's `SHA256SUMS`, installs
 under `$HOME/.local` (or `PREFIX`), and then runs the handler registration.
 The registration writes only under `$XDG_DATA_HOME`, `$XDG_CONFIG_HOME`, and
-the temporary directory; it never needs root.
+the temporary directory; it never needs root. The installation also places a
+Folio plugin under `$PREFIX/share/folio/plugins/filetype`, which Omarchy's
+Folio reads from `$XDG_DATA_HOME/folio/plugins/filetype` when `PREFIX` is
+`$HOME/.local`. The plugin requires `filetype` and `jq` on `PATH`.
 `FILETYPE_INTEGRATION_NO_HANDLER=1` installs the tools without registering the
 handler, and `filetype handler uninstall` reverses a registration.
 
@@ -305,13 +311,14 @@ Core ML, Keras, and PyTorch `.pth`/`.ckpt`. A `.gguf` file is identified as a
 GGUF model and ranked for the local-LLM tools, including llama.cpp, LM Studio,
 Ollama, KoboldCpp, Netron, and the Python GGUF bindings.
 
-## What the handler writes
+## What the installation writes
 
 | Path under `$XDG_DATA_HOME` | What it is |
 | --------------------------- | ---------- |
 | `applications/filetype-handler.desktop` | the chooser entry, with every known file type and `Exec=filetype handle %f` |
 | `icons/hicolor/scalable/apps/filetype-chooser.svg` | the chooser icon |
 | `nautilus/extensions/filetype-nautilus.so` | the right-click extension, only when the extension was built |
+| `folio/plugins/filetype/` | the Omarchy Folio plugin when installed under `$HOME/.local` |
 | `gnome-filetype-integration/handler-manifest.json` | the record of what was written, what was backed up, and what each type opened with before |
 
 The default association is changed only when:
@@ -333,6 +340,11 @@ The Nautilus extension is optional. It is a C ABI shared library built when the
 libnautilus-extension development files are present. Without it, *Open With*
 and the command line still work; `filetype doctor` and `filetype handler status`
 say that the right-click extension is unavailable.
+
+The Folio plugin is installed with the program as `share/folio/plugins/filetype`
+under `PREFIX`. With the default `PREFIX` (`$HOME/.local`) that is Omarchy's
+`$XDG_DATA_HOME/folio/plugins/filetype`. It requires `filetype` and `jq` on
+`PATH`; without it, *Open With* and the command line still work.
 
 ## Security and privacy
 
@@ -406,7 +418,7 @@ tool-gated on `xvfb-run` and GTK4.
   - `sources/enrich/` — Flathub and Debian homepage enrichment;
   - `sources/tools/` — the `filetype` command line and GTK4 chooser;
   - `sources/nautilus/` — the optional Nautilus right-click extension;
-  - `sources/data/` — the curated catalog JSON and chooser icon.
+  - `sources/data/` — the curated catalog JSON, chooser icon, and Folio plugin.
 - `scripts/` contains the build, install, release, site, and status scripts.
 - `tests/` contains the sandboxed shell tests and C++ unit tests.
 - `dataflow.in/` contains the fixture MIME database, fixture desktop entries, and sample files.

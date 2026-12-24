@@ -65,11 +65,13 @@ never a dead end.
 - `FILETYPE-R053` — Catalog entries must record per-category usefulness overrides and a `focused` or `general` scope; ranking must use the per-category usefulness when present and prefer focused tools over general ones at the same specificity, and `filetype catalog validate` must reject unknown scope or usefulness values.
 - `FILETYPE-R054` — The text output of `identify` and `apps` must show each ranked application's role, usefulness, and reasons, mirroring the chooser badges.
 - `FILETYPE-R055` — The intent ranking must be covered by a test matrix across categories for view, edit, run, convert, inspect, extract, and manage intents.
+- `FILETYPE-R056` — The installation must provide a Folio plugin for Omarchy with a right-click Choose Application action and details column rows for the type, confidence, and recommendation; the plugin must require `filetype` and `jq` on `PATH` and must not be required for the handler, Open With, or command line.
 
 ## Behavior
 
 - Double-clicking a file with no installed application opens the Discover Applications…, which explains the problem and offers installable applications.
 - Right-clicking a file offers the chooser and the inspector when the Nautilus extension is active.
+- Right-clicking a file in Omarchy's Folio offers Choose Application… and shows the file type, confidence, and recommendation in the details column when the Folio plugin is active.
 - Opening a file with an already-installed application uses the desktop entry's `Exec` line, with the file substituted as one argument.
 - Installing the handler records every file and every changed default; uninstalling it puts the desktop back and preserves later user choices.
 - `filetype scan --unhandled-only --fail-on-unhandled` exits 4 when at least one file has no installed application.

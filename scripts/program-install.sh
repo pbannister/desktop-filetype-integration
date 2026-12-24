@@ -23,6 +23,7 @@ fi
 DIRECTORY_BIN="$DESTDIR$PREFIX/bin"
 DIRECTORY_LIB="$DESTDIR$PREFIX/lib/gnome-filetype-integration"
 DIRECTORY_ICON="$DESTDIR$PREFIX/share/icons/hicolor/scalable/apps"
+DIRECTORY_FOLIO_PLUGIN="$DESTDIR$PREFIX/share/folio/plugins/filetype"
 
 mkdir -p "$DIRECTORY_BIN" "$DIRECTORY_LIB" "$DIRECTORY_ICON"
 cp "$DIRECTORY_PROGRAM/bin/filetype" "$DIRECTORY_BIN/filetype"
@@ -38,6 +39,11 @@ if [ -f "$DIRECTORY_PROGRAM/bin/filetype-chooser.svg" ]; then
     cp "$DIRECTORY_PROGRAM/bin/filetype-chooser.svg" "$DIRECTORY_ICON/filetype-chooser.svg"
 else
     cp "$REPOSITORY_ROOT/sources/data/filetype-chooser.svg" "$DIRECTORY_ICON/filetype-chooser.svg" 2>/dev/null || true
+fi
+if [ -d "$DIRECTORY_PROGRAM/share/folio/plugins/filetype" ]; then
+    mkdir -p "$DIRECTORY_FOLIO_PLUGIN"
+    cp -R "$DIRECTORY_PROGRAM/share/folio/plugins/filetype/." "$DIRECTORY_FOLIO_PLUGIN/"
+    chmod 755 "$DIRECTORY_FOLIO_PLUGIN/details"
 fi
 echo "program-install: installed filetype into $DIRECTORY_BIN"
 

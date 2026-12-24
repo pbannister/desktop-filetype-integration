@@ -146,7 +146,7 @@ never needs root.
 | ---- | ---------- |
 | \`bin/\` | the programs |
 | \`lib/\` | the Nautilus extension when built |
-| \`share/\` | data the programs install beside them |
+| \`share/\` | data the programs install beside them, including the Folio plugin |
 | \`VERSION\` | the version these programs report |
 
 ## Testing the download

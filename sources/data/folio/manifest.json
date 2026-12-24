@@ -1,0 +1,17 @@
+{
+  "folio": 1,
+  "requires": ["filetype", "jq"],
+  "actions": [
+    {
+      "id": "choose",
+      "label": "Choose Application…",
+      "files": true,
+      "single": true,
+      "detach": true,
+      "command": ["filetype", "choose"]
+    }
+  ],
+  "details": {
+    "command": ["./details"]
+  }
+}

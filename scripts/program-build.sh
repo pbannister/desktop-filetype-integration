@@ -28,6 +28,9 @@ if [ -f "$DIRECTORY_BUILD/filetype-nautilus.so" ]; then
 fi
 cp "$DIRECTORY_SOURCE/data/filetype-chooser.svg" "$DIRECTORY_PROGRAM/bin/filetype-chooser.svg"
 chmod 644 "$DIRECTORY_PROGRAM/bin/filetype-chooser.svg"
+mkdir -p "$DIRECTORY_PROGRAM/share/folio/plugins/filetype"
+cp -R "$DIRECTORY_SOURCE/data/folio/." "$DIRECTORY_PROGRAM/share/folio/plugins/filetype/"
+chmod 755 "$DIRECTORY_PROGRAM/share/folio/plugins/filetype/details"
 
 "$DIRECTORY_PROGRAM/bin/filetype" catalog-export --fail-on-missing \
     > "$REPOSITORY_ROOT/dataflow.out/catalog-stats.json"

@@ -259,6 +259,9 @@ fi
 if [ -f "$PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg" ]; then
     echo "  $PREFIX/share/icons/hicolor/scalable/apps/filetype-chooser.svg"
 fi
+if [ -d "$PREFIX/share/folio/plugins/filetype" ]; then
+    echo "  $PREFIX/share/folio/plugins/filetype"
+fi
 
 case ":$PATH:" in
     *":$PREFIX/bin:"*)
