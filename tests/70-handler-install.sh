@@ -51,6 +51,15 @@ set -e
 before=$(find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | wc -l)
 "$FILETYPE" handler install --dry-run --no-nautilus --json > "$DIRECTORY_TEST/dry.json" \
     || fail 'dry-run install failed'
+"$FILETYPE" handler install --dry-run --no-nautilus > "$DIRECTORY_TEST/dry.txt" \
+    || fail 'text preview failed'
+grep -q 'No changes were made' "$DIRECTORY_TEST/dry.txt" \
+    || fail 'the preview did not confirm that nothing changed'
+if grep -Eq 'Defaults set:|now opens|Right-click|Replaced a broken default' "$DIRECTORY_TEST/dry.txt"; then
+    fail 'the preview described changes as complete'
+fi
+jq -e 'any(.result.notes[]; contains("Would replace a broken default for image/png"))' \
+    "$DIRECTORY_TEST/dry.json" >/dev/null || fail 'the preview did not describe the planned replacement'
 after=$(find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | wc -l)
 [ "$before" = "$after" ] || fail 'the dry run wrote files'
 jq -e '.result.ok == true and .result.dry_run == true and
@@ -63,6 +72,8 @@ jq -e '.result.ok == true and .result.dry_run == true and
 jq -e '.result.ok == true and .result.dry_run == false and .result.defaults_set >= 1 and
        .result.handler_mime_types >= 10 and (.result.desktop_entry | endswith("filetype-handler.desktop"))' \
     "$DIRECTORY_TEST/install.json" >/dev/null || fail 'the install document is wrong'
+jq -e 'any(.result.notes[]; contains("Replaced a broken default for image/png"))' \
+    "$DIRECTORY_TEST/install.json" >/dev/null || fail 'the install did not report the replacement'
 
 FILE_DESKTOP="$XDG_DATA_HOME/applications/filetype-handler.desktop"
 FILE_MANIFEST="$XDG_DATA_HOME/gnome-filetype-integration/handler-manifest.json"
@@ -158,6 +169,11 @@ trap filetype_cleanup EXIT HUP INT TERM
 jq -e '.result.defaults_set == 0 and
        ([.result.notes[] | select(contains("Replaced a broken default"))] | length) == 0' \
     "$DIRECTORY_TEST/nodefaults.json" >/dev/null || fail '--no-defaults changed associations'
+"$FILETYPE" handler install --no-defaults --no-nautilus > "$DIRECTORY_TEST/nodefaults.txt" \
+    || fail 'install without defaults or Nautilus failed'
+if grep -Eq 'now opens|Right-click' "$DIRECTORY_TEST/nodefaults.txt"; then
+    fail 'the install described features that were disabled'
+fi
 if grep -q 'filetype-handler.desktop' "$XDG_CONFIG_HOME/mimeapps.list"; then
     fail '--no-defaults wrote a default'
 fi

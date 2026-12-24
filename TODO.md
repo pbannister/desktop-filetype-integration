@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] make the handler installation summary distinguish a preview from an actual change.
-
 ## Recently Completed
+
+* [x] distinguish a handler installation preview from an actual change (2026-12-23):
+    * [x] describe planned defaults in text and JSON and confirm that a dry run made no changes;
+    * [x] test previews, completed replacements, and an install without defaults or the Nautilus extension.
 
 * [x] reject extra handler arguments before installing or removing the handler (2026-12-23):
     * [x] check every argument before running the requested action;

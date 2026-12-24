@@ -1071,7 +1071,8 @@ int command_handler(const std::vector<std::string> &o_arguments) {
             std::cout << "  Desktop entry: " << o_result.s_desktop_entry << "\n";
             std::cout << "  Icon:          " << o_result.s_icon << "\n";
             std::cout << "  File types:    " << o_result.i_handler_mime_types << "\n";
-            std::cout << "  Defaults set:  " << o_result.i_defaults_set << "\n";
+            std::cout << (b_dry_run ? "  Defaults to set: " : "  Defaults set:  ")
+                      << o_result.i_defaults_set << "\n";
             std::cout << "  Already had a handler: " << o_result.i_already_handled << "\n";
             if (!o_result.s_nautilus_extension.empty()) {
                 std::cout << "  Nautilus:      " << o_result.s_nautilus_extension << "\n";
@@ -1079,9 +1080,18 @@ int command_handler(const std::vector<std::string> &o_arguments) {
             for (const std::string &s_note : o_result.o_notes) {
                 std::cout << "  Note: " << s_note << "\n";
             }
-            std::cout << "\nDouble-clicking a file with no handler now opens this chooser.\n";
-            std::cout << "Right-click a file and choose 'Choose Application…' when the "
-                         "Nautilus extension is active.\n";
+            if (b_dry_run) {
+                std::cout << "\nNo changes were made.\n";
+            } else {
+                if (0 < o_result.i_defaults_set) {
+                    std::cout << "\nDouble-clicking a file of a newly assigned type now opens "
+                                 "this chooser.\n";
+                }
+                if (!o_result.s_nautilus_extension.empty()) {
+                    std::cout << "Right-click a file and choose 'Choose Application…' when the "
+                                 "Nautilus extension is active.\n";
+                }
+            }
         } else {
             std::cout << "Could not install Discover Applications…\n";
             for (const std::string &s_note : o_result.o_notes) {
