@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] keep the chooser safe when an About page closes during its link checks:
-    * [ ] hold the link and status widgets from the main thread until the checks finish, and release them there;
-    * [ ] test an About page replaced during its checks in the GTK chooser test.
-
 * [ ] name the file, not an empty extension, in identification reasons:
     * [ ] say `The name Makefile means text/x-makefile.` when the whole name matched, instead of `The name ends in .`;
     * [ ] test both forms in the identifier unit test.
@@ -15,6 +11,10 @@
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] keep the chooser safe when an About page closes during its link checks (2026-12-23):
+    * [x] hold the link and status widgets from the main thread until the checks finish, and release them there;
+    * [x] test an About page replaced during its checks in the GTK chooser test.
 
 * [x] keep the chooser safe when the install dialog closes during an install (2026-12-23):
     * [x] forget the dialog's widgets when its window is destroyed, and let the running install finish and refresh the chooser;

@@ -1229,6 +1229,8 @@ void free_row_action(gpointer p_data, GClosure *p_closure) {
     delete static_cast<row_action_o *>(p_data);
 }
 
+using about_rows_t = std::vector<std::pair<GtkWidget *, GtkWidget *>>;
+
 struct about_probe_update_o {
     GtkWidget *p_link;
     GtkWidget *p_status;
@@ -1237,23 +1239,23 @@ struct about_probe_update_o {
 
 gboolean on_about_probe_update(gpointer p_data) {
     auto *p_update = static_cast<about_probe_update_o *>(p_data);
-    if (GTK_IS_WIDGET(p_update->p_link)) {
-        gtk_widget_set_sensitive(p_update->p_link, p_update->o_result.b_ok ? TRUE : FALSE);
+    gtk_widget_set_sensitive(p_update->p_link, p_update->o_result.b_ok ? TRUE : FALSE);
+    std::string s_text = p_update->o_result.b_ok ? "Available" : "No response";
+    if (p_update->o_result.b_from_cache) {
+        s_text += " (checked today)";
     }
-    if (GTK_IS_WIDGET(p_update->p_status)) {
-        std::string s_text;
-        if (p_update->o_result.b_ok) {
-            s_text = p_update->o_result.b_from_cache ? "Available (checked today)"
-                                                      : "Available";
-        } else {
-            s_text = p_update->o_result.b_from_cache ? "No response (checked today)"
-                                                      : "No response";
-        }
-        gtk_label_set_text(GTK_LABEL(p_update->p_status), s_text.c_str());
-    }
-    g_object_unref(p_update->p_link);
-    g_object_unref(p_update->p_status);
+    gtk_label_set_text(GTK_LABEL(p_update->p_status), s_text.c_str());
     delete p_update;
+    return G_SOURCE_REMOVE;
+}
+
+gboolean on_about_checks_done(gpointer p_data) {
+    auto *p_rows = static_cast<about_rows_t *>(p_data);
+    for (const auto &o_row : *p_rows) {
+        g_object_unref(o_row.first);
+        g_object_unref(o_row.second);
+    }
+    delete p_rows;
     return G_SOURCE_REMOVE;
 }
 
@@ -1358,7 +1360,7 @@ GtkWidget *build_application_about(const catalog::ranked_application_o &o_applic
                        make_label("No candidate pages are recorded for this application."));
         return p_box;
     }
-    std::vector<std::pair<GtkWidget *, GtkWidget *>> o_rows;
+    about_rows_t o_rows;
     std::vector<std::string> o_urls;
     for (const auto &o_group : about::group_links(o_links)) {
         GtkWidget *p_category = make_label(o_group.first);
@@ -1387,29 +1389,25 @@ GtkWidget *build_application_about(const catalog::ranked_application_o &o_applic
             o_urls.push_back(o_link.s_url);
         }
     }
-    std::vector<std::string> o_copy_urls = o_urls;
-    std::vector<std::pair<GtkWidget *, GtkWidget *>> o_copy_rows = o_rows;
-    std::thread([o_copy_urls, o_copy_rows]() {
-        about::check_about_urls(o_copy_urls, 4.0,
-                                [o_copy_rows, o_copy_urls](const about::probe_result_o &o_result) {
-                                    for (std::size_t u_index = 0; u_index < o_copy_urls.size();
-                                         ++u_index) {
-                                        if (o_copy_urls[u_index] != o_result.s_url) {
-                                            continue;
-                                        }
-                                        GtkWidget *p_link = o_copy_rows[u_index].first;
-                                        GtkWidget *p_status = o_copy_rows[u_index].second;
-                                        if (!GTK_IS_WIDGET(p_link) || !GTK_IS_WIDGET(p_status)) {
-                                            return;
-                                        }
-                                        g_object_ref(p_link);
-                                        g_object_ref(p_status);
-                                        auto *p_update = new about_probe_update_o{
-                                            p_link, p_status, o_result};
-                                        g_idle_add(on_about_probe_update, p_update);
-                                        return;
-                                    }
-                                });
+    // The checks can outlive the page, so the widgets are held and released on
+    // the main thread.
+    for (const auto &o_row : o_rows) {
+        g_object_ref(o_row.first);
+        g_object_ref(o_row.second);
+    }
+    std::thread([o_urls, o_rows]() {
+        about::check_about_urls(
+            o_urls, 4.0, [&o_rows, &o_urls](const about::probe_result_o &o_result) {
+                for (std::size_t u_index = 0; u_index < o_urls.size(); ++u_index) {
+                    if (o_urls[u_index] == o_result.s_url) {
+                        g_idle_add(on_about_probe_update,
+                                   new about_probe_update_o{o_rows[u_index].first,
+                                                            o_rows[u_index].second, o_result});
+                        return;
+                    }
+                }
+            });
+        g_idle_add(on_about_checks_done, new about_rows_t(o_rows));
     }).detach();
     return p_box;
 }
@@ -1995,6 +1993,27 @@ bool self_test_install_closed(const std::shared_ptr<chooser_state_o> &p_state) {
     return true;
 }
 
+bool self_test_about_closed(const std::shared_ptr<chooser_state_o> &p_state) {
+    catalog::ranked_application_o o_application;
+    o_application.s_name = "Self Test About";
+    o_application.p_catalog = std::make_shared<catalog::catalog_application_o>();
+    o_application.p_catalog->s_homepage = "http://127.0.0.1:1/";
+    GtkWidget *p_page = GTK_WIDGET(
+        g_object_ref_sink(build_application_about(o_application, p_state)));
+    GtkWidget *p_row = gtk_widget_get_last_child(p_page);
+    GtkWidget *p_link = gtk_widget_get_first_child(p_row);
+    GtkWidget *p_status = gtk_widget_get_last_child(p_row);
+    g_object_add_weak_pointer(G_OBJECT(p_link), reinterpret_cast<gpointer *>(&p_link));
+    g_object_add_weak_pointer(G_OBJECT(p_status), reinterpret_cast<gpointer *>(&p_status));
+    g_object_unref(p_page);
+    const bool b_held = nullptr != p_link && nullptr != p_status;
+    for (int i_wait = 0; i_wait < 5000 && (nullptr != p_link || nullptr != p_status);
+         ++i_wait) {
+        pump_main_context(1);
+    }
+    return b_held && nullptr == p_link && nullptr == p_status;
+}
+
 gboolean on_self_test_install(gpointer p_data) {
     auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
     if (self_test_install_worker(*p_holder)) {
@@ -2016,6 +2035,11 @@ gboolean on_self_test_install(gpointer p_data) {
         std::cerr << "filetype: chooser install closed ok\n";
     } else {
         std::cerr << "filetype: chooser install closed failed\n";
+    }
+    if (self_test_about_closed(*p_holder)) {
+        std::cerr << "filetype: chooser about closed ok\n";
+    } else {
+        std::cerr << "filetype: chooser about closed failed\n";
     }
     return G_SOURCE_REMOVE;
 }
