@@ -1,4 +1,4 @@
-# GNOME File Type Integration (C++)
+# Desktop filetype Integration (C++)
 
 Intelligent handling of every known file type on Linux.
 

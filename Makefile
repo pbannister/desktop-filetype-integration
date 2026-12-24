@@ -1,5 +1,5 @@
 #
-#	Makefile for GNOME File Type Integration (C++).
+#	Makefile for Desktop filetype Integration (C++).
 #
 #	This Makefile is the human-facing driver.
 #	Each rule calls the appropriate tool instead of reimplementing work:

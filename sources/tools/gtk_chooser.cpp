@@ -1310,7 +1310,7 @@ GtkWidget *build_project_about() {
     add_css_class(p_version, "filetype-dim");
     gtk_box_append(GTK_BOX(p_box), p_version);
     gtk_box_append(GTK_BOX(p_box),
-                   make_label("A GNOME file type discoverer. It identifies a file, explains "
+                   make_label("A Desktop filetype discoverer. It identifies a file, explains "
                               "the evidence, and offers installed and installable applications.",
                               true));
     GtkWidget *p_section = make_label("Project");

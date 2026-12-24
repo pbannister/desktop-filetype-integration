@@ -16,7 +16,7 @@
 # Environment:
 #   TAG          the release tag (default: the tag on this commit, else
 #                v<date>-<branch>)
-#   TITLE        the release title (default "<date> — GNOME File Type
+#   TITLE        the release title (default "<date> — Desktop filetype
 #                Integration (<branch>-<commit>)")
 #   PUSH_REMOTE  where to push the commit and the tag (default origin)
 set -eu
@@ -80,7 +80,7 @@ fi
 # project name; the branch and commit follow and may be truncated.
 RELEASE_DATE=$(printf '%s' "$VERSION" | cut -c1-10)
 RELEASE_DETAIL=$(printf '%s' "$VERSION" | cut -c12-)
-TITLE=${TITLE:-"$RELEASE_DATE — GNOME File Type Integration ($RELEASE_DETAIL)"}
+TITLE=${TITLE:-"$RELEASE_DATE — Desktop filetype Integration ($RELEASE_DETAIL)"}
 FILE_TARBALL=$(find "$DIRECTORY_RELEASE" -maxdepth 1 -name '*.tar.gz' | head -1)
 if [ -z "$FILE_TARBALL" ]; then
     echo "release-publish: release-package.sh produced no tarball" >&2

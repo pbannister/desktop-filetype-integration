@@ -1085,7 +1085,7 @@ The first milestone is a reproducible explanation of how Poppler extracts text f
     * [x] reject malformed numbers, unescaped control characters, and invalid UTF-16 surrogate escapes in the parser;
     * [x] serialize non-finite numbers as `null` and cover both behaviors in the JSON unit test.
 
-* [x] create the C++17 implementation of GNOME File Type Integration (2026-12-20):
+* [x] create the C++17 implementation of Desktop filetype Integration (2026-12-20):
     * [x] port the MIME index, clues, identifier, desktop discovery, catalog and ranking, project context, launcher, About history, handler integration, CLI, and GTK4 chooser into `sources/` as C++17 with no Python implementation files;
     * [x] embed the curated application catalog and implement catalog validation, stats, search, show, export, and the Flathub/Debian enrichment commands in C++;
     * [x] add sandboxed shell tests, C++ unit tests, and Xvfb chooser checks under `tests/`;

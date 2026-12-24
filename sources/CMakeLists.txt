@@ -1,5 +1,5 @@
 #
-#	CMakeLists.txt for the GNOME File Type Integration C++ implementation.
+#	CMakeLists.txt for the Desktop filetype Integration C++ implementation.
 #
 #	The build tree is generated output and is written to dataflow.out/build/.
 #	Warnings are treated as errors per common.in/prompts/flavors/02-cpp-conventions.md.

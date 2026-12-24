@@ -1,4 +1,4 @@
-<h1>GNOME File Type Integration</h1>
+<h1>Desktop filetype Integration</h1>
 
 <p>
 Intelligent handling of every known file type on Linux.
