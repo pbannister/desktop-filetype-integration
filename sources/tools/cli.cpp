@@ -1689,7 +1689,7 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
                 std::string("sources/data/application-catalog.json")};
             for (const std::string &s_candidate : o_candidates) {
                 if (util::path_is_file(s_candidate)) {
-                    s_catalog = s_candidate;
+                    s_catalog = util::path_normalize(s_candidate);
                     break;
                 }
             }

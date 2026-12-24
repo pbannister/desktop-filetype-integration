@@ -304,6 +304,12 @@ grep -q 'Could not fetch homepages because curl is not installed' "$DIRECTORY_TE
     || fail 'the missing curl was not reported'
 [ ! -e "$DIRECTORY_TEST/no-curl-state.json" ] || fail 'a run without curl recorded checks'
 
+env -u FILETYPE_CATALOG_FILE "$FILETYPE" catalog-enrich --status --json \
+    --state "$DIRECTORY_TEST/discover-state.json" > "$DIRECTORY_TEST/discover.json" \
+    || fail 'catalog-enrich --status with a discovered catalog failed'
+jq -e '.path | contains("/../") | not' "$DIRECTORY_TEST/discover.json" >/dev/null \
+    || fail 'the discovered catalog path contains a .. segment'
+
 DIRECTORY_FAKEBIN_NETWORK="$DIRECTORY_TEST/fakebin-network"
 mkdir -p "$DIRECTORY_FAKEBIN_NETWORK"
 cat > "$DIRECTORY_FAKEBIN_NETWORK/curl" <<'SH'
