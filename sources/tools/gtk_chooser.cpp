@@ -795,7 +795,6 @@ bool self_test_extension_row() {
 }
 
 struct output_update_o {
-    GtkTextBuffer *p_buffer = nullptr;
     std::string s_text;
     bool b_finish = false;
     int i_status = 0;
@@ -805,7 +804,7 @@ struct output_update_o {
 };
 
 struct summary_update_o {
-    GtkWidget *p_summary_box = nullptr;
+    std::shared_ptr<install_dialog_o> p_dialog;
     std::vector<std::string> o_lines;
 };
 
@@ -822,17 +821,24 @@ gboolean on_summary_update(gpointer p_data) {
         gtk_box_append(GTK_BOX(p_content), p_label);
     }
     set_accessible_name(p_content, "What changed");
-    if (GTK_IS_WIDGET(p_update->p_summary_box)) {
-        replace_child(p_update->p_summary_box, p_content);
+    g_object_ref_sink(p_content);
+    if (nullptr != p_update->p_dialog->p_summary_box) {
+        replace_child(p_update->p_dialog->p_summary_box, p_content);
     }
+    g_object_unref(p_content);
     delete p_update;
     return G_SOURCE_REMOVE;
 }
 
+void set_dialog_status(const install_dialog_o &o_dialog, const std::string &s_text) {
+    if (nullptr != o_dialog.p_status) {
+        gtk_label_set_text(GTK_LABEL(o_dialog.p_status), s_text.c_str());
+    }
+}
+
 gboolean on_output_update(gpointer p_data) {
     auto *p_update = static_cast<output_update_o *>(p_data);
-    if (nullptr != p_update->p_buffer && GTK_IS_TEXT_BUFFER(p_update->p_buffer) &&
-        nullptr != p_update->p_dialog) {
+    if (nullptr != p_update->p_dialog) {
         append_output(p_update->p_dialog->o_output_writer, p_update->s_text);
     }
     if (p_update->b_finish && p_update->p_dialog) {
@@ -842,16 +848,13 @@ gboolean on_output_update(gpointer p_data) {
             gtk_widget_set_sensitive(p_button, TRUE);
         }
         if (p_update->b_error) {
-            gtk_label_set_text(GTK_LABEL(o_dialog.p_status),
-                               ("Could not start the installer: " + p_update->s_error).c_str());
-            if (nullptr != o_dialog.p_buffer) {
-                append_output(o_dialog.o_output_writer, "\n" + p_update->s_error + "\n");
-            }
+            set_dialog_status(o_dialog, "Could not start the installer: " + p_update->s_error);
+            append_output(o_dialog.o_output_writer, "\n" + p_update->s_error + "\n");
         } else {
             const std::string s_status =
                 "Finished with exit code " + std::to_string(p_update->i_status) +
                 ". The Installed and Relevant views are updated; install output is above.";
-            gtk_label_set_text(GTK_LABEL(o_dialog.p_status), s_status.c_str());
+            set_dialog_status(o_dialog, s_status);
         }
         std::vector<std::string> o_lines;
         if (p_update->b_error) {
@@ -867,14 +870,13 @@ gboolean on_output_update(gpointer p_data) {
             o_lines.push_back("Installer finished with exit code " +
                               std::to_string(p_update->i_status) + ".");
         }
-        auto *p_summary = new summary_update_o{o_dialog.p_summary_box, o_lines};
+        auto *p_summary = new summary_update_o{p_update->p_dialog, o_lines};
         g_idle_add(on_summary_update, p_summary);
         if (o_dialog.p_state) {
             const bool b_install_ok = !p_update->b_error && 0 == p_update->i_status;
             refresh_chooser_views(o_dialog.p_state, o_dialog.o_application, b_install_ok);
         }
     }
-    g_object_unref(p_update->p_buffer);
     delete p_update;
     return G_SOURCE_REMOVE;
 }
@@ -882,7 +884,6 @@ gboolean on_output_update(gpointer p_data) {
 void run_install_worker(
     std::shared_ptr<install_dialog_o> p_dialog,
     std::vector<std::vector<std::vector<std::string>>> o_step_attempts) {
-    g_object_ref(p_dialog->p_buffer);
     std::string s_error;
     bool b_spawn_error = false;
     int i_status = 0;
@@ -908,13 +909,11 @@ void run_install_worker(
             }
             {
                 auto *p_update = new output_update_o();
-                p_update->p_buffer = p_dialog->p_buffer;
                 p_update->p_dialog = p_dialog;
                 if (0 != u_step || 0 != u_attempt) {
                     p_update->s_text = "\n";
                 }
                 p_update->s_text += "$ " + launch::command_text(o_arguments) + "\n\n";
-                g_object_ref(p_update->p_buffer);
                 g_idle_add(on_output_update, p_update);
             }
             s_error.clear();
@@ -958,10 +957,8 @@ void run_install_worker(
                     break;
                 }
                 auto *p_update = new output_update_o();
-                p_update->p_buffer = p_dialog->p_buffer;
                 p_update->p_dialog = p_dialog;
                 p_update->s_text.assign(s_buffer, static_cast<std::size_t>(i_count));
-                g_object_ref(p_update->p_buffer);
                 g_idle_add(on_output_update, p_update);
             }
             if (!g_subprocess_wait(p_process, nullptr, nullptr)) {
@@ -984,7 +981,6 @@ void run_install_worker(
         }
     }
     auto *p_finish = new output_update_o();
-    p_finish->p_buffer = p_dialog->p_buffer;
     p_finish->b_finish = true;
     p_finish->b_error = b_spawn_error;
     p_finish->i_status = i_status;
@@ -1035,16 +1031,34 @@ gboolean on_install_dialog_close(GtkWindow *p_window, gpointer p_data) {
     return FALSE;
 }
 
+// An install outlives its dialog, so its later updates must find no widgets.
+void on_install_dialog_destroy(GtkWidget *p_window, gpointer p_data) {
+    (void)p_window;
+    install_dialog_o &o_dialog = **static_cast<std::shared_ptr<install_dialog_o> *>(p_data);
+    o_dialog.p_window = nullptr;
+    o_dialog.p_buffer = nullptr;
+    o_dialog.o_output_writer.p_buffer = nullptr;
+    o_dialog.o_output_writer.p_cursor = nullptr;
+    o_dialog.p_status = nullptr;
+    o_dialog.p_summary_box = nullptr;
+    o_dialog.o_run_buttons.clear();
+}
+
+void free_install_dialog(gpointer p_data, GClosure *p_closure) {
+    (void)p_closure;
+    delete static_cast<std::shared_ptr<install_dialog_o> *>(p_data);
+}
+
 void free_install_dialog_state(gpointer p_data, GClosure *p_closure) {
     (void)p_closure;
     delete static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
 }
 
-void show_install_dialog(GtkWindow *p_parent,
-                         const std::shared_ptr<chooser_state_o> &p_state,
-                         const catalog::ranked_application_o &o_application,
-                         const identify::identification_o *p_identification,
-                         const desktop::application_index_c *p_installed) {
+std::shared_ptr<install_dialog_o> show_install_dialog(
+    GtkWindow *p_parent, const std::shared_ptr<chooser_state_o> &p_state,
+    const catalog::ranked_application_o &o_application,
+    const identify::identification_o *p_identification,
+    const desktop::application_index_c *p_installed) {
     auto p_dialog = std::make_shared<install_dialog_o>();
     p_dialog->p_parent = GTK_WIDGET(p_parent);
     p_dialog->p_state = p_state;
@@ -1074,6 +1088,9 @@ void show_install_dialog(GtkWindow *p_parent,
                           G_CALLBACK(on_install_dialog_close),
                           new std::shared_ptr<chooser_state_o>(p_state),
                           free_install_dialog_state, static_cast<GConnectFlags>(0));
+    g_signal_connect_data(G_OBJECT(p_window), "destroy", G_CALLBACK(on_install_dialog_destroy),
+                          new std::shared_ptr<install_dialog_o>(p_dialog), free_install_dialog,
+                          static_cast<GConnectFlags>(0));
     gtk_window_set_default_size(GTK_WINDOW(p_window), 720, 540);
     GtkWidget *p_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     set_margins(p_box, 18);
@@ -1172,6 +1189,7 @@ void show_install_dialog(GtkWindow *p_parent,
     gtk_box_append(GTK_BOX(p_box), p_close);
     gtk_window_set_child(GTK_WINDOW(p_window), p_box);
     gtk_window_present(GTK_WINDOW(p_window));
+    return p_dialog;
 }
 
 struct row_action_o {
@@ -1943,6 +1961,40 @@ bool self_test_install_spawn_failure(const std::shared_ptr<chooser_state_o> &p_s
     return b_ok;
 }
 
+bool self_test_install_closed(const std::shared_ptr<chooser_state_o> &p_state) {
+    if (nullptr == p_state || nullptr == p_state->p_installed ||
+        nullptr == p_state->p_window) {
+        return false;
+    }
+    catalog::ranked_application_o o_application;
+    o_application.s_identifier = "md.example.SelfTestClosed";
+    o_application.s_name = "Self Test Closed";
+    const std::vector<std::vector<std::vector<std::string>>> o_attempts = {
+        {{"/bin/sh", "-c", "printf 'installed\\n'"}}};
+    for (const bool b_close_first : {true, false}) {
+        const desktop::application_index_c *p_before = p_state->p_installed.get();
+        const auto p_dialog =
+            show_install_dialog(GTK_WINDOW(p_state->p_window), p_state, o_application,
+                                &p_state->o_identification, p_state->p_installed.get());
+        pump_main_context(5);
+        GtkWindow *p_window = GTK_WINDOW(p_dialog->p_window);
+        if (b_close_first) {
+            gtk_window_destroy(p_window);
+            pump_main_context(5);
+        }
+        run_install_worker(p_dialog, o_attempts);
+        if (!b_close_first) {
+            gtk_window_destroy(p_window);
+        }
+        pump_main_context(30);
+        if (nullptr != p_dialog->p_window || nullptr != p_dialog->p_buffer ||
+            p_before == p_state->p_installed.get()) {
+            return false;
+        }
+    }
+    return true;
+}
+
 gboolean on_self_test_install(gpointer p_data) {
     auto *p_holder = static_cast<std::shared_ptr<chooser_state_o> *>(p_data);
     if (self_test_install_worker(*p_holder)) {
@@ -1959,6 +2011,11 @@ gboolean on_self_test_install(gpointer p_data) {
         std::cerr << "filetype: chooser install spawn failure ok\n";
     } else {
         std::cerr << "filetype: chooser install spawn failure failed\n";
+    }
+    if (self_test_install_closed(*p_holder)) {
+        std::cerr << "filetype: chooser install closed ok\n";
+    } else {
+        std::cerr << "filetype: chooser install closed failed\n";
     }
     return G_SOURCE_REMOVE;
 }

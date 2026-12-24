@@ -177,6 +177,11 @@ printf '%s' "$output" | grep -q 'chooser install failure ok' \
     || fail "the provider install failure path did not report correctly: $output"
 printf '%s' "$output" | grep -q 'chooser install spawn failure ok' \
     || fail "the provider install spawn failure path did not report correctly: $output"
+printf '%s' "$output" | grep -q 'chooser install closed ok' \
+    || fail "an install did not finish after its dialog closed: $output"
+if printf '%s' "$output" | grep -q 'CRITICAL'; then
+    fail "the install checks used a widget that no longer exists: $output"
+fi
 [ -x "$DIRECTORY_PROVIDER_FLATPAK/flatpak" ] \
     || fail 'the fake package manager did not install flatpak'
 [ -f "$XDG_DATA_HOME/flatpak/exports/share/applications/md.example.SelfTest.desktop" ] \

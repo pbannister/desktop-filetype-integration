@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] keep the chooser safe when the install dialog closes during an install:
-    * [ ] forget the dialog's widgets when its window is destroyed, and let the running install finish and refresh the chooser;
-    * [ ] test a dialog closed before its install finishes in the GTK chooser test.
-
 * [ ] keep the chooser safe when an About page closes during its link checks:
     * [ ] hold the link and status widgets from the main thread until the checks finish, and release them there;
     * [ ] test an About page replaced during its checks in the GTK chooser test.
@@ -19,6 +15,10 @@
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] keep the chooser safe when the install dialog closes during an install (2026-12-23):
+    * [x] forget the dialog's widgets when its window is destroyed, and let the running install finish and refresh the chooser;
+    * [x] test a dialog closed before its install finishes in the GTK chooser test.
 
 * [x] open the right file when its name contains `{icon}` or `{file}` (2026-12-23):
     * [x] expand the icon and file placeholders of an `Exec` line in one pass, so text from the file name is never expanded again;
