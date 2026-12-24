@@ -2,8 +2,21 @@
 #include "util/json.h"
 
 #include <limits>
+#include <locale>
 
 using filetype::json::value_c;
+
+struct number_punctuation_o : std::numpunct<char> {
+    char do_decimal_point() const override {
+        return ',';
+    }
+    char do_thousands_sep() const override {
+        return '.';
+    }
+    std::string do_grouping() const override {
+        return "\3";
+    }
+};
 
 int main() {
     value_c o_value;
@@ -74,6 +87,13 @@ int main() {
     value_c o_huge_member = value_c::make_object();
     o_huge_member.set_member("n", value_c::make_number(1e300));
     EXPECT_EQ(42LL, o_huge_member.int_or("n", 42));
+
+    const std::locale o_localized(std::locale::classic(), new number_punctuation_o);
+    const std::locale o_previous = std::locale::global(o_localized);
+    EXPECT_EQ(std::string("12345"), value_c::make_int(12345).to_text());
+    EXPECT_EQ(std::string("1234.5"), value_c::make_number(1234.5).to_text());
+    EXPECT_EQ(std::string("0.5"), o_value.string_or("ratio"));
+    std::locale::global(o_previous);
 
     value_c o_built = value_c::make_object();
     o_built.set_member("schema", value_c::make_int(1));

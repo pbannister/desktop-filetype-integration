@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] write JSON numbers with a decimal point and no digit grouping in every locale.
-
 ## Recently Completed
+
+* [x] keep JSON number formatting independent of the locale (2026-12-23):
+    * [x] use the classic locale for JSON output and reuse it when converting a numeric member to text;
+    * [x] test integers and fractions under a locale with decimal commas and digit grouping.
 
 * [x] read representable subnormal JSON numbers (2026-12-23):
     * [x] use `std::from_chars` to accept tiny values and reject numbers that underflow to zero;

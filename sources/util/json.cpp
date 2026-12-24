@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <limits>
+#include <locale>
 #include <sstream>
 
 namespace filetype::json {
@@ -725,13 +726,7 @@ std::string value_c::string_or(const std::string &s_key, const std::string &s_fa
         return p_member->as_string();
     }
     if (p_member->is_number() || p_member->is_boolean()) {
-        std::ostringstream s_stream;
-        if (p_member->is_number()) {
-            write_number(s_stream, p_member->as_number());
-        } else {
-            s_stream << (p_member->as_boolean() ? "true" : "false");
-        }
-        return s_stream.str();
+        return p_member->to_text();
     }
     return s_fallback;
 }
@@ -771,6 +766,7 @@ std::vector<std::string> value_c::string_array_or_empty(const std::string &s_key
 
 std::string value_c::to_text() const {
     std::ostringstream s_stream;
+    s_stream.imbue(std::locale::classic());
     write_value(s_stream, *this, 0);
     return s_stream.str();
 }
