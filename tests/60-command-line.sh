@@ -566,6 +566,11 @@ find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unkno
 expect_unknown_option --dry-rnu handler install --dry-rnu
 expect_unknown_option --dry-run=yes handler install --dry-run=yes
 expect_unknown_option -n handler install -n
+expect_usage_fix 'Pass one action' "$FILETYPE" handler install -- --dry-run
+expect_usage "$FILETYPE" handler install uninstall
+expect_usage "$FILETYPE" handler uninstall extra
+expect_usage "$FILETYPE" handler status extra
+expect_usage "$FILETYPE" handler '' install
 find "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" -type f | sort > "$DIRECTORY_TEST/unknown-after.txt"
 cmp -s "$DIRECTORY_TEST/unknown-before.txt" "$DIRECTORY_TEST/unknown-after.txt" \
     || fail 'a mistyped dry run installed the handler'

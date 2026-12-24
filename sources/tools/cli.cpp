@@ -1004,6 +1004,7 @@ int command_handler(const std::vector<std::string> &o_arguments) {
     const bool b_no_defaults = parse_flag(o_arguments, "--no-defaults");
     const bool b_no_nautilus = parse_flag(o_arguments, "--no-nautilus");
     std::string s_action;
+    bool b_action_seen = false;
     bool b_options_done = false;
     for (const std::string &s_argument : o_arguments) {
         if (!b_options_done) {
@@ -1015,8 +1016,14 @@ int command_handler(const std::vector<std::string> &o_arguments) {
                 continue;
             }
         }
+        if (b_action_seen) {
+            std::cerr << "filetype handler: unexpected argument '" << s_argument
+                      << "'. Pass one action: status, install, or uninstall. "
+                         "No changes were made.\n";
+            return EXIT_USAGE;
+        }
         s_action = s_argument;
-        break;
+        b_action_seen = true;
     }
     if ("status" == s_action) {
         const mime::type_index_c o_index = mime::type_index_c::load();

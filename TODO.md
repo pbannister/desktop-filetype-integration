@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] make the handler installation summary distinguish a preview from an actual change.
+
 ## Recently Completed
+
+* [x] reject extra handler arguments before installing or removing the handler (2026-12-23):
+    * [x] check every argument before running the requested action;
+    * [x] test multiple actions and a misplaced `--dry-run` after `--` in the sandbox.
 
 * [x] reject unexpected positional arguments to `about-history` and `types` (2026-12-23):
     * [x] report the argument and show a valid command before reading types or clearing history;
