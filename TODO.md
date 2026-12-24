@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] give `identify`, `apps`, `open`, and `scan` usage errors a fix:
-    * [ ] add the fix to each `is required` and `cannot be combined` message in those commands, such as `Pass a FILE, for example: filetype identify notes.txt`;
-    * [ ] test in the command-line test that each of those messages contains its fix.
-
 * [ ] show the catalog size and age in `make status`:
     * [ ] add one line to `scripts/status.sh` from `catalog-enrich --status`, and print `catalog: not built` when the binary is absent;
     * [ ] test in the status test that the catalog line appears in both states.
@@ -19,6 +15,10 @@
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] give `identify`, `apps`, `open`, and `scan` usage errors a fix (2026-12-23):
+    * [x] add the fix to each `is required` and `cannot be combined` message in those commands, such as `Pass a FILE, for example: filetype identify notes.txt`;
+    * [x] test in the command-line test that each of those messages contains its fix.
 
 * [x] state the target and the fix in catalog read and write errors (2026-12-23):
     * [x] reword the read and write failures as `Could not read the catalog PATH.` and `Could not write the catalog PATH.`, each followed by the fix;

@@ -313,7 +313,8 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     const bool b_no_apps = parse_flag(o_arguments, "--no-apps");
     const bool b_apps = parse_flag(o_arguments, "--apps");
     if (b_apps && b_no_apps) {
-        std::cerr << "filetype identify: --apps and --no-apps cannot be combined\n";
+        std::cerr << "filetype identify: --apps and --no-apps cannot be combined. Pass one of "
+                     "them.\n";
         return EXIT_USAGE;
     }
     std::vector<std::string> o_paths;
@@ -331,7 +332,8 @@ int command_identify(const std::vector<std::string> &o_arguments) {
         o_paths.push_back(s_argument);
     }
     if (o_paths.empty()) {
-        std::cerr << "filetype identify: at least one FILE is required\n";
+        std::cerr << "filetype identify: a FILE is required. Pass a file path, for example: "
+                     "filetype identify notes.txt\n";
         return EXIT_USAGE;
     }
     const mime::type_index_c o_index = mime::type_index_c::load();
@@ -386,11 +388,13 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     bool b_has_mime = false;
     const std::string s_mime_option = option_value(o_arguments, "--mime", b_has_mime);
     if (b_has_mime && (s_mime_option.empty() || util::starts_with(s_mime_option, "-"))) {
-        std::cerr << "filetype apps: --mime requires a MIME type\n";
+        std::cerr << "filetype apps: --mime needs a MIME type. Pass --mime text/plain, for "
+                     "example.\n";
         return EXIT_USAGE;
     }
     if (b_has_mime && !mime::is_valid_mime(s_mime_option)) {
-        std::cerr << "filetype apps: invalid MIME type " << s_mime_option << "\n";
+        std::cerr << "filetype apps: invalid MIME type " << s_mime_option
+                  << ". Pass a type such as text/plain, for example: --mime text/plain\n";
         return EXIT_USAGE;
     }
     std::string s_path;
@@ -416,7 +420,8 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         }
     }
     if (!s_mime_option.empty() && !s_path.empty()) {
-        std::cerr << "filetype apps: --mime and FILE cannot be combined\n";
+        std::cerr << "filetype apps: --mime and FILE cannot be combined. Pass a FILE or "
+                     "--mime TYPE, not both.\n";
         return EXIT_USAGE;
     }
     const mime::type_index_c o_index = mime::type_index_c::load();
@@ -439,7 +444,8 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         o_identification.b_exists = true;
     } else {
         if (s_path.empty()) {
-            std::cerr << "filetype apps: a FILE or --mime TYPE is required\n";
+            std::cerr << "filetype apps: a FILE or --mime TYPE is required. Pass a file path, "
+                         "for example: filetype apps notes.txt\n";
             return EXIT_USAGE;
         }
         o_identification = identify::identify(s_path, o_index);
@@ -518,11 +524,13 @@ int command_open(const std::vector<std::string> &o_arguments) {
     bool b_has_app = false;
     const std::string s_app_argument = option_value(o_arguments, "--app", b_has_app);
     if (b_default && b_has_app) {
-        std::cerr << "filetype open: --default and --app cannot be combined\n";
+        std::cerr << "filetype open: --default and --app cannot be combined. Pass one of "
+                     "them.\n";
         return EXIT_USAGE;
     }
     if (b_has_app && (s_app_argument.empty() || util::starts_with(s_app_argument, "-"))) {
-        std::cerr << "filetype open: --app requires an application name\n";
+        std::cerr << "filetype open: --app needs an application name. Pass --app gedit, for "
+                     "example.\n";
         return EXIT_USAGE;
     }
     std::string s_path;
@@ -547,7 +555,8 @@ int command_open(const std::vector<std::string> &o_arguments) {
         break;
     }
     if (s_path.empty()) {
-        std::cerr << "filetype open: a FILE is required\n";
+        std::cerr << "filetype open: a FILE is required. Pass a file path, for example: "
+                     "filetype open notes.txt\n";
         return EXIT_USAGE;
     }
     const mime::type_index_c o_index = mime::type_index_c::load();
@@ -781,25 +790,30 @@ int command_scan(const std::vector<std::string> &o_arguments) {
     long long i_depth = -1;
     bool b_depth_present = false;
     if (!parse_int_option(o_arguments, "--depth", i_depth, b_depth_present)) {
-        std::cerr << "filetype scan: invalid --depth\n";
+        std::cerr << "filetype scan: --depth needs a whole number. Pass --depth 2, or --depth "
+                     "-1 for no limit.\n";
         return EXIT_USAGE;
     }
     if (-1 > i_depth) {
-        std::cerr << "filetype scan: --depth must be -1 or non-negative\n";
+        std::cerr << "filetype scan: --depth must be -1 or at least 0. Pass --depth 2, or "
+                     "--depth -1 for no limit.\n";
         return EXIT_USAGE;
     }
     if (i_depth > std::numeric_limits<int>::max()) {
-        std::cerr << "filetype scan: --depth is too large\n";
+        std::cerr << "filetype scan: --depth is too large. Pass a smaller --depth, or --depth "
+                     "-1 for no limit.\n";
         return EXIT_USAGE;
     }
     long long i_limit = 0;
     bool b_limit_present = false;
     if (!parse_int_option(o_arguments, "--limit", i_limit, b_limit_present)) {
-        std::cerr << "filetype scan: invalid --limit\n";
+        std::cerr << "filetype scan: --limit needs a whole number. Pass --limit 0 for no "
+                     "limit, or --limit 100 for a count.\n";
         return EXIT_USAGE;
     }
     if (i_limit < 0) {
-        std::cerr << "filetype scan: --limit must be non-negative\n";
+        std::cerr << "filetype scan: --limit must be at least 0. Pass --limit 0 for no limit, "
+                     "or --limit 100 for a count.\n";
         return EXIT_USAGE;
     }
     std::vector<std::string> o_directories;
