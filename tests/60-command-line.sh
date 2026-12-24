@@ -301,6 +301,21 @@ if [ "$(id -u)" -ne 0 ]; then
         || fail 'an unreadable scan directory was not counted as an error'
 fi
 
+# 7.1.2.1 apps and open name a permission denial instead of a missing file.
+if [ "$(id -u)" -ne 0 ]; then
+    chmod 000 "$DIRECTORY_DENIED"
+    for command in apps open; do
+        set +e
+        output=$("$FILETYPE" "$command" "$DIRECTORY_DENIED/file.txt" 2>&1)
+        status=$?
+        set -e
+        [ "$status" -eq 1 ] || fail "$command on an inaccessible file exited $status, expected 1"
+        [ "$output" = "filetype $command: permission denied: $DIRECTORY_DENIED/file.txt" ] \
+            || fail "$command did not report the permission denial: $output"
+    done
+    chmod 755 "$DIRECTORY_DENIED"
+fi
+
 # 7.1.3 A scan root that cannot be traversed reports the permission denial.
 if [ "$(id -u)" -ne 0 ]; then
     DIRECTORY_HIDDEN="$DIRECTORY_TEST/hidden-parent"

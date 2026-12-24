@@ -310,6 +310,11 @@ bool options_are_known(const std::string &s_command,
     return true;
 }
 
+std::string missing_reason(const identify::identification_o &o_identification) {
+    return "permission denied" == o_identification.o_magic.s_error ? "permission denied"
+                                                                   : "no such file";
+}
+
 int command_identify(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_no_apps = parse_flag(o_arguments, "--no-apps");
@@ -452,7 +457,8 @@ int command_apps(const std::vector<std::string> &o_arguments) {
         }
         o_identification = identify::identify(s_path, o_index);
         if (!o_identification.b_exists) {
-            std::cerr << "filetype apps: no such file: " << s_path << "\n";
+            std::cerr << "filetype apps: " << missing_reason(o_identification) << ": " << s_path
+                      << "\n";
             return EXIT_FAILURE;
         }
         s_mime = o_identification.s_mime;
@@ -566,7 +572,8 @@ int command_open(const std::vector<std::string> &o_arguments) {
     const catalog::application_catalog_c o_catalog = catalog::application_catalog_c::load();
     const identify::identification_o o_identification = identify::identify(s_path, o_index);
     if (!o_identification.b_exists) {
-        std::cerr << "filetype open: no such file: " << s_path << "\n";
+        std::cerr << "filetype open: " << missing_reason(o_identification) << ": " << s_path
+                  << "\n";
         return EXIT_FAILURE;
     }
     if (b_default) {

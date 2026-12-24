@@ -2,15 +2,15 @@
 
 ## Open
 
-* [ ] report `permission denied` from `apps` and `open`:
-    * [ ] name the real cause when the directory of a file cannot be searched, instead of `no such file`;
-    * [ ] test both commands in the command-line test.
-
 * [ ] pass the application name for `%c` in an `Exec` line:
     * [ ] expand `%c` to the name as one argument, so the option before it does not take the file name instead;
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] report `permission denied` from `apps` and `open` (2026-12-23):
+    * [x] name the real cause when the directory of a file cannot be searched, instead of `no such file`;
+    * [x] test both commands in the command-line test.
 
 * [x] mark the default application in the `apps` and `identify` tables (2026-12-23):
     * [x] print `default` in the Status column for the application that opens the file by default;
