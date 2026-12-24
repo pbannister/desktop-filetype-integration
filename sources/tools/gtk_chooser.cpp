@@ -562,6 +562,11 @@ void output_writer_flush(output_writer_o &o_writer) {
     o_writer.e_escape = output_writer_o::escape_e::none;
 }
 
+struct output_autoscroll_o {
+    double d_last_upper = -1.0;
+    bool b_follow = true;
+};
+
 void scroll_output_to_bottom(GtkAdjustment *p_adjustment) {
     if (nullptr == p_adjustment) {
         return;
@@ -571,9 +576,35 @@ void scroll_output_to_bottom(GtkAdjustment *p_adjustment) {
     gtk_adjustment_set_value(p_adjustment, d_target > 0.0 ? d_target : 0.0);
 }
 
+// Follow the latest line only while the view is at the bottom, so a scroll-up
+// is kept; a cleared buffer, as a new run starts with, follows again. The
+// "changed" signal carries property changes such as a grown upper; a value
+// move, including a user scroll, arrives as "value-changed".
 void on_output_adjustment_changed(GtkAdjustment *p_adjustment, gpointer p_data) {
-    (void)p_data;
-    scroll_output_to_bottom(p_adjustment);
+    auto *p_autoscroll = static_cast<output_autoscroll_o *>(p_data);
+    const double d_upper = gtk_adjustment_get_upper(p_adjustment);
+    if (d_upper == p_autoscroll->d_last_upper) {
+        return;
+    }
+    const bool b_shrank = d_upper < p_autoscroll->d_last_upper;
+    p_autoscroll->d_last_upper = d_upper;
+    if (b_shrank) {
+        p_autoscroll->b_follow = true;
+    } else if (p_autoscroll->b_follow) {
+        scroll_output_to_bottom(p_adjustment);
+    }
+}
+
+void on_output_value_changed(GtkAdjustment *p_adjustment, gpointer p_data) {
+    auto *p_autoscroll = static_cast<output_autoscroll_o *>(p_data);
+    const double d_bottom =
+        gtk_adjustment_get_upper(p_adjustment) - gtk_adjustment_get_page_size(p_adjustment);
+    p_autoscroll->b_follow = gtk_adjustment_get_value(p_adjustment) >= d_bottom - 1.0;
+}
+
+void free_output_autoscroll(gpointer p_data, GClosure *p_closure) {
+    (void)p_closure;
+    delete static_cast<output_autoscroll_o *>(p_data);
 }
 
 void enable_output_autoscroll(GtkWidget *p_scroll) {
@@ -583,8 +614,13 @@ void enable_output_autoscroll(GtkWidget *p_scroll) {
     GtkAdjustment *p_adjustment =
         gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(p_scroll));
     if (nullptr != p_adjustment) {
-        g_signal_connect(p_adjustment, "changed", G_CALLBACK(on_output_adjustment_changed),
-                         nullptr);
+        auto *p_autoscroll = new output_autoscroll_o();
+        g_signal_connect_data(p_adjustment, "changed", G_CALLBACK(on_output_adjustment_changed),
+                              p_autoscroll, free_output_autoscroll,
+                              static_cast<GConnectFlags>(0));
+        g_signal_connect_data(p_adjustment, "value-changed",
+                              G_CALLBACK(on_output_value_changed), p_autoscroll, nullptr,
+                              static_cast<GConnectFlags>(0));
     }
 }
 
@@ -607,7 +643,7 @@ bool self_test_output_scroll() {
     enable_output_autoscroll(p_scroll);
     gtk_window_present(GTK_WINDOW(p_window));
     GtkTextBuffer *p_buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(p_view));
-    for (int i_chunk = 0; i_chunk < 20; ++i_chunk) {
+    auto append_chunk = [&p_buffer]() {
         std::string s_text;
         for (int i_line = 0; i_line < 10; ++i_line) {
             s_text += "output line\n";
@@ -615,15 +651,51 @@ bool self_test_output_scroll() {
         GtkTextIter o_end;
         gtk_text_buffer_get_end_iter(p_buffer, &o_end);
         gtk_text_buffer_insert(p_buffer, &o_end, s_text.c_str(), -1);
+    };
+    for (int i_chunk = 0; i_chunk < 20; ++i_chunk) {
+        append_chunk();
         pump_main_context(2);
     }
     pump_main_context(10);
     GtkAdjustment *p_adjustment =
         gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(p_scroll));
-    const double d_target =
+    double d_target =
         gtk_adjustment_get_upper(p_adjustment) - gtk_adjustment_get_page_size(p_adjustment);
-    const bool b_ok =
-        d_target > 0.0 && gtk_adjustment_get_value(p_adjustment) >= d_target - 1.0;
+    bool b_ok = d_target > 0.0 && gtk_adjustment_get_value(p_adjustment) >= d_target - 1.0;
+    if (b_ok) {
+        // A scroll-up is kept; new output does not yank the view back down.
+        const double d_scrolled = (d_target > 20.0) ? (d_target - 20.0) : (d_target / 2.0);
+        gtk_adjustment_set_value(p_adjustment, d_scrolled);
+        pump_main_context(2);
+        b_ok = gtk_adjustment_get_value(p_adjustment) < d_target - 1.0;
+        if (b_ok) {
+            append_chunk();
+            pump_main_context(2);
+            d_target = gtk_adjustment_get_upper(p_adjustment) -
+                       gtk_adjustment_get_page_size(p_adjustment);
+            b_ok = gtk_adjustment_get_value(p_adjustment) < d_target - 1.0;
+        }
+        if (b_ok) {
+            // Scrolling back to the bottom resumes following.
+            gtk_adjustment_set_value(p_adjustment, d_target);
+            pump_main_context(2);
+            append_chunk();
+            pump_main_context(2);
+            d_target = gtk_adjustment_get_upper(p_adjustment) -
+                       gtk_adjustment_get_page_size(p_adjustment);
+            b_ok = gtk_adjustment_get_value(p_adjustment) >= d_target - 1.0;
+        }
+        if (b_ok) {
+            // A cleared buffer follows again on the next run.
+            gtk_text_buffer_set_text(p_buffer, "", -1);
+            pump_main_context(2);
+            append_chunk();
+            pump_main_context(2);
+            d_target = gtk_adjustment_get_upper(p_adjustment) -
+                       gtk_adjustment_get_page_size(p_adjustment);
+            b_ok = d_target > 0.0 && gtk_adjustment_get_value(p_adjustment) >= d_target - 1.0;
+        }
+    }
     gtk_window_destroy(GTK_WINDOW(p_window));
     return b_ok;
 }

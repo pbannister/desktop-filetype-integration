@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] let the install output be scrolled back:
-    * [ ] follow the bottom only while the view is at it, so a scroll-up survives new output and a cleared buffer follows again;
-    * [ ] test a scroll-up, new output while scrolled up, resume-following, and a cleared buffer in the chooser output scroll self-test.
-
 * [ ] omit the bare dot in the chooser name row:
     * [ ] format the Why-page Name row through `extension_row_value`, mirroring the command-line output for extensionless glob matches;
     * [ ] test the extensionless, known, unknown, and empty rows in the chooser name row self-test.
@@ -15,6 +11,10 @@
     * [ ] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
 
 ## Recently Completed
+
+* [x] let the install output be scrolled back (2026-12-23):
+    * [x] follow the bottom only while the view is at it, so a scroll-up survives new output and a cleared buffer follows again;
+    * [x] test a scroll-up, new output while scrolled up, resume-following, and a cleared buffer in the chooser output scroll self-test.
 
 * [x] report permission-denied scan roots distinctly (2026-12-23):
     * [x] tell an `EACCES` or `EPERM` stat failure of a scan root from a missing path;
