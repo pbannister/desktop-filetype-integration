@@ -23,6 +23,8 @@ The LLM does not load these files as project rules.
 - `14-search-provider-decision.md` — the decision record for a GNOME Shell search provider, and what would reopen it.
 - `15-file-clues.md` — the decision record for the remaining file clues: precedence, confidence, budgets, and privacy.
 - `16-file-clue-samples.md` — the clue samples tested against real downloaded formats, with their false positives and negatives.
+- [Evidence-based capability discovery](17-capability-discovery.md) — proposed evidence records, local observations, recommendations and delivery order.
+- [PDF capability verification plan](18-capability-verification.md) — proposed fixtures, checks, review procedures and quality targets.
 - `skeleton-knowledge-graph.md` — a mermaid graph of the prompt corpus and its relations.
 
 ## Canonical Files

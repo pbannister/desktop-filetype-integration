@@ -2,6 +2,29 @@
 
 ## Open
 
+### Evidence-based capability discovery
+
+Start with the [discovery design](documents/17-capability-discovery.md) and the [PDF verification plan](documents/18-capability-verification.md).
+The first milestone is a reproducible explanation of how Poppler extracts text from a PDF.
+
+#### First milestone: evidence for PDF tools
+
+* [ ] A. Define and validate capability evidence records while preserving existing curated claims.
+* [ ] B. Centralize action names, intents, input conditions and outputs, preserving the 15 PDF action identifiers.
+* [ ] C. Review all 25 PDF claims against authoritative documentation and record sources, limitations and unresolved questions.
+* [ ] D. Report evidence and coverage in text and JSON, including missing, conflicting and outdated records.
+* [ ] E. Create deterministic PDF fixtures, independent expectations and a repeatable verification procedure.
+* [ ] F. Verify Poppler text extraction, image extraction, property inspection and page rendering separately.
+
+#### Second milestone: recommendations for the selected file
+
+* [ ] G. Verify Ghostscript, QPDF and OCRmyPDF operations and write four repeatable graphical verification procedures.
+* [ ] H. Discover installed capabilities and dependencies locally and invalidate observations when components change.
+* [ ] I. Inspect PDF properties within resource limits and distinguish incomplete observations from confirmed absences.
+* [ ] J. Capture baseline scenarios before changing rankings, then explain recommendations using evidence, availability and file properties.
+* [ ] K. Show evidence, limitations and comparisons in the GTK chooser and test accessibility and refresh behavior.
+* [ ] L. Run at least 20 recommendation scenarios and report changes in suitability, coverage and explanations against the baseline.
+
 ## Recently Completed
 
 * [x] add “What can I do?” to the chooser for formats with recorded actions (2026-12-24):

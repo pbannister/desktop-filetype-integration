@@ -1,0 +1,204 @@
+# Evidence-based capability discovery
+
+Help a user choose a tool for a specific task by explaining what it can do, what it requires and how we know.
+Start with PDF text extraction and follow the evidence from the source to the recommendation.
+
+The [open work](../TODO.md#evidence-based-capability-discovery) tracks delivery.
+The [PDF verification plan](18-capability-verification.md) defines the proposed checks and targets.
+Everything below the baseline is a proposal.
+
+## What works today
+
+The [application catalog](../sources/data/application-catalog.json) contains 210 applications, including 17 with 25 curated PDF capabilities covering 15 actions (verified 2026-12-24).
+The existing chooser groups tools under **What can I do?** and distinguishes native support from import.
+Try the same comparison from the command line:
+
+```sh
+filetype apps --actions --mime application/pdf
+filetype apps --action extract-text --mime application/pdf --json
+```
+
+The current validator accepts `curated` as the only evidence value.
+The application has no test result for the selected file or installed software version simply because a catalog entry matches.
+
+## Keep four kinds of information separate
+
+| Information | Question it answers | Example |
+|---|---|---|
+| Published claim | What does the application offer? | The manual describes text extraction. |
+| Verification result | What worked under recorded conditions? | A particular build extracted the expected words from a fixture. |
+| Local observation | What is available here? | The machine has `pdftotext` but lacks `pdfimages`. |
+| File observation | What makes sense for this file? | The sampled pages have selectable text. |
+
+The assessment combines these inputs for a single action.
+The chooser, command line and JSON output should share that assessment and its reasons.
+Keep local observations on the device and publish only reviewed evidence from controlled inputs.
+
+## A. Link evidence to a specific claim
+
+Use the existing application ID, exact MIME type and action ID as the claim key.
+For example, `(poppler-utils, application/pdf, extract-text)` identifies one operation.
+Give each evidence record its own stable ID so several sources and test runs can support or challenge the same claim.
+
+| Classification | What the source establishes |
+|---|---|
+| `tested` | A recorded procedure produced an observable result under specified conditions. |
+| `documented` | An authoritative manual or release note explicitly describes the operation. |
+| `advertised` | Metadata declares support within the scope of that declaration. |
+| `curated` | A maintainer assessed the operation. |
+| `inferred` | Indirect information suggests a capability that needs review. |
+| `unknown` | The available information cannot establish support. |
+
+Store the outcome separately: `passed`, `partial`, `failed`, `unavailable`, `untested` or `inconclusive`.
+Missing dependencies mean `unavailable`.
+An incomplete check may be `inconclusive`.
+Neither outcome establishes that the application lacks a feature.
+
+Proposed record fields:
+
+| Scope | Fields |
+|---|---|
+| All records | Record ID, claim key, classification, summary, applicable versions, conditions, dependencies and limitations |
+| Documentation | Publisher, title, URL or manual reference, section, source version where known and review date |
+| Verification | Procedure ID, fixture ID, software version, environment, date, expected result, observation, outcome and diagnostics |
+| Review | Review status, date, unresolved discrepancies and references to superseded records |
+
+Preserve old curated entries when no separate record exists.
+Reject duplicate record IDs, orphaned claims, invalid outcomes and missing evidence fields.
+Derive a successful verification badge only from an applicable passing result.
+Retain contradictory results and show the versions, conditions and dates that distinguish them.
+
+**Acceptance:** Can a reviewer trace two independent sources to one action and reject a fabricated test badge without breaking existing catalogs?
+
+## B. Give each action a stable meaning
+
+An intent describes a broad goal such as **Extract**.
+An action identifies a specific result such as `extract-images`.
+A capability connects that action to one application and format.
+
+Centralize stable identifiers, display labels, intent mappings, input conditions and expected outputs.
+Preserve all existing PDF identifiers and reject unknown references.
+Keep support mode (`native` or `import`) separate from evidence strength.
+Record dependencies, interface, possible conversion losses and whether the operation produces a separate output.
+
+**Acceptance:** Can the vocabulary distinguish extracting an embedded image from rendering an entire page and reuse an action across compatible formats?
+
+## C–D. Research and report evidence
+
+Review all 25 pilot claims against official manuals, format tables, release notes and maintainer statements.
+Record a precise reference for each documented operation.
+A homepage is a starting point; a MIME registration only establishes an advertised association.
+
+Keep research explicit and separate from normal builds and chooser use.
+Assisted research may propose candidate records with source references, applicable versions and limitations.
+A reviewer checks each source and resolves or flags disagreements before publication.
+Leave unresolved claims visible with their actual evidence classification.
+
+Report evidence by application, MIME type and action in text and JSON.
+Count distinct claims separately from supporting records because evidence categories can overlap.
+Flag missing references, conflicting results, version mismatches and overdue reviews.
+Agree on review intervals before marking records overdue.
+Preserve previous results when a newer release needs review.
+
+**Acceptance:** Can a reviewer locate every supporting passage and reconcile the offline coverage report with the catalog, including unresolved claims?
+
+## E–G. Establish reproducible verification
+
+Use the [fixture matrix and procedures](18-capability-verification.md) to verify the four Poppler operations independently.
+Then add Ghostscript rendering, QPDF inspection, optical character recognition (OCR) and graphical procedures.
+Generated results enter review before they become published evidence.
+
+**Acceptance:** Can another maintainer reproduce a result and identify the exact application version, fixture and independent check?
+
+## H. Discover local capabilities
+
+Start with desktop entries, AppStream, package metadata and individual executables.
+Look for available plugins, import filters, codecs, recognition languages and other required components where relevant.
+Check each utility separately, including utilities distributed in the same package.
+
+Use reviewed adapters with fixed information queries, bounded time and output, and parsers tested against representative responses.
+Catalog data cannot supply executable commands.
+Cache observations by installation identity, version and relevant dependencies.
+Invalidate them on removal, update or component changes, including changes to packaging or sandbox access.
+When discovery is unavailable, keep the chooser usable and report what remains unknown.
+
+**Acceptance:** Can the system tell which Poppler actions are available if only one utility is installed, then update the result after its removal?
+
+## I. Inspect the selected file locally
+
+Begin with PDF page count, text, page images, embedded images, forms, annotations, orientation and document properties.
+Record `present`, `absent`, `unknown`, `not examined` or `incomplete` with the scope of the observation.
+Show sampled page counts where applicable.
+An empty text sample cannot establish that every page lacks text.
+
+Bound memory, time, input size and page count, and keep expensive analysis optional and cancellable.
+Keep file analysis read-only and offline, isolate parsers and never execute embedded content.
+Exclude user files, extracted text and private paths from published evidence and persistent diagnostics.
+
+**Acceptance:** Can the inspector distinguish text, scans and mixed documents while remaining responsive and reporting partial work honestly?
+
+## J. Explain suitability for the current task
+
+Capture the [benchmark baseline](18-capability-verification.md#measure-recommendation-quality) before changing ranking.
+
+1. Match the requested action and format against the available evidence.
+2. Evaluate file conditions and record missing prerequisites or uncertain observations.
+3. Compare applicable evidence, version compatibility, support mode, conversion losses and convenience.
+4. Group tools as ready to use, available to install, requiring components or other possibilities.
+5. Use existing scope, usefulness, maturity and popularity to distinguish otherwise comparable tools.
+
+Keep the usual opening behavior and desktop default when the user has no specific task.
+Avoid rewarding an application for unrelated features.
+For example, a focused page arranger may be the best choice for reordering pages.
+
+**Acceptance:** Does the same PDF lead to different, understandable recommendations for text extraction, annotation and page rearrangement?
+
+## K. Present a decision the user can check
+
+Lead with the operation and the reason for the recommendation.
+Show the prerequisite or limitation that could change the choice.
+Offer source details, observed version, verification date and test scope on demand through **Why** or **About**.
+
+For example, a sampled document might produce this explanation:
+
+> The first three pages appear to contain scans.
+> No selectable text was found on those pages.
+> OCRmyPDF can add a searchable text layer.
+> Review the recognized text for errors.
+
+Let users compare several applications by operation, interface, availability, required components and import losses.
+Distinguish partial, unknown and confirmed unsupported results in words.
+Provide keyboard access, accessible labels and a usable offline view.
+Refresh after installation without losing the selected task.
+
+**Acceptance:** Can a user choose between annotators, understand an import requirement and inspect the evidence without visiting a website?
+
+## Proposed interfaces and ownership
+
+The following commands are design candidates pending implementation:
+
+| Proposed command | Purpose |
+|---|---|
+| `filetype catalog research --missing-evidence` | Collect candidates for review during explicit research. |
+| `filetype catalog evidence poppler-utils --action extract-text` | Inspect the evidence for one operation. |
+| `filetype catalog coverage --mime application/pdf` | Report coverage, unresolved claims and review needs. |
+| `filetype capabilities discover` and `filetype capabilities status` | Refresh or display local observations. |
+| `filetype capabilities verify --mime application/pdf` | Run maintainer checks on controlled fixtures. |
+| `filetype inspect --json report.pdf` | Report file properties and examination limits. |
+| `filetype apps --compare okular,xournalpp report.pdf` | Compare selected tools. |
+
+Keep application identities and capability claims in `sources/data/application-catalog.json`.
+Proposed companion data files are `sources/data/capability-actions.json` and `sources/data/capability-evidence.json`.
+Place evidence validation and assessment in `sources/catalog/`, local adapters in `sources/discovery/` and PDF inspection in `sources/inspect/`.
+The CLI and GTK chooser consume the shared result.
+
+## Delivery order and expansion
+
+Start with A and B.
+Then C–D, E–G, H and I can progress independently.
+The first milestone covers A–F: trace a PDF text extraction recommendation to a manual and a reproducible check.
+Combine the results in J, expose them in K and measure them in L.
+
+After the PDF review, prioritize raster images, archives, audio, video, CSV and structured data, then vector graphics and office documents.
+Follow with geospatial data, source code, and scientific and engineering formats.
+Choose the next family based on user goals, available evidence and reproducible checks.
