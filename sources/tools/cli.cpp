@@ -1151,6 +1151,20 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
         o_positional.push_back(s_argument);
     }
     const std::string s_action = o_positional.empty() ? "" : o_positional[0];
+    if (("stats" == s_action || "validate" == s_action) && 1 < o_positional.size()) {
+        std::cerr << "filetype catalog " << s_action << ": unexpected argument '" << o_positional[1]
+                  << "'. Run filetype catalog " << s_action << " without a target.\n";
+        return EXIT_USAGE;
+    }
+    if (("search" == s_action || "show" == s_action) && 2 < o_positional.size()) {
+        std::cerr << "filetype catalog " << s_action << ": unexpected argument '" << o_positional[2]
+                  << "'. "
+                  << ("search" == s_action
+                          ? "Quote a multiword query, for example: \"image editor\"."
+                          : "Pass one application ID, for example: org.gimp.GIMP.")
+                  << "\n";
+        return EXIT_USAGE;
+    }
     const std::string s_target = 1 < o_positional.size() ? o_positional[1] : "";
     catalog::application_catalog_c o_catalog;
     try {

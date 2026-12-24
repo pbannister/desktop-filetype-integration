@@ -359,6 +359,10 @@ file_calls=$(wc -l < "$FILE_COUNT" | tr -d ' ')
 "$FILETYPE" catalog search gimp --json > "$DIRECTORY_TEST/search.json" || fail 'catalog search failed'
 jq -e 'any(.applications[]; .id == "org.gimp.GIMP")' "$DIRECTORY_TEST/search.json" >/dev/null \
     || fail 'the catalog search document is wrong'
+"$FILETYPE" catalog search --json 'Raster image editor' > "$DIRECTORY_TEST/phrase.json" \
+    || fail 'catalog search rejected a quoted phrase'
+jq -e '.query == "Raster image editor" and any(.applications[]; .id == "org.gimp.GIMP")' \
+    "$DIRECTORY_TEST/phrase.json" >/dev/null || fail 'catalog search lost the quoted phrase'
 "$FILETYPE" catalog show org.gimp.GIMP | grep -q 'Raster image editor' \
     || fail 'catalog show did not print the purpose'
 
@@ -511,6 +515,10 @@ expect_usage_fix 'Pass --ext txt' "$FILETYPE" types txt
 expect_usage "$FILETYPE" types --mime=text/plain extra
 expect_usage "$FILETYPE" types --limit 1 -- --json
 expect_usage "$FILETYPE" types -
+expect_usage_fix 'Quote' "$FILETYPE" catalog search Raster image editor
+expect_usage "$FILETYPE" catalog show org.gimp.GIMP --json extra
+expect_usage "$FILETYPE" catalog stats extra
+expect_usage "$FILETYPE" catalog validate -- other.json
 expect_usage_fix 'Pass --catalog' "$FILETYPE" catalog-enrich --dry-run \
     --catalog "$DIRECTORY_TEST/empty-catalog.json" other.json
 expect_usage "$FILETYPE" catalog --source debian enrich --dry-run \

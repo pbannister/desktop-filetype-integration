@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] report extra arguments to `catalog stats`, `validate`, `show`, and `search`.
-
 ## Recently Completed
+
+* [x] report extra arguments to `catalog stats`, `validate`, `show`, and `search` (2026-12-23):
+    * [x] identify the first extra argument and explain how to correct the command;
+    * [x] test all four actions and verify that a quoted search finds the expected application.
 
 * [x] reject stray arguments to `catalog-enrich` and its `catalog enrich` alias (2026-12-23):
     * [x] show how to select a catalog and where to put options;
