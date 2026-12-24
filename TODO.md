@@ -4,7 +4,8 @@
 
 ### Evidence-based capability discovery
 
-Start with the [discovery design](documents/17-capability-discovery.md) and the [PDF verification plan](documents/18-capability-verification.md).
+Start with the [discovery design](documents/17-capability-discovery.md) 
+and the [PDF verification plan](documents/18-capability-verification.md).
 The first milestone is a reproducible explanation of how Poppler extracts text from a PDF.
 
 #### First milestone: evidence for PDF tools

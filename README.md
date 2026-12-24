@@ -4,8 +4,7 @@ Intelligent handling of every known file type on Linux.
 
 This repository is the C++ implementation of the same project: every program,
 reader, identifier, catalog, launcher, desktop integration, and graphical
-chooser is written in C++17.  Nothing in the implementation or the installed
-product requires Python.
+chooser is written in C++17.  
 
 A downloaded file whose type has no installed application is dead weight: the
 desktop shows an icon, double-click does nothing useful, and the only advice is

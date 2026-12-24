@@ -16,7 +16,7 @@ the Discover Applications…; a right-click in Nautilus offers the chooser and t
 inspector when the optional Nautilus C extension is built and installed; the
 chooser is listed in Open With for every known type; and the
 <code>filetype</code> command line carries every capability, with stable JSON.
-This implementation is written in C++17 and requires no Python runtime.
+This implementation is written in C++17.
 </p>
 
 <h2>Status</h2>
