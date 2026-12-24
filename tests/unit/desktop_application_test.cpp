@@ -128,6 +128,8 @@ int main() {
               desktop::executable_from_command("/usr/bin/myenv tool %f"));
     EXPECT_EQ(std::string("/bin/true,{file}"),
               util::join(desktop::command_template("/bin/true %f"), ","));
+    EXPECT_EQ(std::string("%editor"), desktop::executable_from_command("%%editor %f"));
+    EXPECT_EQ(std::string("edit%%"), desktop::executable_from_command("env -S 'edit%%%% -q' %f"));
     EXPECT_EQ(std::string("/bin/true,/tmp/a b.txt"),
               util::join(desktop::command_for_file("/bin/true %U", "/tmp/a b.txt"), ","));
     EXPECT_EQ(std::string("/bin/true,/tmp/a"),
@@ -450,6 +452,16 @@ int main() {
     EXPECT_EQ(2u, o_cycle_entries.size());
     EXPECT_TRUE(o_cycle_entries.count("cycle.desktop") > 0);
     EXPECT_TRUE(o_cycle_entries.count("alias.desktop") > 0);
+
+    const std::string s_percent_program = s_base + "/100% editor";
+    EXPECT_EQ(0, ::symlink("/bin/true", s_percent_program.c_str()));
+    write_desktop(s_base + "/percent-xdg", "percent.desktop",
+                  "[Desktop Entry]\nType=Application\nName=Percent\nExec=\"" + s_base +
+                      "/100%% editor\" %f\n");
+    const auto o_percent =
+        desktop::discover_desktop_entries({s_base + "/percent-xdg"}, s_base + "/percent-home");
+    EXPECT_TRUE(0 < o_percent.count("percent.desktop") &&
+                o_percent.at("percent.desktop").b_executable_available);
 
     // An entry without an Exec command is not usable.
     const std::string s_noexec_xdg = s_base + "/noexec-xdg";

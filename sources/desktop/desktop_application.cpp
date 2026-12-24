@@ -406,12 +406,10 @@ std::map<std::string, std::string> parse_desktop_entry(const std::string &s_path
 }
 
 std::string executable_from_command(const std::string &s_command) {
-    const std::vector<std::string> o_parts = util::shell_split(s_command);
+    // Resolve escapes as at launch, omitting fields that need a file or entry.
+    const std::vector<std::string> o_parts = command_for_file(s_command, "");
     auto first_command_token = [](const std::string &s_text) {
         for (const std::string &s_token : util::shell_split(s_text)) {
-            if (!s_token.empty() && '%' == s_token[0]) {
-                continue;
-            }
             if (!s_token.empty() && '-' == s_token[0]) {
                 continue;
             }
@@ -430,9 +428,6 @@ std::string executable_from_command(const std::string &s_command) {
     for (const std::string &s_part : o_parts) {
         if (b_skip_next) {
             b_skip_next = false;
-            continue;
-        }
-        if (!s_part.empty() && '%' == s_part[0]) {
             continue;
         }
         if ("env" == s_part || util::ends_with(s_part, "/env")) {

@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] decode escaped percent signs in executable names during desktop application discovery.
-
 ## Recently Completed
+
+* [x] decode escaped percent signs during desktop application discovery (2026-12-23):
+    * [x] use the launcher's field expansion when reading the executable name;
+    * [x] test a quoted executable path with a space and `%`, a leading `%`, and repeated escapes under `env -S`.
 
 * [x] preserve literal `{file}` and `{icon}` arguments in desktop commands (2026-12-23):
     * [x] expand percent codes directly after splitting the command into arguments;
