@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] show the default application that GIO chooses:
-    * [ ] read the line `Default application for “TYPE”: ID` that `gio mime` prints, in the C locale, so a type with no `mimeapps.list` entry still shows its default;
-    * [ ] test the answers of a `gio` program with and without a default in the desktop application unit test.
-
 ## Recently Completed
+
+* [x] show the default application that GIO chooses (2026-12-23):
+    * [x] read the line `Default application for “TYPE”: ID` that `gio mime` prints, in the C locale, so a type with no `mimeapps.list` entry still shows its default;
+    * [x] test the answers of a `gio` program with and without a default in the desktop application unit test.
 
 * [x] omit the double slash from `scan` paths (2026-12-23):
     * [x] drop trailing slashes from a scan directory, and join names below `/` with one slash;

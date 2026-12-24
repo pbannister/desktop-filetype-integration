@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <sys/stat.h>
 #include <unistd.h>
 
 using namespace filetype;
@@ -325,6 +326,30 @@ int main() {
     EXPECT_EQ(std::string("filetype-handler.desktop"),
               o_list_apps.default_id_for("application/pdf"));
     EXPECT_TRUE(nullptr == o_list_apps.default_for("application/pdf"));
+
+    // GIO supplies the default when the files name none.
+    const std::string s_gio_bin = s_base + "/gio-bin";
+    util::write_text_atomic(
+        s_gio_bin + "/gio",
+        "#!/bin/sh\n"
+        "[ \"$LC_ALL\" = C ] || exit 1\n"
+        "if [ \"$2\" = application/pdf ]; then\n"
+        "    echo 'Default application for “application/pdf”: test-editor.desktop'\n"
+        "    echo 'Registered applications:'\n"
+        "else\n"
+        "    echo \"No default applications for “$2”\"\n"
+        "fi\n");
+    EXPECT_EQ(0, ::chmod((s_gio_bin + "/gio").c_str(), 0755));
+    const char *p_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_path) ? "" : p_path;
+    ::setenv("PATH", (s_gio_bin + ":" + s_old_path).c_str(), 1);
+    ::setenv("FILETYPE_INTEGRATION_NO_GIO", "0", 1);
+    const desktop::application_index_c o_gio_apps(o_index, o_entries, desktop::mime_defaults_o(),
+                                                  true);
+    EXPECT_EQ(std::string("test-editor.desktop"), o_gio_apps.default_id_for("application/pdf"));
+    EXPECT_EQ(std::string(""), o_gio_apps.default_id_for("text/plain"));
+    ::setenv("FILETYPE_INTEGRATION_NO_GIO", "1", 1);
+    ::setenv("PATH", s_old_path.c_str(), 1);
 
     // Visible applications honor OnlyShowIn and NotShowIn for the current desktop.
     const std::string s_visibility_xdg = s_base + "/visibility-xdg";

@@ -952,14 +952,17 @@ std::string gio_default_for_mime(const std::string &s_mime) {
         return "";
     }
     const util::command_result_o o_result =
-        util::run_command({s_program, "mime", mime::normalize_mime(s_mime)}, {}, 10);
+        util::run_command({s_program, "mime", mime::normalize_mime(s_mime)},
+                          {{"LC_ALL", "C"}}, 10);
     if (!o_result.b_started || 0 != o_result.i_status || o_result.b_output_truncated) {
         return "";
     }
     for (const std::string &s_line : util::split(o_result.s_output, '\n')) {
         const std::string s_trimmed = util::trim(s_line);
-        if (util::starts_with(s_trimmed, "Default application:")) {
-            return util::trim(s_trimmed.substr(20));
+        const std::size_t u_separator = s_trimmed.rfind(": ");
+        if (util::starts_with(s_trimmed, "Default application for ") &&
+            std::string::npos != u_separator) {
+            return util::trim(s_trimmed.substr(u_separator + 2));
         }
     }
     return "";
