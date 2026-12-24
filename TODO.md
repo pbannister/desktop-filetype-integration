@@ -2,6 +2,10 @@
 
 ## Open
 
+* [ ] normalize the discovered catalog path:
+    * [ ] pass the catalog path found beside the executable through `util::path_normalize`, so `..` segments do not appear in reports;
+    * [ ] test in the catalog-enrich test that a `--status` run without `--catalog` reports a `path` with no `/../` segment.
+
 ## Recently Completed
 
 * [x] list each top-level command on its own line in `filetype --help` (2026-12-23):
