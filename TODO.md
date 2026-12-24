@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] give `catalog-enrich` its own help text:
-    * [ ] print the usage, every option with its default, and one example for `filetype catalog-enrich --help`, instead of the global usage line;
-    * [ ] test in the catalog-enrich test that `--help` exits 0 and names `--status`, `--limit`, `--older-than`, `--workers`, and `--state`.
-
 * [ ] make `catalog-enrich` usage errors name the valid values and the fix:
     * [ ] for `--workers`, `--limit`, `--older-than`, and `--source`, state the accepted values and an example fix in the message on standard error, keeping exit status 2;
     * [ ] test in the catalog-enrich test that the `--older-than` error lists day, week, month, and any, and that the `--limit 0` error names `--limit 50` as a fix.
@@ -31,6 +27,10 @@
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] give `catalog-enrich` its own help text (2026-12-23):
+    * [x] print the usage, every option with its default, and one example for `filetype catalog-enrich --help`, instead of the global usage line;
+    * [x] test in the catalog-enrich test that `--help` exits 0 and names `--status`, `--limit`, `--older-than`, `--workers`, and `--state`.
 
 * [x] clamp CSI parameters in the install output writer (2026-12-23):
     * [x] stop accumulating a `parse_csi_parameters` digit run past 1000000, keeping the cursor moves away from the integer limits;

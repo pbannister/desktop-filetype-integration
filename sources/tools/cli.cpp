@@ -273,7 +273,7 @@ const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
     {"handler", {{"--json", "--dry-run", "--no-defaults", "--no-nautilus"}, {}}},
     {"catalog", {{"--json"}, {}}},
     {"catalog-enrich",
-     {{"--json", "--dry-run", "--no-limit", "--status"},
+     {{"--json", "--dry-run", "--no-limit", "--status", "--help", "-h"},
       {"--source", "--catalog", "--workers", "--limit", "--older-than", "--state"}}},
     {"catalog-export", {{"--json", "--fail-on-missing"}, {}}},
     {"about-history", {{"--json", "--clear"}, {"--limit"}}},
@@ -1540,7 +1540,40 @@ int command_doctor(const std::vector<std::string> &o_arguments) {
     return b_ok ? EXIT_OK : EXIT_FAILURE;
 }
 
+void print_catalog_enrich_help() {
+    std::cout << "usage: filetype catalog-enrich [--status] [--dry-run] [--json]\n"
+                 "                               [--source flathub|debian] [--catalog PATH]\n"
+                 "                               [--state PATH] [--limit N | --no-limit]\n"
+                 "                               [--older-than day|week|month|any]\n"
+                 "                               [--workers N|full]\n"
+                 "\n"
+                 "Fill missing homepages in the application catalog from Flathub or Debian.\n"
+                 "Every run except --status uses the network.\n"
+                 "\n"
+                 "Options:\n"
+                 "  --status          report the catalog size, age, and check counts (no network)\n"
+                 "  --dry-run         check entries without writing the catalog or check record\n"
+                 "  --source NAME     flathub (default) or debian\n"
+                 "  --catalog PATH    catalog file to read and update (default: shipped catalog)\n"
+                 "  --state PATH      check record file (default: in the user cache directory)\n"
+                 "  --limit N         check at most N entries (default: 50)\n"
+                 "  --no-limit        check every eligible entry\n"
+                 "  --older-than AGE  recheck entries last checked longer ago than AGE:\n"
+                 "                    day, week (default), month, or any\n"
+                 "  --workers N|full  concurrent requests (default: 16, at most 256);\n"
+                 "                    full runs one request per entry in each batch of 25\n"
+                 "  --json            print the report as JSON\n"
+                 "\n"
+                 "Example:\n"
+                 "  filetype catalog-enrich --status\n"
+                 "  filetype catalog-enrich --dry-run --limit 10\n";
+}
+
 int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
+    if (parse_flag(o_arguments, "--help") || parse_flag(o_arguments, "-h")) {
+        print_catalog_enrich_help();
+        return EXIT_OK;
+    }
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_dry_run = parse_flag(o_arguments, "--dry-run");
     bool b_source_present = false;
@@ -1816,6 +1849,7 @@ int run_cli(int i_argc, char **p_argv) {
         print_usage();
         return EXIT_USAGE;
     }
+    bool b_command_seen = false;
     for (const std::string &s_argument : o_arguments) {
         if ("--" == s_argument) {
             break;
@@ -1824,7 +1858,10 @@ int run_cli(int i_argc, char **p_argv) {
             std::cout << version::version_line("filetype") << "\n";
             return EXIT_OK;
         }
-        if ("--help" == s_argument || "-h" == s_argument) {
+        if (!b_command_seen && !s_argument.empty() && '-' != s_argument[0]) {
+            b_command_seen = true;
+        }
+        if (!b_command_seen && ("--help" == s_argument || "-h" == s_argument)) {
             print_usage();
             return EXIT_OK;
         }
@@ -1845,6 +1882,11 @@ int run_cli(int i_argc, char **p_argv) {
     if (s_command.empty()) {
         print_usage();
         return EXIT_USAGE;
+    }
+    if ("catalog-enrich" != s_command &&
+        (parse_flag(o_rest, "--help") || parse_flag(o_rest, "-h"))) {
+        print_usage();
+        return EXIT_OK;
     }
     // Global --json applies to every subcommand.
     bool b_global_json = false;

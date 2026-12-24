@@ -319,6 +319,14 @@ PATH="$DIRECTORY_FAKEBIN_NETWORK:$PATH" "$FILETYPE" catalog-enrich --status \
 grep -q '^flathub: 30 eligible' "$DIRECTORY_TEST/status.txt" \
     || fail 'the text status report is missing the source line'
 [ ! -e "$FILETYPE_NETWORK_MARKER" ] || fail 'the text --status report made a network request'
+PATH="$DIRECTORY_FAKEBIN_NETWORK:$PATH" "$FILETYPE" catalog-enrich --help \
+    > "$DIRECTORY_TEST/help.txt" || fail 'catalog-enrich --help failed'
+for option_name in --status --limit --no-limit --older-than --workers --state; do
+    grep -q -- "$option_name" "$DIRECTORY_TEST/help.txt" \
+        || fail "catalog-enrich --help does not name $option_name"
+done
+grep -q '^Example:$' "$DIRECTORY_TEST/help.txt" || fail 'catalog-enrich --help has no example'
+[ ! -e "$FILETYPE_NETWORK_MARKER" ] || fail 'catalog-enrich --help made a network request'
 
 DIRECTORY_FAKEBIN_LARGE="$DIRECTORY_TEST/fakebin-large"
 mkdir -p "$DIRECTORY_FAKEBIN_LARGE"
