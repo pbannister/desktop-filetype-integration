@@ -1858,10 +1858,32 @@ int command_catalog_export(const std::vector<std::string> &o_arguments) {
     return EXIT_OK;
 }
 
-void print_usage() {
-    std::cout << "usage: filetype [--json] [--version] [--help] <command> [arguments]\n";
-    std::cout << "commands: identify apps open choose handle scan handler catalog "
-                 "about-history types doctor version catalog-export catalog-enrich\n";
+void print_help() {
+    std::cout << "usage: filetype [--json] [--version] [--help] <command> [arguments]\n"
+                 "\n"
+                 "commands:\n"
+                 "  identify       identify files and list the applications that can open them\n"
+                 "  apps           list installed and suggested applications for a file or type\n"
+                 "  open           open a file with the default or a named application\n"
+                 "  choose         open the graphical chooser\n"
+                 "  handle         the desktop entry point; what double-click runs\n"
+                 "  scan           find files no installed application can open\n"
+                 "  handler        show, install, or remove the file type handler\n"
+                 "  types          describe an extension or MIME type\n"
+                 "  catalog        show, search, or validate the application catalog\n"
+                 "  catalog-enrich fill missing catalog homepages (see catalog-enrich --help)\n"
+                 "  catalog-export export the catalog for other tools\n"
+                 "  about-history  list the About sites visited\n"
+                 "  doctor         check this machine's file type setup\n"
+                 "  version        print the build-time version\n"
+                 "\n"
+                 "example:\n"
+                 "  filetype identify notes.txt\n";
+}
+
+void print_usage_error() {
+    std::cerr << "usage: filetype [--json] [--version] [--help] <command> [arguments]\n"
+                 "Run filetype --help to list every command.\n";
 }
 
 }  // namespace
@@ -1872,7 +1894,7 @@ int run_cli(int i_argc, char **p_argv) {
         o_arguments.emplace_back(p_argv[i_index]);
     }
     if (o_arguments.empty()) {
-        print_usage();
+        print_usage_error();
         return EXIT_USAGE;
     }
     bool b_command_seen = false;
@@ -1888,7 +1910,7 @@ int run_cli(int i_argc, char **p_argv) {
             b_command_seen = true;
         }
         if (!b_command_seen && ("--help" == s_argument || "-h" == s_argument)) {
-            print_usage();
+            print_help();
             return EXIT_OK;
         }
     }
@@ -1906,12 +1928,12 @@ int run_cli(int i_argc, char **p_argv) {
         }
     }
     if (s_command.empty()) {
-        print_usage();
+        print_usage_error();
         return EXIT_USAGE;
     }
     if ("catalog-enrich" != s_command &&
         (parse_flag(o_rest, "--help") || parse_flag(o_rest, "-h"))) {
-        print_usage();
+        print_help();
         return EXIT_OK;
     }
     // Global --json applies to every subcommand.

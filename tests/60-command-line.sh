@@ -354,10 +354,12 @@ usage_output=$("$FILETYPE" 2>&1)
 usage_status=$?
 set -e
 [ "$usage_status" -eq 2 ] || fail "usage exited $usage_status, expected 2"
-printf '%s\n' "$usage_output" | grep -q 'catalog-enrich' \
-    || fail 'usage omits catalog-enrich'
-printf '%s\n' "$usage_output" | grep -q 'catalog-export' \
-    || fail 'usage omits catalog-export'
+printf '%s\n' "$usage_output" | grep -q 'Run filetype --help' \
+    || fail 'usage does not point to --help'
+"$FILETYPE" --help | grep -q '^  catalog-enrich ' \
+    || fail 'help omits catalog-enrich'
+"$FILETYPE" --help | grep -q '^  catalog-export ' \
+    || fail 'help omits catalog-export'
 
 # 9.2 The About history is inspectable and clearable.
 "$FILETYPE" about-history --json > "$DIRECTORY_TEST/about-history.json" \
@@ -441,6 +443,20 @@ expect_usage() {
     set -e
     [ "$status" -eq 2 ] || fail "$* exited $status, expected 2"
 }
+"$FILETYPE" --help > "$DIRECTORY_TEST/help-top.txt" || fail 'filetype --help failed'
+for command_name in identify apps open choose handle scan handler catalog about-history \
+    types doctor version catalog-export catalog-enrich; do
+    grep -q "^  $command_name " "$DIRECTORY_TEST/help-top.txt" \
+        || fail "filetype --help does not list $command_name on its own line"
+done
+set +e
+"$FILETYPE" >/dev/null 2> "$DIRECTORY_TEST/no-args.txt"
+status_no_args=$?
+set -e
+[ "$status_no_args" -eq 2 ] || fail "filetype with no arguments exited $status_no_args, expected 2"
+grep -q 'Run filetype --help' "$DIRECTORY_TEST/no-args.txt" \
+    || fail 'the no-argument usage error does not point to --help'
+
 expect_usage_fix() {
     expected_fix=$1
     shift

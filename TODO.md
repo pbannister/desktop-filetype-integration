@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] list each top-level command on its own line in `filetype --help`:
-    * [ ] print one command per line with its one-line purpose, and print an example after the list;
-    * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
-
 ## Recently Completed
+
+* [x] list each top-level command on its own line in `filetype --help` (2026-12-23):
+    * [x] print one command per line with its one-line purpose, and print an example after the list;
+    * [x] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 * [x] define the enrichment terms in the glossary (2026-12-23):
     * [x] add enrichment, batch, check state, and status report to `prompts/common/03-glossary.md`, in the same change that uses them;
