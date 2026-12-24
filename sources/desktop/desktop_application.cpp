@@ -275,6 +275,7 @@ bool has_xml_attribute(const std::string &s_tag, const std::string &s_name,
 }
 
 const std::string NAME_MARKER = "\x01NAME\x01";
+const std::string SOURCE_PATH_MARKER = "\x01SOURCE_PATH\x01";
 
 using associations_t = std::map<std::string, std::vector<std::string>>;
 
@@ -339,7 +340,7 @@ std::string installed_application_o::visibility() const {
 
 std::vector<std::string> installed_application_o::command_for(
     const std::string &s_path) const {
-    return command_for_file(s_exec_line, s_path, s_icon, s_name);
+    return command_for_file(s_exec_line, s_path, s_icon, s_name, s_source_path);
 }
 
 json::value_c installed_application_o::to_json() const {
@@ -492,7 +493,8 @@ std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
     std::string s_without = util::replace_all(s_exec_line, "%%", "\x01PERCENT\x01");
     s_without = util::replace_all(s_without, "%i", "{icon}");
     s_without = util::replace_all(s_without, "%c", NAME_MARKER);
-    for (const char *s_code : {"%k", "%d", "%D", "%n", "%N", "%v", "%m"}) {
+    s_without = util::replace_all(s_without, "%k", SOURCE_PATH_MARKER);
+    for (const char *s_code : {"%d", "%D", "%n", "%N", "%v", "%m"}) {
         s_without = util::replace_all(s_without, s_code, "");
     }
     for (const char *s_code : {"%f", "%F", "%u", "%U"}) {
@@ -516,25 +518,14 @@ std::vector<std::string> split_exec_command(const std::string &s_exec_line) {
 }
 
 std::vector<std::string> command_template(const std::string &s_exec_line) {
-    std::vector<std::string> o_result;
-    for (const std::string &s_part : split_exec_command(s_exec_line)) {
-        if ("{icon}" == s_part) {
-            continue;
-        }
-        const std::string s_value =
-            util::replace_all(util::replace_all(s_part, "{icon}", ""), NAME_MARKER, "");
-        if (s_value.empty() && !s_part.empty()) {
-            continue;
-        }
-        o_result.push_back(s_value);
-    }
-    return o_result;
+    return command_for_file(s_exec_line, "{file}");
 }
 
 std::vector<std::string> command_for_file(const std::string &s_exec_line,
                                           const std::string &s_path,
                                           const std::string &s_icon,
-                                          const std::string &s_name) {
+                                          const std::string &s_name,
+                                          const std::string &s_source_path) {
     const std::vector<std::string> o_template = split_exec_command(s_exec_line);
     std::vector<std::string> o_result;
     for (const std::string &s_part : o_template) {
@@ -557,6 +548,9 @@ std::vector<std::string> command_for_file(const std::string &s_exec_line,
             } else if (0 == s_part.compare(u_at, NAME_MARKER.size(), NAME_MARKER)) {
                 s_value += s_name;
                 u_at += NAME_MARKER.size();
+            } else if (0 == s_part.compare(u_at, SOURCE_PATH_MARKER.size(), SOURCE_PATH_MARKER)) {
+                s_value += s_source_path;
+                u_at += SOURCE_PATH_MARKER.size();
             } else {
                 s_value.push_back(s_part[u_at]);
                 ++u_at;

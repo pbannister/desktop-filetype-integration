@@ -158,6 +158,13 @@ int main() {
               util::join(o_with_icon.command_for("/tmp/a"), ","));
     EXPECT_EQ(std::string("/bin/true,{file}"),
               util::join(desktop::command_template("/bin/true %c %f"), ","));
+    o_with_icon.s_source_path = "/apps/My %f {icon}.desktop";
+    o_with_icon.s_exec_line = "/bin/true --entry %k --source=%k %%k %f";
+    EXPECT_EQ(std::string("/bin/true,--entry,/apps/My %f {icon}.desktop,"
+                          "--source=/apps/My %f {icon}.desktop,%k,/tmp/a"),
+              util::join(o_with_icon.command_for("/tmp/a"), ","));
+    EXPECT_EQ(std::string("/bin/true,{file}"),
+              util::join(desktop::command_template("/bin/true %k %f"), ","));
     std::map<std::string, std::string> o_visible;
     EXPECT_TRUE(desktop::entry_is_visible(o_visible));
     o_visible["NoDisplay"] = "true";

@@ -2,9 +2,11 @@
 
 ## Open
 
-* [ ] pass the desktop entry path for `%k` in an `Exec` line.
-
 ## Recently Completed
+
+* [x] pass the desktop entry path for `%k` in an `Exec` line (2026-12-23):
+    * [x] expand the path after splitting arguments so spaces stay inside one argument;
+    * [x] test standalone and embedded `%k`, literal `%%k`, and a template without a source path.
 
 * [x] keep desktop entries without an `Exec` command unavailable (2026-12-23):
     * [x] require a launch command even when `TryExec` succeeds;

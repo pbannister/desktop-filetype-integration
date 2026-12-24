@@ -43,7 +43,8 @@ std::vector<std::string> command_template(const std::string &s_exec_line);
 std::vector<std::string> command_for_file(const std::string &s_exec_line,
                                           const std::string &s_path,
                                           const std::string &s_icon = "",
-                                          const std::string &s_name = "");
+                                          const std::string &s_name = "",
+                                          const std::string &s_source_path = "");
 std::set<std::string> current_desktop_names();
 std::map<std::string, std::string> appstream_homepages();
 std::string application_homepage(const installed_application_o &o_application);
