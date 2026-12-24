@@ -2,6 +2,36 @@
 
 ## Open
 
+* [ ] uninstall the handler completely after its manifest is lost or damaged:
+    * [ ] say that the manifest is damaged, and that installing again repairs it, instead of `nothing to uninstall`;
+    * [ ] never record the handler as the previous default, and never back up its own files as the user's;
+    * [ ] on uninstall, clear every default in the user's `mimeapps.list` that still names the handler;
+    * [ ] test a damaged manifest through status, uninstall, install, and uninstall in the handler install test.
+
+* [ ] restore the user's `mimeapps.list` entries exactly on uninstall:
+    * [ ] record the whole entry that each default replaced, so a list of applications keeps every name and a system default is not copied into the user's file;
+    * [ ] test a list entry and a system-only default in the handler install test.
+
+* [ ] write a handler entry that GNOME can load from any program path:
+    * [ ] escape the quoted `Exec` value as a desktop entry string, so a path with `$`, a backquote, a double quote, or a backslash is valid;
+    * [ ] test the value, and its round trip through the desktop entry parser, in the desktop integration unit test.
+
+* [ ] let an association in one `mimeapps.list` override the files after it:
+    * [ ] keep an application the user added when a later file removes it, and hide one the user removed when a later file adds it;
+    * [ ] test both orders in the desktop application unit test.
+
+* [ ] mark the default application in the `apps` and `identify` tables:
+    * [ ] print `default` in the Status column for the application that opens the file by default;
+    * [ ] test the row in the command-line test.
+
+* [ ] report `permission denied` from `apps` and `open`:
+    * [ ] name the real cause when the directory of a file cannot be searched, instead of `no such file`;
+    * [ ] test both commands in the command-line test.
+
+* [ ] pass the application name for `%c` in an `Exec` line:
+    * [ ] expand `%c` to the name as one argument, so the option before it does not take the file name instead;
+    * [ ] test a name with a space in the desktop application unit test.
+
 ## Recently Completed
 
 * [x] show the default application that GIO chooses (2026-12-23):
