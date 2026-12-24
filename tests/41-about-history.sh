@@ -38,6 +38,22 @@ status=$?
 set -e
 [ "$status" -eq 2 ] || { echo "41-about-history: negative limit exited $status" >&2; exit 1; }
 
+cp "$FILE_HISTORY" "$DIRECTORY_TEST/original.json"
+expect_history_preserved() {
+    set +e
+    "$FILETYPE" about-history "$@" > "$DIRECTORY_TEST/output.txt" 2> "$DIRECTORY_TEST/error.txt"
+    status=$?
+    set -e
+    cmp "$DIRECTORY_TEST/original.json" "$FILE_HISTORY" \
+        || fail_test 41-about-history "about-history $* changed the history"
+    [ "$status" -eq 2 ] || fail_test 41-about-history "about-history $* exited $status, expected 2"
+    [ ! -s "$DIRECTORY_TEST/output.txt" ] || fail_test 41-about-history "about-history $* wrote to stdout"
+}
+expect_history_preserved --clear --limit 1
+expect_history_preserved --limit=0 --clear --json
+grep -q -- '--clear removes all entries' "$DIRECTORY_TEST/error.txt" \
+    || fail_test 41-about-history 'the error did not explain the scope of --clear'
+
 "$FILETYPE" about-history --clear --json > "$DIRECTORY_TEST/clear.json"
 jq -e '.cleared == true and .history == []' "$DIRECTORY_TEST/clear.json" >/dev/null \
     || { echo '41-about-history: clear document is wrong' >&2; exit 1; }

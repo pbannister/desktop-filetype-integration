@@ -1267,6 +1267,11 @@ int command_about_history(const std::vector<std::string> &o_arguments) {
         std::cerr << "filetype about-history: --limit must be non-negative\n";
         return EXIT_USAGE;
     }
+    if (b_clear && b_limit_present) {
+        std::cerr << "filetype about-history: --clear removes all entries. "
+                     "Use --limit without --clear to list entries. History unchanged.\n";
+        return EXIT_USAGE;
+    }
     if (b_clear) {
         json::value_c o_history = json::value_c::make_object();
         o_history.set_member("version", json::value_c::make_int(1));

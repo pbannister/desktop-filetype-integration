@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] reject unexpected positional arguments to `about-history` and `types`.
+
 ## Recently Completed
+
+* [x] reject `about-history --clear` with `--limit` (2026-12-23):
+    * [x] explain that clearing removes every entry and that the rejected command left history unchanged;
+    * [x] check the history file byte for byte with both option orders and an explicit limit of zero.
 
 * [x] decode escaped percent signs during desktop application discovery (2026-12-23):
     * [x] use the launcher's field expansion when reading the executable name;
