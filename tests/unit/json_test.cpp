@@ -55,6 +55,11 @@ int main() {
     value_c o_precise_round;
     EXPECT_TRUE(value_c::parse(o_precise.to_text(), o_precise_round, s_error));
     EXPECT_EQ(0.123456789012345, o_precise_round.as_number());
+    for (double d_tiny : {std::numeric_limits<double>::denorm_min(), -1e-310}) {
+        value_c o_tiny;
+        EXPECT_TRUE(value_c::parse(value_c::make_number(d_tiny).to_text(), o_tiny, s_error));
+        EXPECT_EQ(d_tiny, o_tiny.as_number());
+    }
     const value_c o_bad_utf8 = value_c::make_string(std::string("a\xff") + "b");
     value_c o_bad_utf8_round;
     EXPECT_TRUE(value_c::parse(o_bad_utf8.to_text(), o_bad_utf8_round, s_error));

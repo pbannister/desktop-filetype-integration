@@ -1,9 +1,8 @@
 #include "util/json.h"
 
-#include <cerrno>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <iomanip>
 #include <limits>
 #include <sstream>
@@ -310,11 +309,10 @@ private:
             }
         }
 
-        const std::string s_number = s_text_.substr(u_start, u_at_ - u_start);
-        char *p_end = nullptr;
-        errno = 0;
-        const double d_value = std::strtod(s_number.c_str(), &p_end);
-        if (nullptr == p_end || '\0' != *p_end || !std::isfinite(d_value) || ERANGE == errno) {
+        const char *p_end = s_text_.data() + u_at_;
+        double d_value = 0;
+        const auto o_result = std::from_chars(s_text_.data() + u_start, p_end, d_value);
+        if (std::errc{} != o_result.ec || p_end != o_result.ptr || !std::isfinite(d_value)) {
             return fail("number out of range");
         }
         o_value = value_c::make_number(d_value);

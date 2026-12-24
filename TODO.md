@@ -2,7 +2,13 @@
 
 ## Open
 
+* [ ] write JSON numbers with a decimal point and no digit grouping in every locale.
+
 ## Recently Completed
+
+* [x] read representable subnormal JSON numbers (2026-12-23):
+    * [x] use `std::from_chars` to accept tiny values and reject numbers that underflow to zero;
+    * [x] test that positive and negative subnormal values survive a JSON round trip.
 
 * [x] pass the application name for `%c` in an `Exec` line (2026-12-23):
     * [x] expand `%c` to the name as one argument, so the option before it does not take the file name instead;
