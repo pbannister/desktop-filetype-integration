@@ -24,6 +24,7 @@ struct capability_o {
     std::string s_support;
     std::string s_evidence;
     std::string s_detail;
+    std::string s_label;
 
     const std::string &label() const;
     json::value_c to_json() const;
@@ -83,11 +84,14 @@ std::vector<std::string> role_consistency_errors(const catalog_application_o &o_
 bool is_http_url(const std::string &s_url);
 bool validate_flatpak_id(const std::string &s_identifier);
 
+class capability_actions_c;
+
 class application_catalog_c {
 public:
     static application_catalog_c load(const std::string &s_path = "");
-    static application_catalog_c from_document(const json::value_c &o_raw,
-                                               const std::string &s_path = "");
+    static application_catalog_c from_document(
+        const json::value_c &o_raw, const std::string &s_path = "",
+        const capability_actions_c *p_actions = nullptr);
 
     const std::shared_ptr<catalog_application_o> get(const std::string &s_identifier) const;
     std::vector<std::shared_ptr<catalog_application_o>> search(const std::string &s_query) const;

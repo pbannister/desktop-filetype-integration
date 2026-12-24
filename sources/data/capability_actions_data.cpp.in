@@ -1,0 +1,9 @@
+#include <string>
+
+namespace filetype::catalog {
+
+std::string embedded_capability_actions_json() {
+    return R"CAP_ACTIONS(@CAPABILITY_ACTIONS_JSON@)CAP_ACTIONS";
+}
+
+}  // namespace filetype::catalog

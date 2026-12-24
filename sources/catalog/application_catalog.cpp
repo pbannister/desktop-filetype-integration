@@ -1,5 +1,6 @@
 #include "catalog/application_catalog.h"
 
+#include "catalog/capability_actions.h"
 #include "catalog/capability_evidence.h"
 
 #include "util/paths.h"
@@ -55,23 +56,6 @@ bool is_http_url(const std::string &s_url) {
 }
 
 namespace {
-
-const std::map<std::string, std::string> ACTION_LABELS = {
-    {"read", "Read the document"},
-    {"annotate", "Add notes or highlights"},
-    {"edit-graphics", "Edit graphics"},
-    {"reorder-pages", "Rearrange pages"},
-    {"rotate-pages", "Rotate pages"},
-    {"split-pages", "Save selected pages"},
-    {"merge-documents", "Combine documents"},
-    {"extract-text", "Extract text"},
-    {"extract-images", "Extract embedded images"},
-    {"render-pages", "Save whole pages as images"},
-    {"recognize-text", "Make scanned pages searchable"},
-    {"inspect-properties", "Examine document properties"},
-    {"inspect-structure", "Check document structure"},
-    {"repair", "Repair a damaged document"},
-    {"present", "Present slides"}};
 
 const std::map<std::string, int> MATURITY_WEIGHT = {
     {"mature", 18}, {"stable", 14}, {"beta", 6}, {"experimental", 2}, {"legacy", 4},
@@ -138,7 +122,8 @@ std::string require_string(const json::value_c &o_raw, const std::string &s_key,
 }
 
 std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_raw,
-                                                         int i_index) {
+                                                         int i_index,
+                                                         const capability_actions_c &o_actions) {
     const std::string s_label = "applications[" + std::to_string(i_index) + "]";
     if (!o_raw.is_object()) {
         throw catalog_error_c(s_label + " must be an object");
@@ -344,14 +329,16 @@ std::shared_ptr<catalog_application_o> parse_application(const json::value_c &o_
                                require_string(o_item, "action", s_entry),
                                require_string(o_item, "support", s_entry),
                                require_string(o_item, "evidence", s_entry),
-                               require_string(o_item, "detail", s_entry)};
+                               require_string(o_item, "detail", s_entry), ""};
             if (!mime::is_valid_mime(o_cap.s_mime) || std::string::npos != o_cap.s_mime.find('*') ||
                 o_types.end() == std::find(o_types.begin(), o_types.end(), o_cap.s_mime)) {
                 throw catalog_error_c(s_entry + ": list the exact MIME type in handles.mime");
             }
-            if (0 == ACTION_LABELS.count(o_cap.s_action)) {
+            const capability_action_o *p_action = o_actions.get(o_cap.s_action);
+            if (nullptr == p_action) {
                 throw catalog_error_c(s_entry + ": unknown action " + o_cap.s_action);
             }
+            o_cap.s_label = p_action->s_label;
             if ("native" != o_cap.s_support && "import" != o_cap.s_support) {
                 throw catalog_error_c(s_entry + ": support must be native or import");
             }
@@ -869,7 +856,7 @@ std::string catalog_application_o::usefulness_for(const std::string &s_category)
     return o_found == o_usefulness_by_category.end() ? s_usefulness : o_found->second;
 }
 const std::string &capability_o::label() const {
-    return ACTION_LABELS.at(s_action);
+    return s_label;
 }
 
 json::value_c capability_o::to_json() const {
@@ -1051,11 +1038,13 @@ application_catalog_c application_catalog_c::load(const std::string &s_path) {
     if (!json::value_c::parse(s_text, o_raw, s_error)) {
         throw catalog_error_c("catalog " + s_display_path + " is not valid JSON: " + s_error);
     }
-    return from_document(o_raw, s_display_path);
+    const capability_actions_c o_actions = capability_actions_c::load();
+    return from_document(o_raw, s_display_path, &o_actions);
 }
 
-application_catalog_c application_catalog_c::from_document(const json::value_c &o_raw,
-                                                           const std::string &s_path) {
+application_catalog_c application_catalog_c::from_document(
+    const json::value_c &o_raw, const std::string &s_path,
+    const capability_actions_c *p_actions) {
     if (!o_raw.is_object()) {
         throw catalog_error_c("the catalog root must be an object");
     }
@@ -1071,11 +1060,13 @@ application_catalog_c application_catalog_c::from_document(const json::value_c &
     application_catalog_c o_catalog;
     o_catalog.s_path = s_path;
     o_catalog.i_schema = CATALOG_SCHEMA;
+    const capability_actions_c &o_actions =
+        (nullptr == p_actions) ? embedded_capability_actions() : *p_actions;
     std::set<std::string> o_seen;
     int i_index = 0;
     for (const json::value_c &o_entry : p_entries->items()) {
         std::shared_ptr<catalog_application_o> p_application =
-            parse_application(o_entry, i_index);
+            parse_application(o_entry, i_index, o_actions);
         ++i_index;
         if (o_seen.count(p_application->s_id) > 0) {
             throw catalog_error_c("duplicate application id: " + p_application->s_id);

@@ -81,10 +81,25 @@ An intent describes a broad goal such as **Extract**.
 An action identifies a specific result such as `extract-images`.
 A capability connects that action to one application and format.
 
-Centralize stable identifiers, display labels, intent mappings, input conditions and expected outputs.
-Preserve all existing PDF identifiers and reject unknown references.
-Keep support mode (`native` or `import`) separate from evidence strength.
-Record dependencies, interface, possible conversion losses and whether the operation produces a separate output.
+The action vocabulary lives in `sources/data/capability-actions.json`.
+The root object lists the seven intents and the 15 PDF action identifiers.
+Each action record has these fields:
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable action identifier used by capability claims and evidence records |
+| `label` | Display label shown in the chooser and command line |
+| `intents` | Broad intents served by the action |
+| `input_conditions` | Conditions the input must satisfy |
+| `outputs` | Expected result of the action |
+| `dependencies` | Components the operation needs |
+| `conversion_losses` | Information that the operation can lose |
+| `produces_separate_output` | Whether the operation writes a separate output |
+
+The validator rejects duplicate action or intent IDs, unknown intent references, unknown capability action references, and missing action fields.
+A capability claim references an action by ID and inherits its display label.
+Actions are independent of format, so another compatible format can reuse an action such as `extract-text`.
+Support mode remains on the capability claim and separate from evidence strength.
 
 **Acceptance:** Can the vocabulary distinguish extracting an embedded image from rendering an entire page and reuse an action across compatible formats?
 
@@ -193,7 +208,7 @@ The following commands are design candidates pending implementation:
 | `filetype apps --compare okular,xournalpp report.pdf` | Compare selected tools. |
 
 Keep application identities and capability claims in `sources/data/application-catalog.json`.
-The capability evidence companion file is `sources/data/capability-evidence.json`, and the proposed action companion file is `sources/data/capability-actions.json`.
+The capability companion files are `sources/data/capability-actions.json` and `sources/data/capability-evidence.json`.
 Place evidence validation and assessment in `sources/catalog/`, local adapters in `sources/discovery/` and PDF inspection in `sources/inspect/`.
 The CLI and GTK chooser consume the shared result.
 

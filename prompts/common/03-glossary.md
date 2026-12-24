@@ -271,3 +271,9 @@ authoritative file; the glossary never states a rule.
 
 - A record that links a source or verification result to one claim key.
 - It carries a stable ID, classification, evidence fields, and review state.
+
+## Capability action
+
+- A specific result such as `extract-images`, with a stable identifier, display label, intents, input conditions, and expected outputs.
+- Capability claims reference an action by identifier.
+- Described in `documents/17-capability-discovery.md` section B.

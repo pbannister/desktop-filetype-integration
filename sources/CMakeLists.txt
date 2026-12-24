@@ -30,6 +30,9 @@ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/data/catalog_data.cpp.in"
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/capability-evidence.json" CAPABILITY_EVIDENCE_JSON)
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/data/capability_evidence_data.cpp.in"
                "${CMAKE_CURRENT_BINARY_DIR}/capability_evidence_data.cpp" @ONLY)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/capability-actions.json" CAPABILITY_ACTIONS_JSON)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/data/capability_actions_data.cpp.in"
+               "${CMAKE_CURRENT_BINARY_DIR}/capability_actions_data.cpp" @ONLY)
 
 add_library(version_info STATIC version/version.cpp)
 target_include_directories(version_info PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -69,8 +72,10 @@ target_link_libraries(about_links PUBLIC file_util)
 
 add_library(application_catalog STATIC
     catalog/application_catalog.cpp
+    catalog/capability_actions.cpp
     catalog/capability_evidence.cpp
     "${CMAKE_CURRENT_BINARY_DIR}/catalog_data.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/capability_actions_data.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/capability_evidence_data.cpp")
 target_include_directories(application_catalog PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(application_catalog PUBLIC about_links desktop_application
@@ -144,6 +149,9 @@ target_link_libraries(desktop-application-test PRIVATE desktop_application)
 
 add_executable(application-catalog-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/application_catalog_test.cpp")
 target_link_libraries(application-catalog-test PRIVATE application_catalog)
+
+add_executable(capability-actions-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/capability_actions_test.cpp")
+target_link_libraries(capability-actions-test PRIVATE application_catalog)
 
 add_executable(capability-evidence-test "${CMAKE_CURRENT_SOURCE_DIR}/../tests/unit/capability_evidence_test.cpp")
 target_link_libraries(capability-evidence-test PRIVATE application_catalog)

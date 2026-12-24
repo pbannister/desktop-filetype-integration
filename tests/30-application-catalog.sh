@@ -17,6 +17,7 @@ trap filetype_cleanup EXIT HUP INT TERM
 
 "$REPOSITORY_ROOT/dataflow.out/build/application-catalog-test" >/dev/null
 "$REPOSITORY_ROOT/dataflow.out/build/capability-evidence-test" >/dev/null
+"$REPOSITORY_ROOT/dataflow.out/build/capability-actions-test" >/dev/null
 
 "$FILETYPE" catalog validate | grep -q 'Catalog valid' \
     || { echo '30-application-catalog: catalog validate failed' >&2; exit 1; }
@@ -92,6 +93,17 @@ if FILETYPE_CAPABILITY_EVIDENCE_FILE="$DIRECTORY_TEST/evidence-orphan.json" \
 fi
 grep -q 'orphan' "$DIRECTORY_TEST/evidence.out" \
     || fail_test 30-application-catalog 'orphan evidence error did not name the claim'
+
+# Action definitions reject unknown intent references and can be overridden.
+jq '.actions[0].intents = ["teleport"]' \
+    "$REPOSITORY_ROOT/sources/data/capability-actions.json" \
+    > "$DIRECTORY_TEST/actions-bad.json"
+if FILETYPE_CAPABILITY_ACTIONS_FILE="$DIRECTORY_TEST/actions-bad.json" \
+    "$FILETYPE" catalog validate > "$DIRECTORY_TEST/actions.out" 2>&1; then
+    fail_test 30-application-catalog 'accepted an unknown action intent'
+fi
+grep -q 'unknown intent teleport' "$DIRECTORY_TEST/actions.out" \
+    || fail_test 30-application-catalog 'action intent error did not name the intent'
 
 echo '30-application-catalog: ok'
 exit 0

@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "updated": "2026-12-24",
+  "note": "Stable capability actions, intents, input conditions, and expected outputs referenced by application-catalog.json.",
+  "intents": [
+    {
+      "id": "view",
+      "label": "View"
+    },
+    {
+      "id": "edit",
+      "label": "Edit"
+    },
+    {
+      "id": "run",
+      "label": "Run"
+    },
+    {
+      "id": "convert",
+      "label": "Convert"
+    },
+    {
+      "id": "inspect",
+      "label": "Inspect"
+    },
+    {
+      "id": "extract",
+      "label": "Extract"
+    },
+    {
+      "id": "manage",
+      "label": "Manage"
+    }
+  ],
+  "actions": [
+    {
+      "id": "read",
+      "label": "Read the document",
+      "intents": [
+        "view"
+      ],
+      "input_conditions": [
+        "The application can render the document."
+      ],
+      "outputs": [
+        "The document displayed on screen."
+      ],
+      "dependencies": [
+        "A renderer for the document format."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": false
+    },
+    {
+      "id": "annotate",
+      "label": "Add notes or highlights",
+      "intents": [
+        "edit"
+      ],
+      "input_conditions": [
+        "The application can display the document pages."
+      ],
+      "outputs": [
+        "The document with added notes or highlights."
+      ],
+      "dependencies": [
+        "A renderer that can display pages and save marks."
+      ],
+      "conversion_losses": [
+        "Importing a document may change its fonts or layout."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "edit-graphics",
+      "label": "Edit graphics",
+      "intents": [
+        "edit"
+      ],
+      "input_conditions": [
+        "The application can import the document as editable objects."
+      ],
+      "outputs": [
+        "An edited copy of the document."
+      ],
+      "dependencies": [
+        "An importer for the document format."
+      ],
+      "conversion_losses": [
+        "Importing a document can change fonts, layout, or text."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "reorder-pages",
+      "label": "Rearrange pages",
+      "intents": [
+        "edit",
+        "manage"
+      ],
+      "input_conditions": [
+        "The document has at least one page."
+      ],
+      "outputs": [
+        "A document with pages in the new order."
+      ],
+      "dependencies": [
+        "A reader and writer for the document format."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": true
+    },
+    {
+      "id": "rotate-pages",
+      "label": "Rotate pages",
+      "intents": [
+        "edit",
+        "manage"
+      ],
+      "input_conditions": [
+        "The document has at least one page."
+      ],
+      "outputs": [
+        "A document with pages in the chosen orientation."
+      ],
+      "dependencies": [
+        "A reader and writer for the document format."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": true
+    },
+    {
+      "id": "split-pages",
+      "label": "Save selected pages",
+      "intents": [
+        "extract",
+        "manage"
+      ],
+      "input_conditions": [
+        "The document has at least one page to save."
+      ],
+      "outputs": [
+        "A new document containing the selected pages."
+      ],
+      "dependencies": [
+        "A reader and writer for the document format."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": true
+    },
+    {
+      "id": "merge-documents",
+      "label": "Combine documents",
+      "intents": [
+        "edit",
+        "manage"
+      ],
+      "input_conditions": [
+        "Two or more compatible documents are available."
+      ],
+      "outputs": [
+        "One document containing the combined pages."
+      ],
+      "dependencies": [
+        "A reader and writer for the document format."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": true
+    },
+    {
+      "id": "extract-text",
+      "label": "Extract text",
+      "intents": [
+        "extract"
+      ],
+      "input_conditions": [
+        "The document contains a selectable text layer."
+      ],
+      "outputs": [
+        "A text file containing the extracted text."
+      ],
+      "dependencies": [
+        "A text extraction engine."
+      ],
+      "conversion_losses": [
+        "Extracted text does not keep layout, images, or formatting."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "extract-images",
+      "label": "Extract embedded images",
+      "intents": [
+        "extract"
+      ],
+      "input_conditions": [
+        "The document contains embedded images."
+      ],
+      "outputs": [
+        "Image files extracted from the document."
+      ],
+      "dependencies": [
+        "An image extraction tool."
+      ],
+      "conversion_losses": [
+        "Extracted images do not include page layout or text."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "render-pages",
+      "label": "Save whole pages as images",
+      "intents": [
+        "convert",
+        "extract"
+      ],
+      "input_conditions": [
+        "The document has pages to draw as images."
+      ],
+      "outputs": [
+        "An image file for each rendered page."
+      ],
+      "dependencies": [
+        "A page renderer."
+      ],
+      "conversion_losses": [
+        "Rendered pages do not contain selectable text."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "recognize-text",
+      "label": "Make scanned pages searchable",
+      "intents": [
+        "convert"
+      ],
+      "input_conditions": [
+        "The document contains page images without a complete text layer."
+      ],
+      "outputs": [
+        "A document with an added searchable text layer."
+      ],
+      "dependencies": [
+        "An OCR engine and language data."
+      ],
+      "conversion_losses": [
+        "Recognition can add wrong words to the text layer."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "inspect-properties",
+      "label": "Examine document properties",
+      "intents": [
+        "inspect"
+      ],
+      "input_conditions": [
+        "The document properties or page boxes can be read."
+      ],
+      "outputs": [
+        "A report of document properties and page details."
+      ],
+      "dependencies": [
+        "A tool that reads document properties."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": false
+    },
+    {
+      "id": "inspect-structure",
+      "label": "Check document structure",
+      "intents": [
+        "inspect"
+      ],
+      "input_conditions": [
+        "The document object structure can be parsed."
+      ],
+      "outputs": [
+        "A report of the document structure."
+      ],
+      "dependencies": [
+        "A parser for the document structure."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": false
+    },
+    {
+      "id": "repair",
+      "label": "Repair a damaged document",
+      "intents": [
+        "manage"
+      ],
+      "input_conditions": [
+        "The damaged document still has readable structure."
+      ],
+      "outputs": [
+        "A repaired copy of the document, when recovery succeeds."
+      ],
+      "dependencies": [
+        "A parser and writer for the document format."
+      ],
+      "conversion_losses": [
+        "Missing or damaged content may be lost during repair."
+      ],
+      "produces_separate_output": true
+    },
+    {
+      "id": "present",
+      "label": "Present slides",
+      "intents": [
+        "view"
+      ],
+      "input_conditions": [
+        "The document has pages to show as slides."
+      ],
+      "outputs": [
+        "The document pages shown as a presentation."
+      ],
+      "dependencies": [
+        "A renderer and presentation display controls."
+      ],
+      "conversion_losses": [],
+      "produces_separate_output": false
+    }
+  ]
+}

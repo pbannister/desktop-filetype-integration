@@ -1,4 +1,5 @@
 #include "catalog/application_catalog.h"
+#include "catalog/capability_actions.h"
 #include "catalog/capability_evidence.h"
 #include "desktop/desktop_application.h"
 #include "enrich/catalog_enrich.h"
@@ -363,12 +364,18 @@ bool parse_intent_option(const std::vector<std::string> &o_arguments, const std:
     if (!b_present) {
         return true;
     }
-    static const std::set<std::string> INTENTS = {"view", "edit", "run", "convert", "inspect",
-                                                  "extract", "manage"};
-    if (INTENTS.count(s_intent) == 0) {
-        std::cerr << "filetype " << s_command << ": --intent must be one of view, edit, run, "
-                     "convert, inspect, extract, or manage. Pass --intent view, for "
-                     "example.\n";
+    const catalog::capability_actions_c o_actions = catalog::capability_actions_c::load();
+    if (!o_actions.has_intent(s_intent)) {
+        std::string s_choices;
+        const std::vector<std::string> o_intents = o_actions.intent_ids();
+        for (std::size_t u_index = 0; u_index < o_intents.size(); ++u_index) {
+            if (0 < u_index) {
+                s_choices += (u_index + 1 == o_intents.size()) ? ", or " : ", ";
+            }
+            s_choices += o_intents[u_index];
+        }
+        std::cerr << "filetype " << s_command << ": --intent must be one of " << s_choices
+                  << ". Pass --intent view, for example.\n";
         return false;
     }
     return true;
