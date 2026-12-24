@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] make `catalog-enrich` usage errors name the valid values and the fix:
-    * [ ] for `--workers`, `--limit`, `--older-than`, and `--source`, state the accepted values and an example fix in the message on standard error, keeping exit status 2;
-    * [ ] test in the catalog-enrich test that the `--older-than` error lists day, week, month, and any, and that the `--limit 0` error names `--limit 50` as a fix.
-
 * [ ] state the target and the fix in catalog read and write errors:
     * [ ] reword the read and write failures as `Could not read the catalog PATH.` and `Could not write the catalog PATH.`, each followed by the fix;
     * [ ] test in the catalog-enrich test that a missing catalog file produces the read message with `--catalog` named as the fix.
@@ -27,6 +23,10 @@
     * [ ] test in the command-line test that `filetype --help` names every command on its own line and exits 0.
 
 ## Recently Completed
+
+* [x] make `catalog-enrich` usage errors name the valid values and the fix (2026-12-23):
+    * [x] for `--workers`, `--limit`, `--older-than`, and `--source`, state the accepted values and an example fix in the message on standard error, keeping exit status 2;
+    * [x] test in the catalog-enrich test that the `--older-than` error lists day, week, month, and any, and that the `--limit 0` error names `--limit 50` as a fix.
 
 * [x] give `catalog-enrich` its own help text (2026-12-23):
     * [x] print the usage, every option with its default, and one example for `filetype catalog-enrich --help`, instead of the global usage line;

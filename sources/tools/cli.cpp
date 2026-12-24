@@ -1581,11 +1581,13 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     std::string s_source_name = "flathub";
     if (b_source_present) {
         if (s_source.empty()) {
-            std::cerr << "filetype catalog-enrich: --source requires flathub or debian\n";
+            std::cerr << "filetype catalog-enrich: --source needs a value. Pass --source flathub "
+                         "or --source debian.\n";
             return EXIT_USAGE;
         }
         if ("flathub" != s_source && "debian" != s_source) {
-            std::cerr << "filetype catalog-enrich: unknown --source " << s_source << "\n";
+            std::cerr << "filetype catalog-enrich: unknown --source " << s_source
+                      << ". Pass --source flathub or --source debian.\n";
             return EXIT_USAGE;
         }
         s_source_name = s_source;
@@ -1596,7 +1598,8 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         option_value(o_arguments, "--catalog", b_catalog_present, &b_catalog_inline);
     if (b_catalog_present &&
         (s_catalog.empty() || (!b_catalog_inline && util::starts_with(s_catalog, "-")))) {
-        std::cerr << "filetype catalog-enrich: --catalog requires a path\n";
+        std::cerr << "filetype catalog-enrich: --catalog needs a path. Pass --catalog PATH, "
+                     "such as --catalog sources/data/application-catalog.json.\n";
         return EXIT_USAGE;
     }
     constexpr long long i_workers_maximum = 256;
@@ -1607,32 +1610,38 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
     if (b_workers_given && "full" == s_workers) {
         i_workers = i_workers_maximum;
     } else if (!parse_int_option(o_arguments, "--workers", i_workers, b_workers_present)) {
-        std::cerr << "filetype catalog-enrich: invalid --workers\n";
+        std::cerr << "filetype catalog-enrich: --workers needs a number or full. Pass "
+                     "--workers 16, or --workers full.\n";
         return EXIT_USAGE;
     }
     if (1 > i_workers) {
-        std::cerr << "filetype catalog-enrich: --workers must be a positive integer\n";
+        std::cerr << "filetype catalog-enrich: --workers must be at least 1. Pass --workers 16, "
+                     "or --workers full.\n";
         return EXIT_USAGE;
     }
     if (i_workers > i_workers_maximum) {
-        std::cerr << "filetype catalog-enrich: --workers must be at most 256, or full\n";
+        std::cerr << "filetype catalog-enrich: --workers must be at most 256. Pass --workers 256, "
+                     "or --workers full.\n";
         return EXIT_USAGE;
     }
     long long i_limit = 50;
     bool b_limit_present = false;
     if (!parse_int_option(o_arguments, "--limit", i_limit, b_limit_present)) {
-        std::cerr << "filetype catalog-enrich: invalid --limit\n";
+        std::cerr << "filetype catalog-enrich: --limit needs a number. Pass --limit 50, or "
+                     "--no-limit to check every entry.\n";
         return EXIT_USAGE;
     }
     const bool b_no_limit = parse_flag(o_arguments, "--no-limit");
     if (b_limit_present && b_no_limit) {
-        std::cerr << "filetype catalog-enrich: --limit and --no-limit cannot be combined\n";
+        std::cerr << "filetype catalog-enrich: --limit and --no-limit cannot be combined. Pass "
+                     "one of them.\n";
         return EXIT_USAGE;
     }
     if (b_no_limit) {
         i_limit = 0;
     } else if (1 > i_limit) {
-        std::cerr << "filetype catalog-enrich: --limit must be a positive integer\n";
+        std::cerr << "filetype catalog-enrich: --limit must be at least 1. Pass --limit 50, or "
+                     "--no-limit to check every entry.\n";
         return EXIT_USAGE;
     }
     bool b_older_present = false;
@@ -1648,7 +1657,8 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         } else if ("any" == s_older) {
             i_older_than_seconds = 0;
         } else {
-            std::cerr << "filetype catalog-enrich: --older-than requires day, week, month, or any\n";
+            std::cerr << "filetype catalog-enrich: --older-than must be day, week, month, or any. "
+                         "Pass --older-than day, for example.\n";
             return EXIT_USAGE;
         }
     }
@@ -1675,7 +1685,8 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         s_catalog = util::expand_user(s_catalog);
     }
     if (s_catalog.empty()) {
-        std::cerr << "filetype catalog-enrich: no catalog file; pass --catalog PATH\n";
+        std::cerr << "filetype catalog-enrich: no catalog file was found. Pass --catalog PATH "
+                     "to a catalog file.\n";
         return EXIT_FAILURE;
     }
     bool b_state_present = false;
@@ -1684,7 +1695,8 @@ int command_catalog_enrich(const std::vector<std::string> &o_arguments) {
         option_value(o_arguments, "--state", b_state_present, &b_state_inline);
     if (b_state_present &&
         (s_state.empty() || (!b_state_inline && util::starts_with(s_state, "-")))) {
-        std::cerr << "filetype catalog-enrich: --state requires a path\n";
+        std::cerr << "filetype catalog-enrich: --state needs a path. Pass --state PATH, such as "
+                     "--state ~/catalog-checks.json.\n";
         return EXIT_USAGE;
     }
     if (!b_state_present) {

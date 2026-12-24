@@ -214,10 +214,14 @@ age_candidates() {
 [ "$(age_candidates)" -eq 3 ] || fail 'the default --older-than is not a week'
 set +e
 "$FILETYPE" catalog-enrich --catalog "$FILE_AGE_CATALOG" --older-than fortnight --dry-run \
-    >/dev/null 2>&1
+    >/dev/null 2> "$DIRECTORY_TEST/older-error.txt"
 status_older_than=$?
 set -e
 [ "$status_older_than" -eq 2 ] || fail "an unknown --older-than exited $status_older_than, expected 2"
+grep -q 'day, week, month, or any' "$DIRECTORY_TEST/older-error.txt" \
+    || fail 'the --older-than error does not list the accepted values'
+grep -q -- '--older-than day' "$DIRECTORY_TEST/older-error.txt" \
+    || fail 'the --older-than error does not give an example fix'
 
 FILE_LIMIT_CATALOG="$DIRECTORY_TEST/limit-catalog.json"
 write_batch_catalog "$FILE_LIMIT_CATALOG" 60
@@ -238,13 +242,16 @@ PATH="$DIRECTORY_FAKEBIN_EMPTY:$PATH" "$FILETYPE" catalog-enrich --catalog "$FIL
 jq -e '.candidates == 60' "$DIRECTORY_TEST/limit-none.json" >/dev/null \
     || fail '--no-limit did not select every entry'
 set +e
-"$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" --limit 0 --dry-run >/dev/null 2>&1
+"$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" --limit 0 --dry-run >/dev/null \
+    2> "$DIRECTORY_TEST/limit-error.txt"
 status_limit_zero=$?
 "$FILETYPE" catalog-enrich --catalog "$FILE_LIMIT_CATALOG" --limit 2 --no-limit --dry-run \
     >/dev/null 2>&1
 status_limit_both=$?
 set -e
 [ "$status_limit_zero" -eq 2 ] || fail "--limit 0 exited $status_limit_zero, expected 2"
+grep -q -- '--limit 50' "$DIRECTORY_TEST/limit-error.txt" \
+    || fail 'the --limit 0 error does not give the fix --limit 50'
 [ "$status_limit_both" -eq 2 ] || fail "--limit with --no-limit exited $status_limit_both, expected 2"
 
 write_batch_catalog "$FILE_BATCH_CATALOG"
