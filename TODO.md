@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] restore the user's `mimeapps.list` entries exactly on uninstall:
-    * [ ] record the whole entry that each default replaced, so a list of applications keeps every name and a system default is not copied into the user's file;
-    * [ ] test a list entry and a system-only default in the handler install test.
-
 * [ ] write a handler entry that GNOME can load from any program path:
     * [ ] escape the quoted `Exec` value as a desktop entry string, so a path with `$`, a backquote, a double quote, or a backslash is valid;
     * [ ] test the value, and its round trip through the desktop entry parser, in the desktop integration unit test.
@@ -27,6 +23,10 @@
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] restore the user's `mimeapps.list` entries exactly on uninstall (2026-12-23):
+    * [x] record the whole entry that each default replaced, so a list of applications keeps every name and a system default is not copied into the user's file;
+    * [x] test a list entry and a system-only default in the handler install test.
 
 * [x] uninstall the handler completely after its manifest is lost or damaged (2026-12-23):
     * [x] say that the manifest is damaged, and that installing again repairs it, instead of `nothing to uninstall`;

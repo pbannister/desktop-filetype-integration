@@ -255,5 +255,25 @@ for damage in damaged missing; do
     [ ! -e "$FILE_DESKTOP" ] || fail "the handler entry remains after the $damage repair"
 done
 
+# 12. Uninstall restores the user's entries exactly, and copies in no system default.
+filetype_cleanup
+filetype_sandbox
+cat > "$FILE_MIMEAPPS" <<'EOF'
+[Default Applications]
+image/png=gone-one.desktop;gone-two.desktop;
+EOF
+cp "$FILE_MIMEAPPS" "$DIRECTORY_TEST/before.list"
+cat > "$XDG_CONFIG_DIRS/mimeapps.list" <<'EOF'
+[Default Applications]
+application/pdf=gone-system.desktop;
+EOF
+"$FILETYPE" handler install --no-nautilus >/dev/null || fail 'install before the restore test failed'
+grep -q '^application/pdf=filetype-handler.desktop;$' "$FILE_MIMEAPPS" \
+    || fail 'the broken system default was not replaced'
+"$FILETYPE" handler install --no-nautilus >/dev/null || fail 'the refresh before the restore test failed'
+"$FILETYPE" handler uninstall >/dev/null || fail 'uninstall in the restore test failed'
+cmp -s "$DIRECTORY_TEST/before.list" "$FILE_MIMEAPPS" \
+    || fail "uninstall did not restore the user's file: $(cat "$FILE_MIMEAPPS")"
+
 echo '70-handler-install: ok'
 exit 0

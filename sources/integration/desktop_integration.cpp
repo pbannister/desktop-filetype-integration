@@ -500,7 +500,7 @@ const std::string &mimeapps_editor_c::path() const {
     return s_path_;
 }
 
-std::string mimeapps_editor_c::get(const std::string &s_mime) const {
+std::string mimeapps_editor_c::entry(const std::string &s_mime) const {
     const std::string s_key = mime::normalize_mime(s_mime);
     auto o_found = o_default_index_.find(s_key);
     if (o_found == o_default_index_.end()) {
@@ -511,13 +511,19 @@ std::string mimeapps_editor_c::get(const std::string &s_mime) const {
     if (std::string::npos == u_equals) {
         return "";
     }
+    std::vector<std::string> o_applications;
     for (const std::string &s_item : util::split(s_line.substr(u_equals + 1), ';')) {
         const std::string s_clean = util::trim(s_item);
         if (!s_clean.empty()) {
-            return s_clean;
+            o_applications.push_back(s_clean);
         }
     }
-    return "";
+    return util::join(o_applications, ";");
+}
+
+std::string mimeapps_editor_c::get(const std::string &s_mime) const {
+    const std::string s_entry = entry(s_mime);
+    return s_entry.substr(0, s_entry.find(';'));
 }
 
 std::vector<std::string> mimeapps_editor_c::types_with_default(
@@ -661,6 +667,7 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     const bool b_already_installed = b_manifest_present && util::path_is_file(s_desktop_path);
     const std::string s_manifest_problem = b_manifest_present ? "" : manifest_problem();
     std::map<std::string, std::string> o_previous_defaults;
+    std::map<std::string, std::string> o_previous_entries;
     std::set<std::string> o_previous_default_types;
     std::map<std::string, std::string> o_backups;
     std::string s_mimeapps_backup;
@@ -683,6 +690,19 @@ install_result_o install_handler(const mime::type_index_c &o_index,
                 if (o_item.is_string()) {
                     o_previous_default_types.insert(o_item.as_string());
                 }
+            }
+        }
+        const json::value_c *p_entries = o_manifest.member("previous_entries");
+        if (nullptr != p_entries && p_entries->is_object()) {
+            for (const auto &o_pair : p_entries->members()) {
+                if (o_pair.second.is_string()) {
+                    o_previous_entries[o_pair.first] = o_pair.second.as_string();
+                }
+            }
+        } else {
+            // A manifest from an earlier version records only the default.
+            for (const std::string &s_mime : o_previous_default_types) {
+                o_previous_entries[s_mime] = o_previous_defaults[s_mime];
             }
         }
         const json::value_c *p_backups = o_manifest.member("backups");
@@ -772,6 +792,9 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     }
     mimeapps_editor_c o_editor;
     for (const auto &o_pair : o_defaults_to_set) {
+        if (paths::HANDLER_DESKTOP_ID != o_editor.get(o_pair.first)) {
+            o_previous_entries[o_pair.first] = o_editor.entry(o_pair.first);
+        }
         if (o_editor.set(o_pair.first, o_pair.second)) {
             ++i_defaults_changed;
         }
@@ -824,6 +847,11 @@ install_result_o install_handler(const mime::type_index_c &o_index,
         o_previous_value.set_member(o_pair.first, json::value_c::make_string(o_pair.second));
     }
     o_document.set_member("previous_defaults", o_previous_value);
+    json::value_c o_entries_value = json::value_c::make_object();
+    for (const auto &o_pair : o_previous_entries) {
+        o_entries_value.set_member(o_pair.first, json::value_c::make_string(o_pair.second));
+    }
+    o_document.set_member("previous_entries", o_entries_value);
     for (const auto &o_pair : o_defaults_to_set) {
         o_previous_default_types.insert(o_pair.first);
     }
@@ -910,6 +938,16 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
             }
         }
     }
+    std::map<std::string, std::string> o_previous_entries = o_previous_defaults;
+    const json::value_c *p_entries = o_manifest.member("previous_entries");
+    if (nullptr != p_entries && p_entries->is_object()) {
+        o_previous_entries.clear();
+        for (const auto &o_pair : p_entries->members()) {
+            if (o_pair.second.is_string()) {
+                o_previous_entries[o_pair.first] = o_pair.second.as_string();
+            }
+        }
+    }
     std::vector<std::string> o_changed_types;
     const json::value_c *p_changed = o_manifest.member("default_types");
     if (nullptr != p_changed && p_changed->is_array() && !p_changed->items().empty()) {
@@ -934,8 +972,8 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
     }
     for (const std::string &s_mime : o_changed_types) {
         const std::string s_previous = [&]() {
-            auto o_found = o_previous_defaults.find(s_mime);
-            return (o_found == o_previous_defaults.end() ||
+            auto o_found = o_previous_entries.find(s_mime);
+            return (o_found == o_previous_entries.end() ||
                     paths::HANDLER_DESKTOP_ID == o_found->second)
                        ? std::string()
                        : o_found->second;
