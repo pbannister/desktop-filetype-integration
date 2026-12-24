@@ -327,6 +327,28 @@ int main() {
               o_list_apps.default_id_for("application/pdf"));
     EXPECT_TRUE(nullptr == o_list_apps.default_for("application/pdf"));
 
+    // An association in one file overrides the files after it.
+    const std::string s_first_list = s_base + "/first-mimeapps.list";
+    const std::string s_second_list = s_base + "/second-mimeapps.list";
+    util::write_text_atomic(s_first_list,
+                            "[Added Associations]\napplication/pdf=test-editor.desktop;\n"
+                            "[Removed Associations]\nimage/png=test-debugger.desktop;\n");
+    util::write_text_atomic(s_second_list,
+                            "[Added Associations]\nimage/png=test-debugger.desktop;\n"
+                            "[Removed Associations]\napplication/pdf=test-editor.desktop;\n");
+    const desktop::application_index_c o_order_apps(
+        o_index, o_entries, desktop::read_mime_defaults({s_first_list, s_second_list}), false);
+    auto lists_application = [&o_order_apps](const std::string &s_mime,
+                                             const std::string &s_desktop_id) {
+        const auto o_applications = o_order_apps.for_mime(s_mime);
+        return std::any_of(o_applications.begin(), o_applications.end(),
+                           [&s_desktop_id](const desktop::installed_application_o &o_item) {
+                               return s_desktop_id == o_item.s_desktop_id;
+                           });
+    };
+    EXPECT_TRUE(lists_application("application/pdf", "test-editor.desktop"));
+    EXPECT_FALSE(lists_application("image/png", "test-debugger.desktop"));
+
     // GIO supplies the default when the files name none.
     const std::string s_gio_bin = s_base + "/gio-bin";
     util::write_text_atomic(

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] let an association in one `mimeapps.list` override the files after it:
-    * [ ] keep an application the user added when a later file removes it, and hide one the user removed when a later file adds it;
-    * [ ] test both orders in the desktop application unit test.
-
 * [ ] mark the default application in the `apps` and `identify` tables:
     * [ ] print `default` in the Status column for the application that opens the file by default;
     * [ ] test the row in the command-line test.
@@ -19,6 +15,10 @@
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] let an association in one `mimeapps.list` override the files after it (2026-12-23):
+    * [x] keep an application the user added when a later file removes it, and hide one the user removed when a later file adds it;
+    * [x] test both orders in the desktop application unit test.
 
 * [x] write a handler entry that GNOME can load from any program path (2026-12-23):
     * [x] escape the quoted `Exec` value as a desktop entry string, so a path with `$`, a backquote, a double quote, or a backslash is valid;

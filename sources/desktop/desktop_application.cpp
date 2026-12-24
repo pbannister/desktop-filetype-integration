@@ -274,6 +274,33 @@ bool has_xml_attribute(const std::string &s_tag, const std::string &s_name,
     return o_found != o_attributes.end() && o_found->second == s_value;
 }
 
+using associations_t = std::map<std::string, std::vector<std::string>>;
+
+bool has_association(const associations_t &o_associations, const std::string &s_mime,
+                     const std::string &s_application) {
+    const auto o_found = o_associations.find(s_mime);
+    return o_found != o_associations.end() &&
+           std::find(o_found->second.begin(), o_found->second.end(), s_application) !=
+               o_found->second.end();
+}
+
+void merge_associations(const std::map<std::string, associations_t> &o_sections,
+                        const std::string &s_section, const associations_t &o_decided,
+                        associations_t &o_target) {
+    const auto o_section = o_sections.find(s_section);
+    if (o_section == o_sections.end()) {
+        return;
+    }
+    for (const auto &o_pair : o_section->second) {
+        for (const std::string &s_application : o_pair.second) {
+            if (!has_association(o_decided, o_pair.first, s_application) &&
+                !has_association(o_target, o_pair.first, s_application)) {
+                o_target[o_pair.first].push_back(s_application);
+            }
+        }
+    }
+}
+
 bool is_identifier(const std::string &s_value) {
     if (s_value.empty() || std::isdigit(static_cast<unsigned char>(s_value[0]))) {
         return false;
@@ -914,30 +941,12 @@ mime_defaults_o read_mime_defaults(const std::vector<std::string> &o_files) {
                 o_listed.insert(o_listed.end(), o_pair.second.begin(), o_pair.second.end());
             }
         }
-        auto o_added = o_sections.find("Added Associations");
-        if (o_added != o_sections.end()) {
-            for (const auto &o_pair : o_added->second) {
-                std::vector<std::string> &o_existing = o_result.o_added[o_pair.first];
-                for (const std::string &s_application : o_pair.second) {
-                    if (std::find(o_existing.begin(), o_existing.end(), s_application) ==
-                        o_existing.end()) {
-                        o_existing.push_back(s_application);
-                    }
-                }
-            }
-        }
-        auto o_removed = o_sections.find("Removed Associations");
-        if (o_removed != o_sections.end()) {
-            for (const auto &o_pair : o_removed->second) {
-                std::vector<std::string> &o_existing = o_result.o_removed[o_pair.first];
-                for (const std::string &s_application : o_pair.second) {
-                    if (std::find(o_existing.begin(), o_existing.end(), s_application) ==
-                        o_existing.end()) {
-                        o_existing.push_back(s_application);
-                    }
-                }
-            }
-        }
+        // The first file to add or remove an application decides.
+        const auto o_added_before = o_result.o_added;
+        const auto o_removed_before = o_result.o_removed;
+        merge_associations(o_sections, "Added Associations", o_removed_before, o_result.o_added);
+        merge_associations(o_sections, "Removed Associations", o_added_before,
+                           o_result.o_removed);
     }
     return o_result;
 }
