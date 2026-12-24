@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] identify a file that cannot be read by its name:
-    * [ ] report `permission denied` from the libmagic probe instead of taking the message `regular file, no read permission` as a MIME type, and refuse any other `file` answer that is not a MIME type;
-    * [ ] test an unreadable file, with and without an extension, and a `file` program that answers with a message, in the identifier unit test.
-
 * [ ] keep the working default when a `mimeapps.list` entry names several applications:
     * [ ] use the first listed application that is installed and runnable, across the `mimeapps.list` files, so `handler install` does not replace a default that works;
     * [ ] test a missing first entry with a working second entry, in one file and across two files, in the desktop application unit test and the handler install test.
@@ -31,6 +27,10 @@
     * [ ] test a directory with trailing slashes in the command-line test.
 
 ## Recently Completed
+
+* [x] identify a file that cannot be read by its name (2026-12-23):
+    * [x] report `permission denied` from the libmagic probe instead of taking the message `regular file, no read permission` as a MIME type, and refuse any other `file` answer that is not a MIME type;
+    * [x] test an unreadable file, with and without an extension, and a `file` program that answers with a message, in the identifier unit test.
 
 * [x] normalize the discovered catalog path (2026-12-23):
     * [x] pass the catalog path found beside the executable through `util::path_normalize`, so `..` segments do not appear in reports;

@@ -100,6 +100,13 @@ std::string run_file_tool(const std::vector<std::string> &o_arguments,
     return util::trim(o_result.s_output);
 }
 
+bool is_mime_type(const std::string &s_value) {
+    const std::size_t u_slash = s_value.find('/');
+    return std::string::npos != u_slash && 0 < u_slash && u_slash + 1 < s_value.size() &&
+           std::string::npos == s_value.find('/', u_slash + 1) &&
+           std::string::npos == s_value.find_first_of(" \t\r\n:");
+}
+
 }  // namespace
 
 bool magic_result_o::known() const {
@@ -209,6 +216,11 @@ magic_result_o magic_probe(const std::string &s_path, bool b_want_description) {
                                                                : "path does not exist";
         return o_result;
     }
+    if (S_ISREG(o_status.st_mode) && 0 != ::access(s_path.c_str(), R_OK)) {
+        o_result.s_error = (EACCES == errno || EPERM == errno) ? "permission denied"
+                                                               : "the file cannot be read";
+        return o_result;
+    }
     std::map<std::string, std::string> o_unused;
     std::string s_error;
     const std::string s_output =
@@ -225,6 +237,12 @@ magic_result_o magic_probe(const std::string &s_path, bool b_want_description) {
         } else if (!s_part.empty() && o_result.s_mime.empty()) {
             o_result.s_mime = mime::normalize_mime(s_part);
         }
+    }
+    if (!o_result.s_mime.empty() && !is_mime_type(o_result.s_mime)) {
+        o_result.s_mime.clear();
+        o_result.s_encoding.clear();
+        o_result.s_error = s_output;
+        return o_result;
     }
     if (b_want_description) {
         std::string s_description_error;
@@ -478,7 +496,7 @@ identification_o identify(const std::string &s_path, const mime::type_index_c &o
                                 ", so the extension supplies the type.");
         } else {
             o_reasons.push_back(
-                "The extension supplies the type because libmagic was unavailable.");
+                "The extension supplies the type because libmagic could not answer.");
         }
     } else if (!o_magic.s_mime.empty()) {
         s_chosen = o_magic.s_mime;

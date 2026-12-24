@@ -28,7 +28,7 @@ tests run without touching the real desktop.
 | specific, disagrees with the name | known | the content type | medium | conflict, both types |
 | generic (`text/plain`, `application/zip`, `application/octet-stream`, `application/x-empty`) | known | the name type | medium | name supplies the type |
 | specific | unknown | the content type | high | no known extension |
-| unavailable | known | the name type | low | libmagic was unavailable |
+| unavailable | known | the name type | low | libmagic could not answer |
 | generic | unknown | the generic content type | low | unknown file |
 
 A template language is a deliberate exception. PHP often begins with an HTML

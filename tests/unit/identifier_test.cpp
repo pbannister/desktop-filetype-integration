@@ -191,6 +191,44 @@ int main() {
         }
     }
 
+    // A file without read permission is identified by its name alone.
+    if (0 != ::geteuid()) {
+        const std::string s_unreadable = filetype_test::temp_root() + "/filetype-unreadable";
+        for (const std::string s_suffix : {"", ".txt"}) {
+            const std::string s_path = s_unreadable + s_suffix;
+            ::unlink(s_path.c_str());
+            EXPECT_TRUE(util::write_text_file(s_path, "text\n"));
+            EXPECT_EQ(0, ::chmod(s_path.c_str(), 0000));
+            const identify::identification_o o_id = identify::identify(s_path, o_index);
+            ::unlink(s_path.c_str());
+            EXPECT_TRUE(o_id.b_exists);
+            EXPECT_EQ(std::string(""), o_id.o_magic.s_mime);
+            EXPECT_EQ(std::string("permission denied"), o_id.o_magic.s_error);
+            EXPECT_EQ(std::string(s_suffix.empty() ? "application/octet-stream" : "text/plain"),
+                      o_id.s_mime);
+            EXPECT_EQ(std::string(s_suffix.empty() ? "fallback" : "name"), o_id.s_source);
+        }
+    }
+
+    // A message from the file utility is an error, not a type.
+    const std::string s_fake_bin = filetype_test::temp_root() + "/filetype-fake-bin";
+    const std::string s_fake_file = s_fake_bin + "/file";
+    ::mkdir(s_fake_bin.c_str(), 0700);
+    EXPECT_TRUE(util::write_text_file(
+        s_fake_file, "#!/bin/sh\necho 'cannot open: Input/output error'\n"));
+    EXPECT_EQ(0, ::chmod(s_fake_file.c_str(), 0700));
+    const char *p_path = std::getenv("PATH");
+    const std::string s_old_path = (nullptr == p_path) ? "" : p_path;
+    ::setenv("PATH", s_fake_bin.c_str(), 1);
+    const identify::identification_o o_message = identify_fixture("sample.png");
+    ::setenv("PATH", s_old_path.c_str(), 1);
+    ::unlink(s_fake_file.c_str());
+    ::rmdir(s_fake_bin.c_str());
+    EXPECT_EQ(std::string("image/png"), o_message.s_mime);
+    EXPECT_EQ(std::string("name"), o_message.s_source);
+    EXPECT_EQ(std::string(""), o_message.o_magic.s_mime);
+    EXPECT_EQ(std::string("cannot open: Input/output error"), o_message.o_magic.s_error);
+
     // Special files are reported without probing their contents.
     const std::string s_fifo = filetype_test::temp_root() + "/filetype-fifo-test";
     ::unlink(s_fifo.c_str());
