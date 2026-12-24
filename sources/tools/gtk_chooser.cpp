@@ -301,6 +301,11 @@ void output_writer_erase_line(output_writer_o &o_writer, const std::string &s_pa
     }
 }
 
+// A digit run past any real terminal dimension stops accumulating: the
+// cursor moves clamp at the buffer edges anyway, and the capped value keeps
+// the move arithmetic away from the integer limits.
+constexpr int i_maximum_csi_parameter = 1000000;
+
 void parse_csi_parameters(const std::string &s_params, int &i_first, int &i_second) {
     i_first = 0;
     i_second = 0;
@@ -310,13 +315,17 @@ void parse_csi_parameters(const std::string &s_params, int &i_first, int &i_seco
         ++u_at;
     }
     while (u_at < s_params.size() && '0' <= s_params[u_at] && '9' >= s_params[u_at]) {
-        i_first = i_first * 10 + (s_params[u_at] - '0');
+        if (i_first < i_maximum_csi_parameter) {
+            i_first = i_first * 10 + (s_params[u_at] - '0');
+        }
         ++u_at;
     }
     if (u_at < s_params.size() && ';' == s_params[u_at]) {
         ++u_at;
         while (u_at < s_params.size() && '0' <= s_params[u_at] && '9' >= s_params[u_at]) {
-            i_second = i_second * 10 + (s_params[u_at] - '0');
+            if (i_second < i_maximum_csi_parameter) {
+                i_second = i_second * 10 + (s_params[u_at] - '0');
+            }
             ++u_at;
         }
     }
@@ -745,6 +754,7 @@ bool self_test_output_overwrite() {
            test_writer("hello\b\b\x1b[2KX\n", "", "X\n") &&
            test_writer("abcdef\x1b[3GX", "", "abXdef") &&
            test_writer("abcdef\x1b[2DX\n", "", "abcdXf\n") &&
+           test_writer("abcdef\x1b[4294967298DX", "", "Xbcdef") &&
            test_writer("abcdef\r\x1b[2CX\n", "", "abXdef\n") &&
            test_writer("line1\r\nline2\x1b[1A\x1b[2Knew", "", "new\nline2") &&
            test_writer("one\ntwo\x1b[1A\x1b[1BX\n", "", "one\ntwoX\n") &&

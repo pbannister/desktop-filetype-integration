@@ -2,11 +2,11 @@
 
 ## Open
 
-* [ ] clamp CSI parameters in the install output writer:
-    * [ ] saturate `parse_csi_parameters` at `INT_MAX` so a long digit run cannot overflow;
-    * [ ] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
-
 ## Recently Completed
+
+* [x] clamp CSI parameters in the install output writer (2026-12-23):
+    * [x] stop accumulating a `parse_csi_parameters` digit run past 1000000, keeping the cursor moves away from the integer limits;
+    * [x] test a parameter that wraps the 32-bit range in the chooser output overwrite self-test.
 
 * [x] omit the bare dot in the chooser name row (2026-12-23):
     * [x] format the Why-page Name row through `extension_row_value`, mirroring the command-line output for extensionless glob matches;
