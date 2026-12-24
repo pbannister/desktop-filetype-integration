@@ -224,5 +224,36 @@ grep -q '^image/png=gone.desktop;$' "$XDG_CONFIG_HOME/mimeapps.list" \
     || fail 'a working default in the system file was replaced'
 "$FILETYPE" handler uninstall >/dev/null || fail 'the uninstall after the list test failed'
 
+# 11. A damaged or missing manifest is named, and installing again repairs it.
+for damage in damaged missing; do
+    filetype_cleanup
+    filetype_sandbox
+    "$FILETYPE" handler install --no-nautilus >/dev/null || fail 'install before the damage failed'
+    if [ "$damage" = damaged ]; then
+        echo '{bad' > "$FILE_MANIFEST"
+    else
+        rm "$FILE_MANIFEST"
+    fi
+    set +e
+    "$FILETYPE" handler status > "$DIRECTORY_TEST/damaged-status.out" 2>&1
+    "$FILETYPE" handler uninstall > "$DIRECTORY_TEST/damaged.out" 2>&1
+    status=$?
+    set -e
+    [ "$status" -ne 0 ] || fail "uninstall accepted a $damage manifest"
+    grep -q "manifest.*$damage" "$DIRECTORY_TEST/damaged-status.out" \
+        || fail "status did not name the $damage manifest"
+    grep -q "manifest.*$damage.*handler install" "$DIRECTORY_TEST/damaged.out" \
+        || fail "uninstall did not name the $damage manifest and its fix"
+    "$FILETYPE" handler install --no-nautilus >/dev/null || fail "the $damage repair failed"
+    jq -e '[.previous_defaults[] | select(. == "filetype-handler.desktop")] == [] and
+           (.backups | length) == 0' "$FILE_MANIFEST" >/dev/null \
+        || fail "the manifest repaired from $damage records the handler as the user's"
+    "$FILETYPE" handler uninstall >/dev/null || fail "uninstall after the $damage repair failed"
+    if grep -q 'filetype-handler.desktop' "$FILE_MIMEAPPS"; then
+        fail "a default still names the removed handler after the $damage repair"
+    fi
+    [ ! -e "$FILE_DESKTOP" ] || fail "the handler entry remains after the $damage repair"
+done
+
 echo '70-handler-install: ok'
 exit 0

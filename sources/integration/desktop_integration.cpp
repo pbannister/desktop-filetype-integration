@@ -114,6 +114,34 @@ std::string source_nautilus_extension() {
     return "";
 }
 
+// The entry and icon that this program writes are never the user's to restore.
+bool is_own_file(const std::string &s_path, const std::string &s_text) {
+    bool b_ok = false;
+    const std::string s_current = util::read_text_file(s_path, b_ok);
+    if (!b_ok) {
+        return false;
+    }
+    if (s_current == s_text) {
+        return true;
+    }
+    const std::map<std::string, std::string> o_values = desktop::parse_desktop_entry(s_path);
+    const auto o_class = o_values.find("StartupWMClass");
+    const auto o_exec = o_values.find("Exec");
+    return o_class != o_values.end() && "filetype" == o_class->second &&
+           o_exec != o_values.end() && util::ends_with(o_exec->second, " handle %f");
+}
+
+std::string manifest_problem() {
+    const std::string s_path = paths::handler_manifest_path();
+    if (util::path_exists(s_path)) {
+        return "The handler manifest " + s_path + " is damaged.";
+    }
+    if (is_own_file(paths::handler_desktop_path(), "")) {
+        return "The handler manifest " + s_path + " is missing.";
+    }
+    return "";
+}
+
 bool is_unhandled(const std::string &s_mime,
                   const desktop::application_index_c &o_app_index) {
     for (const desktop::installed_application_o &o_application :
@@ -492,6 +520,17 @@ std::string mimeapps_editor_c::get(const std::string &s_mime) const {
     return "";
 }
 
+std::vector<std::string> mimeapps_editor_c::types_with_default(
+    const std::string &s_desktop_id) const {
+    std::vector<std::string> o_result;
+    for (const auto &o_pair : o_default_index_) {
+        if (get(o_pair.first) == s_desktop_id) {
+            o_result.push_back(o_pair.first);
+        }
+    }
+    return o_result;
+}
+
 bool mimeapps_editor_c::set(const std::string &s_mime, const std::string &s_desktop_id) {
     const std::string s_key = mime::normalize_mime(s_mime);
     const std::string s_value = util::trim(s_desktop_id);
@@ -620,6 +659,7 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     bool b_manifest_present = false;
     const json::value_c o_manifest = read_manifest(b_manifest_present);
     const bool b_already_installed = b_manifest_present && util::path_is_file(s_desktop_path);
+    const std::string s_manifest_problem = b_manifest_present ? "" : manifest_problem();
     std::map<std::string, std::string> o_previous_defaults;
     std::set<std::string> o_previous_default_types;
     std::map<std::string, std::string> o_backups;
@@ -660,7 +700,8 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     for (const std::string &s_mime : o_mime_types) {
         const std::string s_current = o_app_index.default_id_for(s_mime);
         if (o_previous_defaults.count(s_mime) == 0) {
-            o_previous_defaults[s_mime] = s_current;
+            o_previous_defaults[s_mime] =
+                (paths::HANDLER_DESKTOP_ID == s_current) ? "" : s_current;
         }
         const desktop::installed_application_o *p_current_entry =
             s_current.empty() ? nullptr : o_app_index.entry(s_current);
@@ -714,9 +755,10 @@ install_result_o install_handler(const mime::type_index_c &o_index,
     const std::pair<std::string, std::string> o_files[] = {
         {s_desktop_path, desktop_entry_text(s_executable, o_mime_types)},
         {s_icon_path, icon_text()}};
+    const bool b_own_entry = is_own_file(o_files[0].first, o_files[0].second);
     for (const auto &o_file : o_files) {
         if (util::path_is_file(o_file.first) && o_backups.count(o_file.first) == 0 &&
-            !b_already_installed) {
+            !b_already_installed && !is_own_file(o_file.first, o_file.second)) {
             const std::string s_backup = backup_file(o_file.first, s_backups_directory);
             if (s_backup.empty()) {
                 return fail_install("Could not back up " + o_file.first + ".");
@@ -814,6 +856,11 @@ install_result_o install_handler(const mime::type_index_c &o_index,
         o_result.o_commands.push_back(
             {util::find_in_path("update-desktop-database"), util::dirname(s_desktop_path)});
     }
+    if (!s_manifest_problem.empty() && b_own_entry) {
+        o_notes.push_back(s_manifest_problem +
+                          " It was written again. The defaults from before the first install "
+                          "are unknown, so uninstall clears them.");
+    }
     if (b_already_installed) {
         o_notes.push_back("The handler was already installed; its files were refreshed.");
     }
@@ -839,6 +886,13 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
     }
     bool b_manifest_present = false;
     const json::value_c o_manifest = read_manifest(b_manifest_present);
+    const std::string s_manifest_problem = b_manifest_present ? "" : manifest_problem();
+    if (!s_manifest_problem.empty()) {
+        o_result.o_notes.push_back(s_manifest_problem +
+                                   " Run filetype handler install to write it again, then "
+                                   "uninstall.");
+        return o_result;
+    }
     if (!b_manifest_present) {
         o_result.o_notes.push_back("No handler manifest at " + paths::handler_manifest_path() +
                                    "; nothing to uninstall.");
@@ -872,10 +926,19 @@ uninstall_result_o uninstall_handler(bool b_dry_run) {
     int i_restored = 0;
     int i_kept = 0;
     mimeapps_editor_c o_editor;
+    for (const std::string &s_mime : o_editor.types_with_default(paths::HANDLER_DESKTOP_ID)) {
+        if (std::find(o_changed_types.begin(), o_changed_types.end(), s_mime) ==
+            o_changed_types.end()) {
+            o_changed_types.push_back(s_mime);
+        }
+    }
     for (const std::string &s_mime : o_changed_types) {
         const std::string s_previous = [&]() {
             auto o_found = o_previous_defaults.find(s_mime);
-            return (o_found == o_previous_defaults.end()) ? std::string() : o_found->second;
+            return (o_found == o_previous_defaults.end() ||
+                    paths::HANDLER_DESKTOP_ID == o_found->second)
+                       ? std::string()
+                       : o_found->second;
         }();
         const std::string s_current = o_editor.get(s_mime);
         if (s_current != paths::HANDLER_DESKTOP_ID) {
@@ -1006,7 +1069,11 @@ handler_status_o handler_status(const mime::type_index_c &o_index,
     }
     const bool b_nautilus = nautilus_bindings_available();
     if (!b_manifest_present) {
-        o_status.o_notes.push_back("Not installed for this user.");
+        const std::string s_manifest_problem = manifest_problem();
+        o_status.o_notes.push_back(
+            s_manifest_problem.empty()
+                ? "Not installed for this user."
+                : s_manifest_problem + " Run filetype handler install to write it again.");
     } else if (!util::path_is_file(s_desktop_path)) {
         o_status.o_notes.push_back(
             "A manifest exists, but the desktop entry is gone; run handler install again.");

@@ -2,12 +2,6 @@
 
 ## Open
 
-* [ ] uninstall the handler completely after its manifest is lost or damaged:
-    * [ ] say that the manifest is damaged, and that installing again repairs it, instead of `nothing to uninstall`;
-    * [ ] never record the handler as the previous default, and never back up its own files as the user's;
-    * [ ] on uninstall, clear every default in the user's `mimeapps.list` that still names the handler;
-    * [ ] test a damaged manifest through status, uninstall, install, and uninstall in the handler install test.
-
 * [ ] restore the user's `mimeapps.list` entries exactly on uninstall:
     * [ ] record the whole entry that each default replaced, so a list of applications keeps every name and a system default is not copied into the user's file;
     * [ ] test a list entry and a system-only default in the handler install test.
@@ -33,6 +27,12 @@
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] uninstall the handler completely after its manifest is lost or damaged (2026-12-23):
+    * [x] say that the manifest is damaged, and that installing again repairs it, instead of `nothing to uninstall`;
+    * [x] never record the handler as the previous default, and never back up its own files as the user's;
+    * [x] on uninstall, clear every default in the user's `mimeapps.list` that still names the handler;
+    * [x] test a damaged manifest through status, uninstall, install, and uninstall in the handler install test.
 
 * [x] show the default application that GIO chooses (2026-12-23):
     * [x] read the line `Default application for “TYPE”: ID` that `gio mime` prints, in the C locale, so a type with no `mimeapps.list` entry still shows its default;

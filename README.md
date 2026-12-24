@@ -300,7 +300,8 @@ every type, so *Open With* lists it even when the default is untouched.
 `filetype handler uninstall` restores a default only when it is still the
 chooser; a choice the user made after installing is kept and reported. The
 manifest is what makes that safe: without it, uninstall refuses rather than
-guessing.
+guessing. `filetype handler install` writes a lost or damaged manifest again;
+uninstall then clears the defaults that name the chooser.
 
 The Nautilus extension is optional. It is a C ABI shared library built when the
 libnautilus-extension development files are present. Without it, *Open With*

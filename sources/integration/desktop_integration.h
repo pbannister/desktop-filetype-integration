@@ -70,6 +70,7 @@ public:
 
     const std::string &path() const;
     std::string get(const std::string &s_mime) const;
+    std::vector<std::string> types_with_default(const std::string &s_desktop_id) const;
     bool set(const std::string &s_mime, const std::string &s_desktop_id);
     bool save(std::string &s_backup, const std::string &s_backup_directory = "");
 
