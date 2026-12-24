@@ -96,6 +96,16 @@ jq -e '.mime == "text/plain" and (.applications.installed | length) > 0' \
 [ "$(tail -c 1 "$DIRECTORY_TEST/apps.txt" | wc -l | tr -d ' ')" -eq 1 ] \
     || fail 'the apps table output did not end with a newline'
 
+# 3.1 The tables mark the default application, and only that one.
+for command in apps identify; do
+    "$FILETYPE" "$command" "$FIXTURES/sample.txt" > "$DIRECTORY_TEST/default-row.txt" \
+        || fail "$command failed for the default row"
+    [ "$(grep -c '^default ' "$DIRECTORY_TEST/default-row.txt")" -eq 1 ] \
+        || fail "$command did not mark one default application"
+    grep -q '^default  *Test Editor ' "$DIRECTORY_TEST/default-row.txt" \
+        || fail "$command marked the wrong default application"
+done
+
 # 4. A dry run prints the command without starting it.
 output=$("$FILETYPE" open --print --app "Test Editor" "$FIXTURES/sample.txt") \
     || fail 'open --print failed'

@@ -115,6 +115,8 @@ std::vector<std::string> app_line(const catalog::ranked_application_o &o_applica
     std::string s_status = o_application.b_installed ? "installed" : "available";
     if (o_application.b_installed && !o_application.b_usable) {
         s_status = "installed?";
+    } else if (o_application.b_installed && "default" == o_application.s_match_kind) {
+        s_status = "default";
     }
     const std::string s_popularity =
         o_application.o_popularity ? std::to_string(*o_application.o_popularity) : "?";

@@ -2,10 +2,6 @@
 
 ## Open
 
-* [ ] mark the default application in the `apps` and `identify` tables:
-    * [ ] print `default` in the Status column for the application that opens the file by default;
-    * [ ] test the row in the command-line test.
-
 * [ ] report `permission denied` from `apps` and `open`:
     * [ ] name the real cause when the directory of a file cannot be searched, instead of `no such file`;
     * [ ] test both commands in the command-line test.
@@ -15,6 +11,10 @@
     * [ ] test a name with a space in the desktop application unit test.
 
 ## Recently Completed
+
+* [x] mark the default application in the `apps` and `identify` tables (2026-12-23):
+    * [x] print `default` in the Status column for the application that opens the file by default;
+    * [x] test the row in the command-line test.
 
 * [x] let an association in one `mimeapps.list` override the files after it (2026-12-23):
     * [x] keep an application the user added when a later file removes it, and hide one the user removed when a later file adds it;
