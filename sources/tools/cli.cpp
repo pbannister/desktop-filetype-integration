@@ -288,7 +288,7 @@ struct command_options_o {
 
 const std::map<std::string, command_options_o> COMMAND_OPTIONS = {
     {"identify", {{"--json", "--apps", "--no-apps"}, {"--intent"}}},
-    {"apps", {{"--json", "--installed-only"}, {"--mime", "--intent"}}},
+    {"apps", {{"--json", "--installed-only", "--actions"}, {"--mime", "--intent", "--action"}}},
     {"open", {{"--json", "--default", "--print"}, {"--app"}}},
     {"choose", {{"--json", "--self-test"}, {}}},
     {"handle", {{"--json", "--self-test"}, {}}},
@@ -457,11 +457,90 @@ int command_identify(const std::vector<std::string> &o_arguments) {
     return i_status;
 }
 
+int print_actions(const catalog::recommendation_o &o_rec, const std::string &s_action,
+                  bool b_installed_only, bool b_json) {
+    const auto o_groups = o_rec.actions();
+    const auto &s_mime = o_rec.o_identification.s_mime;
+    if (!s_action.empty() && 0 == o_groups.count(s_action)) {
+        std::cerr << "filetype apps: no catalog action '" << s_action << "' for " << s_mime
+                  << ". Pass --actions to list recorded actions.\n";
+        return EXIT_USAGE;
+    }
+    auto o_actions = json::value_c::make_array();
+    bool b_found = false;
+    if (!b_json) {
+        std::cout << "Catalog actions for " << s_mime << "\n"
+                  << "Curated suggestions. Features may vary by version and file.\n";
+    }
+    for (const auto &[s_id, o_matches] : o_groups) {
+        if (!s_action.empty() && s_action != s_id) {
+            continue;
+        }
+        const auto &s_label = o_matches.front().o_capability.label();
+        bool b_heading = false;
+        auto o_tools = json::value_c::make_array();
+        for (const auto &o_match : o_matches) {
+            const auto &o_app = o_match.o_application;
+            const auto &o_cap = o_match.o_capability;
+            if (b_installed_only && !o_app.b_installed) {
+                continue;
+            }
+            b_found = true;
+            if (!b_json) {
+                if (!b_heading) {
+                    std::cout << "\n" << s_label << "  (--action " << s_id << ")\n";
+                    b_heading = true;
+                }
+                std::cout << "  " << o_app.s_name << " · "
+                          << (o_app.b_installed ? "installed" : "catalog suggestion")
+                          << ("cli" == o_app.s_kind ? " · terminal" : "")
+                          << ("import" == o_cap.s_support ? " · imports a copy" : " · native")
+                          << "\n    " << o_cap.s_detail << "\n";
+                continue;
+            }
+            auto o_tool = o_cap.to_json();
+            o_tool.set_member("id", json::value_c::make_string(o_app.p_catalog->s_id));
+            o_tool.set_member("name", json::value_c::make_string(o_app.s_name));
+            o_tool.set_member("installed", json::value_c::make_boolean(o_app.b_installed));
+            o_tool.set_member("kind", json::value_c::make_string(o_app.s_kind));
+            o_tools.append_item(o_tool);
+        }
+        if (!o_tools.items().empty()) {
+            auto o_group = json::value_c::make_object();
+            o_group.set_member("action", json::value_c::make_string(s_id));
+            o_group.set_member("label", json::value_c::make_string(s_label));
+            o_group.set_member("tools", o_tools);
+            o_actions.append_item(o_group);
+        }
+    }
+    if (b_json) {
+        auto o_document = json::value_c::make_object();
+        o_document.set_member("mime", json::value_c::make_string(s_mime));
+        o_document.set_member("actions", o_actions);
+        print_json_document(o_document);
+    } else if (!b_found) {
+        std::cout << "No matching actions recorded. Run filetype apps without the action filter to "
+                     "list applications.\n";
+    }
+    return EXIT_OK;
+}
+
 int command_apps(const std::vector<std::string> &o_arguments) {
     const bool b_json = parse_flag(o_arguments, "--json");
     const bool b_installed_only = parse_flag(o_arguments, "--installed-only");
     std::string s_intent;
     if (!parse_intent_option(o_arguments, "apps", s_intent)) {
+        return EXIT_USAGE;
+    }
+    const bool b_actions = parse_flag(o_arguments, "--actions");
+    bool b_action = false;
+    const std::string s_action = option_value(o_arguments, "--action", b_action);
+    if (b_action && (s_action.empty() || '-' == s_action.front())) {
+        std::cerr << "filetype apps: --action needs a name. Pass --actions to list names.\n";
+        return EXIT_USAGE;
+    }
+    if ((b_action && b_actions) || ((b_action || b_actions) && !s_intent.empty())) {
+        std::cerr << "filetype apps: choose one of --action, --actions or --intent.\n";
         return EXIT_USAGE;
     }
     bool b_has_mime = false;
@@ -485,7 +564,7 @@ int command_apps(const std::vector<std::string> &o_arguments) {
                 b_options_done = true;
                 continue;
             }
-            if ("--mime" == s_argument || "--intent" == s_argument) {
+            if ("--mime" == s_argument || "--intent" == s_argument || "--action" == s_argument) {
                 ++u_index;
                 continue;
             }
@@ -544,6 +623,9 @@ int command_apps(const std::vector<std::string> &o_arguments) {
     }
     const catalog::recommendation_o o_recommendation =
         catalog::recommend(o_identification, o_installed, o_catalog, o_index, s_intent);
+    if (b_actions || b_action) {
+        return print_actions(o_recommendation, s_action, b_installed_only, b_json);
+    }
     if (b_json) {
         json::value_c o_document = json::value_c::make_object();
         o_document.set_member("path", s_path.empty() ? json::value_c::make_null()
@@ -1326,6 +1408,11 @@ int command_catalog(const std::vector<std::string> &o_arguments) {
         } else {
             std::cout << p_application->s_name << " (" << p_application->s_id << ")\n";
             std::cout << "  Purpose:    " << p_application->s_purpose << "\n";
+            for (const auto &o_cap : p_application->o_capabilities) {
+                std::cout << "  " << o_cap.s_mime << " · " << o_cap.label() << " ("
+                          << o_cap.s_support << ", " << o_cap.s_evidence << "): " << o_cap.s_detail
+                          << "\n";
+            }
             std::cout << "  Kind:       " << p_application->s_kind << "\n";
             std::cout << "  Maturity:   " << p_application->s_maturity << "\n";
             std::cout << "  Popularity: " << p_application->i_popularity << "\n";
@@ -2016,6 +2103,7 @@ void print_help() {
                  "commands:\n"
                  "  identify       identify files and list the applications that can open them\n"
                  "  apps           list installed and suggested applications for a file or type\n"
+                 "                 --actions lists tasks; --action NAME compares matching tools\n"
                  "  open           open a file with the default or a named application\n"
                  "  choose         open the graphical chooser\n"
                  "  handle         the desktop entry point; what double-click runs\n"

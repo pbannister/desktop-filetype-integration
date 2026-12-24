@@ -141,6 +141,14 @@ struct ranked_application_o {
     json::value_c to_json() const;
 };
 
+struct action_match_o {
+    ranked_application_o o_application;
+    capability_o o_capability;
+};
+
+using action_matches_t = std::vector<action_match_o>;
+using action_groups_t = std::map<std::string, action_matches_t>;
+
 struct recommendation_o {
     identify::identification_o o_identification;
     std::vector<ranked_application_o> o_installed;
@@ -150,6 +158,8 @@ struct recommendation_o {
     std::vector<std::string> o_notes;
 
     std::vector<ranked_application_o> all() const;
+    // Only explicit capabilities for the identified format qualify.
+    action_groups_t actions() const;
     json::value_c to_json() const;
 };
 

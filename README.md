@@ -118,6 +118,8 @@ publishes them.
 | `filetype identify --json FILE` | the same facts as one JSON document |
 | `filetype apps FILE` | list installed and suggested applications for a file |
 | `filetype apps --mime TYPE` | ask about a MIME type instead of a file |
+| `filetype apps --actions FILE` | list tasks and compare the tools that support each one |
+| `filetype apps --action annotate FILE` | compare PDF annotation tools and their import requirements |
 | `filetype identify --intent view\|edit\|run\|convert\|inspect\|extract\|manage FILE` | rank applications by the action you want to take with the file |
 | `filetype open FILE` | open with the default, or the best installed application |
 | `filetype open --app NAME FILE` | open with a named application |
@@ -210,6 +212,23 @@ ranking toward tools that are useful for that purpose.
 Confidence is a label (`high`, `medium`, `low`) plus a number for scripts. It is
 not a probability; it describes which witness was decisive and whether the two
 agreed.
+
+## Discovering PDF tools
+
+Run `filetype apps --actions --mime application/pdf` to explore the catalog without selecting a file.
+Each heading includes an action name you can use with `--action`.
+For example, `extract-images` retrieves embedded images, while `render-pages` produces an image of each whole page.
+Use `recognize-text` for scanned pages and `extract-text` for selectable text.
+
+Add `--installed-only` to restrict the results to locally detected tools.
+Add `--json` for an `actions` array with a `tools` list for each task.
+These commands describe operations; they never run them or change your default application.
+
+The pilot covers PDF documents.
+The catalog records each capability against an exact MIME type and distinguishes direct support (`native`) from importing content (`import`).
+The `curated` evidence label means the description is an editorial assessment.
+The chooser does not test your installed version or inspect the document for features such as selectable text.
+An empty list means the catalog has no matching record.
 
 ## How applications are ranked
 

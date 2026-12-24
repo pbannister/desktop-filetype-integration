@@ -355,6 +355,35 @@ file_calls=$(wc -l < "$FILE_COUNT" | tr -d ' ')
     || fail 'types --mime did not describe markdown'
 
 # 9. Catalog commands work and validate the shipped data.
+"$FILETYPE" apps --actions --mime application/pdf --json > "$DIRECTORY_TEST/actions.json" \
+    || fail 'listing PDF actions failed'
+jq -e '(.actions | length) == 15 and
+    ([.actions[].tools[].id] | unique | length) == 17 and
+    any(.actions[]; .action == "extract-images" and [.tools[].id] == ["poppler-utils"]) and
+    any(.actions[]; .action == "render-pages" and ([.tools[].id] | sort) == ["ghostscript","poppler-utils"])' \
+    "$DIRECTORY_TEST/actions.json" >/dev/null || fail 'the PDF actions mixed up images and pages'
+"$FILETYPE" apps --action annotate "$FIXTURES/sample.pdf" --json > "$DIRECTORY_TEST/annotate.json" \
+    || fail 'annotation lookup failed'
+jq -e '(.actions | length) == 1 and .actions[0].action == "annotate" and
+    any(.actions[0].tools[]; .id == "org.kde.okular" and .support == "native") and
+    any(.actions[0].tools[]; .id == "com.github.xournalpp.xournalpp" and .support == "import" and
+        .evidence == "curated" and (.detail | contains("Export")))' \
+    "$DIRECTORY_TEST/annotate.json" >/dev/null || fail 'annotation comparison is wrong'
+"$FILETYPE" apps --action=recognize-text --mime application/pdf | grep -q OCRmyPDF \
+    || fail 'the OCR action did not name OCRmyPDF'
+"$FILETYPE" apps --actions --mime text/plain --json | jq -e '.actions == []' >/dev/null \
+    || fail 'PDF capabilities leaked into another format'
+cat > "$XDG_DATA_HOME/applications/com.github.xournalpp.xournalpp.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Xournal++
+Exec=/bin/true %f
+MimeType=application/pdf;
+EOF
+"$FILETYPE" apps --action annotate --installed-only --mime application/pdf --json \
+    | jq -e '[.actions[].tools[] | select(.installed) | .id] == ["com.github.xournalpp.xournalpp"]
+        and (.actions[0].tools | length) == 1' >/dev/null || fail 'installed-only lost the annotator'
+rm "$XDG_DATA_HOME/applications/com.github.xournalpp.xournalpp.desktop"
 "$FILETYPE" catalog validate | grep -q 'Catalog valid' || fail 'catalog validate failed'
 "$FILETYPE" catalog search gimp --json > "$DIRECTORY_TEST/search.json" || fail 'catalog search failed'
 jq -e 'any(.applications[]; .id == "org.gimp.GIMP")' "$DIRECTORY_TEST/search.json" >/dev/null \
@@ -554,6 +583,10 @@ expect_usage_fix 'Pass --catalog' "$FILETYPE" catalog-enrich --dry-run \
 expect_usage "$FILETYPE" catalog --source debian enrich --dry-run \
     --catalog="$DIRECTORY_TEST/empty-catalog.json" -- extra
 expect_usage "$FILETYPE" apps --mime --json
+expect_usage "$FILETYPE" apps --action missing --mime application/pdf
+expect_usage "$FILETYPE" apps --action= --mime application/pdf
+expect_usage "$FILETYPE" apps --actions --intent edit --mime application/pdf
+expect_usage "$FILETYPE" apps --action read --actions --mime application/pdf
 expect_usage "$FILETYPE" apps --mime= --json
 expect_usage "$FILETYPE" apps --mime not-a-mime --json
 expect_usage "$FILETYPE" apps --mime application/pdf "$FIXTURES/sample.txt"

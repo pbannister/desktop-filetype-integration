@@ -1468,6 +1468,33 @@ std::vector<ranked_application_o> recommendation_o::all() const {
     return o_result;
 }
 
+action_groups_t recommendation_o::actions() const {
+    action_groups_t o_groups;
+    for (const auto &o_app : all()) {
+        if (!o_app.p_catalog || (o_app.o_desktop && !o_app.o_desktop->b_executable_available)) {
+            continue;
+        }
+        for (const auto &o_cap : o_app.p_catalog->o_capabilities) {
+            if (o_identification.s_mime == o_cap.s_mime) {
+                o_groups[o_cap.s_action].push_back({o_app, o_cap});
+            }
+        }
+    }
+    // Keep the existing recommendation order within each availability and support level.
+    for (auto &o_group : o_groups) {
+        auto &o_tools = o_group.second;
+        std::stable_sort(
+            o_tools.begin(), o_tools.end(), [](const auto &o_left, const auto &o_right) {
+                if (o_left.o_application.b_installed != o_right.o_application.b_installed) {
+                    return o_left.o_application.b_installed;
+                }
+                return "native" == o_left.o_capability.s_support &&
+                       "import" == o_right.o_capability.s_support;
+            });
+    }
+    return o_groups;
+}
+
 json::value_c recommendation_o::to_json() const {
     json::value_c o_value = json::value_c::make_object();
     json::value_c o_installed_value = json::value_c::make_array();

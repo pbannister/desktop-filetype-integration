@@ -2,10 +2,13 @@
 
 ## Open
 
-* [ ] let `filetype apps` list actions and compare tools for a selected action in text and JSON.
 * [ ] add a “What can I do?” chooser page with actions, limitations, and matching tools.
 
 ## Recently Completed
+
+* [x] list actions and compare tools with `filetype apps` (2026-12-24):
+    * [x] group exact format matches by action, with installed tools first and direct support ahead of imports within each group;
+    * [x] test PDF tasks, installed-only results, other formats, and invalid filters in the command-line test.
 
 * [x] record 25 capabilities across 17 PDF tools (2026-12-24):
     * [x] describe direct support, import steps, and limitations for 15 actions;
