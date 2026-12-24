@@ -40,6 +40,8 @@ run_chooser() {
         || fail "the name row check failed for $1: $output"
     printf '%s' "$output" | grep -q 'chooser view refresh ok' \
         || fail "the view refresh check failed for $1: $output"
+    printf '%s' "$output" | grep -q 'chooser ui ok' \
+        || fail "the chooser UI check failed for $1: $output"
 }
 
 run_chooser "$FIXTURES/sample.pdf"
