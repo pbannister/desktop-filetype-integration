@@ -125,9 +125,15 @@ endif()
 # libnautilus-extension development files are present.
 if(PkgConfig_FOUND)
     pkg_check_modules(NAUTILUS IMPORTED_TARGET nautilus-extension)
+    if(NOT TARGET PkgConfig::NAUTILUS)
+        # Current Nautilus releases ship the development pkg-config module as
+        # libnautilus-extension-4 rather than the legacy nautilus-extension.
+        pkg_check_modules(NAUTILUS IMPORTED_TARGET libnautilus-extension-4)
+    endif()
 endif()
 if(TARGET PkgConfig::NAUTILUS)
     add_library(filetype-nautilus MODULE nautilus/filetype_nautilus.cpp)
+    set_target_properties(filetype-nautilus PROPERTIES PREFIX "")
     target_link_libraries(filetype-nautilus PRIVATE PkgConfig::NAUTILUS)
 endif()
 

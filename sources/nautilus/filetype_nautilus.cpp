@@ -5,11 +5,11 @@
 namespace {
 
 struct filetype_nautilus_o {
-    NautilusMenuProvider parent_instance;
+    GObject parent_instance;
 };
 
 struct filetype_nautilus_class_o {
-    NautilusMenuProviderClass parent_class;
+    GObjectClass parent_class;
 };
 
 void launch_filetype(const char *s_argument, const char *s_path) {
@@ -36,10 +36,8 @@ void on_inspect_activate(NautilusMenuItem *p_item, gpointer p_data) {
     }
 }
 
-GList *filetype_get_file_items(NautilusMenuProvider *p_provider, GList *p_files,
-                               gpointer p_user_data) {
+GList *filetype_get_file_items(NautilusMenuProvider *p_provider, GList *p_files) {
     (void)p_provider;
-    (void)p_user_data;
     if (nullptr == p_files || nullptr != p_files->next) {
         return nullptr;
     }
@@ -73,33 +71,28 @@ GList *filetype_get_file_items(NautilusMenuProvider *p_provider, GList *p_files,
 }
 
 GList *filetype_get_background_items(NautilusMenuProvider *p_provider,
-                                     NautilusFileInfo *p_folder, gpointer p_user_data) {
+                                     NautilusFileInfo *p_folder) {
     (void)p_provider;
     (void)p_folder;
-    (void)p_user_data;
     return nullptr;
 }
 
-GList *filetype_get_toolbar_items(NautilusMenuProvider *p_provider,
-                                  NautilusFileInfo *p_folder, gpointer p_user_data) {
-    (void)p_provider;
-    (void)p_folder;
-    (void)p_user_data;
-    return nullptr;
+void filetype_menu_provider_iface_init(gpointer p_interface, gpointer p_iface_data) {
+    (void)p_iface_data;
+    auto *p_menu_interface =
+        static_cast<NautilusMenuProviderInterface *>(p_interface);
+    p_menu_interface->get_file_items = filetype_get_file_items;
+    p_menu_interface->get_background_items = filetype_get_background_items;
 }
 
-void filetype_menu_provider_iface_init(NautilusMenuProviderInterface *p_interface) {
-    p_interface->get_file_items = filetype_get_file_items;
-    p_interface->get_background_items = filetype_get_background_items;
-    p_interface->get_toolbar_items = filetype_get_toolbar_items;
-}
-
-void filetype_class_init(filetype_nautilus_class_o *p_class) {
+void filetype_class_init(gpointer p_class, gpointer p_class_data) {
     (void)p_class;
+    (void)p_class_data;
 }
 
-void filetype_init(filetype_nautilus_o *p_instance) {
+void filetype_init(GTypeInstance *p_instance, gpointer p_class) {
     (void)p_instance;
+    (void)p_class;
 }
 
 GType filetype_type = 0;
@@ -108,16 +101,16 @@ const GTypeInfo filetype_info = {
     sizeof(filetype_nautilus_class_o),
     nullptr,
     nullptr,
-    reinterpret_cast<GClassInitFunc>(filetype_class_init),
+    filetype_class_init,
     nullptr,
     nullptr,
     sizeof(filetype_nautilus_o),
     0,
-    reinterpret_cast<GInstanceInitFunc>(filetype_init),
+    filetype_init,
     nullptr};
 
 const GInterfaceInfo filetype_menu_provider_info = {
-    reinterpret_cast<GInterfaceInitFunc>(filetype_menu_provider_iface_init), nullptr, nullptr};
+    filetype_menu_provider_iface_init, nullptr, nullptr};
 
 }  // namespace
 
